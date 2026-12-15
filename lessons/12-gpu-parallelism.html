@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="为什么几千个环境能同时在一张 GPU 上跑？数据怎么排（结构的数组 SoA vs 数组的结构 AoS）、求解怎么批量化、分支多的接触为什么难并行？代价是什么（精度、显存、确定性、调试）？MuJoCo 和 Isaac Sim / Isaac Lab / Warp 在代码里怎么开大规模并行？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/12-gpu-parallelism.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="为什么几千个环境能同时在一张 GPU 上跑？数据怎么排（结构的数组 SoA vs 数组的结构 AoS）、求解怎么批量化、分支多的接触为什么难并行？代价是什么（精度、显存、确定性、调试）？MuJoCo 和 Isaac Sim / Isaac Lab / Warp 在代码里怎么开大规模并行？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/12-gpu-parallelism.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="为什么几千个环境能同时在一张 GPU 上跑？数据怎么排（结构的数组 SoA vs 数组的结构 AoS）、求解怎么批量化、分支多的接触为什么难并行？代价是什么（精度、显存、确定性、调试）？MuJoCo 和 Isaac Sim / Isaac Lab / Warp 在代码里怎么开大规模并行？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html" class="cur"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="12-gpu">第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑</h1><div class="run"><a class="btn" href="../animations/12-gpu-warp.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch12_gpu_parallelism.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch12_gpu_parallelism.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch12_gpu_parallelism.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：为什么几千个环境能同时在一张 GPU 上跑？数据怎么排（结构的数组 SoA vs 数组的结构 AoS）、求解怎么批量化、分支多的接触为什么难并行？代价是什么（精度、显存、确定性、调试）？MuJoCo 和 Isaac Sim / Isaac Lab / Warp 在代码里怎么开大规模并行？<br />
+讲解日期：2026-12-14 · 上一章：<a href="../lessons/11-differentiable-simulation.html">第 11 章 可微仿真</a> · 下一章：<a href="../lessons/13-simulator-selection.html">第 13 章 选型：对比表与按任务决策树</a><br />
+对应原文：<code>docs/mujoco/doc/programming/simulation.rst</code> 多线程 L572、批量仿真 L648；<code>docs/mujoco/doc/mjx.rst</code>、<code>mjwarp/index.rst</code>；<code>docs/newton/docs/guide/performance.rst</code>、<code>concepts/determinism.rst</code>；<code>docs/warp/README.md</code>；<code>text/papers/isaac-gym-2108.10470.txt</code>。<br />
+本章缩写：GPU = Graphics Processing Unit（图形 / 处理 / 单元）；SoA = Structure of Arrays（结构的 / 数组）；AoS = Array of Structures（数组的 / 结构）；SIMT = Single Instruction, Multiple Threads（单指令 / 多线程）；Warp = NVIDIA GPU 上 32 个锁步执行的线程组（也是 NVIDIA 的 Python GPU 框架名）；PCIe = Peripheral Component Interconnect Express（CPU 与 GPU 之间的通信总线）；VRAM = Video RAM（显存）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>物理与策略共居显存零拷贝，以及 SoA 连续内存布局为何比 AoS 快百倍</td>
+</tr>
+<tr>
+<td>2</td>
+<td>GPU 32 线程锁步（SIMT）下的接触分支发散陷阱与利用率公式</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GPU 并行的四个真实代价：FP32 精度、显存预分配、非确定性与调试难</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MuJoCo <code>mujoco.rollout</code> 与 Isaac Lab <code>InteractiveSceneCfg(num_envs=4096)</code> / Warp 代码对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="cpu-gpu-gpu-2026-12-14">第一步：为什么传统"CPU 仿真 + GPU 训练"慢，全搬上 GPU 为什么快百倍（2026-12-14）</h3>
+<p><strong>类比：工地搬砖，每搬一块过一次海关。</strong> 早期 RL（如 PyBullet + PyTorch）在 CPU 上跑 32 个仿真环境，把观测通过 PCIe 总线拷给 GPU 算策略，再把动作拷回 CPU 跑物理——大半时间全耗在来回过海关（PCIe 拷贝）和 CPU 核数太少上。</p>
+<p>Isaac Gym、Isaac Lab、MJX 和 MuJoCo Warp 的革命只有一句话：<strong>物理引擎和神经网络都住在同一块 GPU 显存里，观测和动作零拷贝（Zero-Copy）直接传张量指针</strong>，一张卡同时跑 4096 个环境，几小时的腿足训练压缩到几分钟！</p>
+<p><strong>内存怎么排：SoA vs AoS</strong>
+GPU 喜欢<strong>合并访存（Coalesced Memory Access）</strong>：32 个线程同时读相邻地址。
+- <strong>AoS（数组的结构）</strong>：<code>envs[i].pos, envs[i].vel</code>——每个环境的东西放一起，32 个线程同时读各自的 <code>pos</code> 时在内存里跳来跳去，带宽浪费严重。
+- <strong>SoA（结构的数组）</strong>：<code>pos[0..4095]</code> 排成一条连续数组，<code>vel[0..4095]</code> 排成另一条——32 个线程一次读走一整条连续缓存行！</p>
+<p><strong>例子</strong>（代码对照 <code>aos_vs_soa_benchmark(4096, 100)</code> 本机实跑）：
+- Python 逐环境循环（AoS 思维）推进 4096 个单摆 100 步：约 <strong><code>71.7 ms</code></strong>；
+- 连续数组向量化（SoA 思维）：仅 <strong><code>0.68 ms</code></strong>（<strong>快 106 倍</strong>，吞吐达 <code>605.58 M 步/秒</code>）。</p>
+<p><strong>补基础</strong>：GPU 线程束、合并访存和 CUDA 编程详见<a href="https://wikieden.github.io/cuda-to-tensor-core/lessons/index.html">《CUDA 从线程到 Tensor Core》</a>。</p>
+<p><strong>一句话</strong>：GPU 并行仿真的两根柱子是"物理与策略共居显存零拷贝"和"SoA 连续内存布局"。</p>
+<h3 id="gpu-2026-12-14">第二步：为什么接触越多，GPU 并行越容易掉速——分支发散（2026-12-14）</h3>
+<p><strong>类比：32 人绑腿跑，1 个人系鞋带，31 个人原地干等。</strong> NVIDIA GPU 把 32 个线程绑成一个 <strong>warp</strong> 锁步执行（SIMT，同一时刻必须执行同一条指令）。自由飞行或平滑走路时，32 个环境干一样的活，利用率 100%；但一旦进入碰撞检测和接触求解，只要 32 个环境里<strong>有 1 个</strong>发生了复杂多点接触，其余 31 个没碰的环境就得在旁边空等！</p>
+<p>如果单个环境发生接触的概率是 <span class="arithmatex">\(p\)</span>，一个 32 线程 warp 里<strong>至少有 1 个</strong>触发接触的概率是：</p>
+<div class="arithmatex">\[P_{\text{any}} = 1 - (1 - p)^{32}\]</div>
+<p><img alt="SoA 内存布局与 32 线程分支发散利用率" src="../figures/12-gpu-parallel.png" /></p>
+<p><em>图 12-1 · 左：AoS 跳跃访存 vs SoA 合并访存；右：当接触开销是非接触的 10 倍、单环境接触率仅 5% 时，80.6% 的 warp 都被迫走慢分支，有效算力利用率暴跌至 17.6%。</em></p>
+<p><strong>例子</strong>（代码对照 <code>warp_divergence_efficiency()</code> 实跑，假设接触分支耗时是非接触的 10 倍）：</p>
+<table>
+<thead>
+<tr>
+<th>单环境接触率 <span class="arithmatex">\(p\)</span></th>
+<th>整 warp 触发慢分支概率 <span class="arithmatex">\(P_{\text{any}}\)</span></th>
+<th>有效算力利用率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1%</code></td>
+<td><code>27.5%</code></td>
+<td><code>31.4%</code></td>
+</tr>
+<tr>
+<td><code>5%</code></td>
+<td><strong><code>80.6%</code></strong></td>
+<td><strong><code>17.6%</code></strong>（最惨的稀疏接触陷阱！）</td>
+</tr>
+<tr>
+<td><code>20%</code></td>
+<td><code>99.9%</code></td>
+<td><code>28.0%</code></td>
+</tr>
+<tr>
+<td><code>80%</code></td>
+<td><code>100.0%</code></td>
+<td><code>82.0%</code>（大家都在碰，反而整齐）</td>
+</tr>
+</tbody>
+</table>
+<p>这就是为什么纯 GPU 物理引擎（MJX、PhysX GPU、MJWarp）要费尽心思把固定大小的接触缓冲区预分配好，并且把接触对按接触数做分桶/扁平化并行（接触级并行而不是环境级并行）。</p>
+<p><strong>一句话</strong>：GPU 怕的不是算量多，而是"同一个 warp 里有人闲、有人忙"的分支发散。</p>
+<h3 id="gpu-2026-12-14_1">第三步：GPU 并行的四个真实代价（2026-12-14）</h3>
+<p>搬上 GPU 不是免费午餐，写第 18 章（NVIDIA 栈排障）前先记住这四个代价：
+1. <strong>单精度（FP32）精度</strong>：GPU 以 FP32 为主，不像 CPU MuJoCo 默认 FP64，接触残差和长链累积误差略大。
+2. <strong>显存（VRAM）预分配上限</strong>：GPU 核函数里不能随便 <code>malloc</code>，必须预先设好 <code>gpu_max_rigid_contact_count</code> 等缓冲区上限；物体一多就报缓冲区溢出（第 18 章高频坑）。
+3. <strong>非确定性</strong>：GPU 上成千上万线程用 <code>atomicAdd</code> 往同一个刚体累加接触力，浮点加法不满足结合律，每次跑的末位可能差 <span class="arithmatex">\(10^{-6}\)</span>，几百步后轨迹分叉（<code>newton/determinism.rst</code>）。
+4. <strong>调试难</strong>：不能在 kernel 里随便 <code>print</code> 或打断点，且改一次网格结构可能触发漫长 JIT 重编译（MJX / Warp）。</p>
+<p><strong>一句话</strong>：用 GPU 换百倍吞吐的同时，要管好 FP32 精度、接触缓冲区显存上限和可复现性。</p>
+<h3 id="mujoco-isaac-sim-isaac-lab-warp-2026-12-14">第四步：MuJoCo 与 Isaac Sim / Isaac Lab / Warp 怎么开批量并行（2026-12-14）</h3>
+<p><strong>场景代码 1 · MuJoCo 4.1 CPU 多线程 <code>mujoco.rollout</code></strong>（本机实测，4 线程）：</p>
+<pre><code class="language-python">import mujoco
+from mujoco import rollout
+import numpy as np
+
+# 4 个线程各持一份 MjData，共享只读的 MjModel，避免锁竞争
+pool = [mujoco.MjData(m) for _ in range(4)]
+init_states = np.tile(state0, (256, 1))      # 256 个并行环境初态
+ctrl = np.zeros((256, 50, m.nu))             # 256 × 50 步控制序列
+states, sensors = rollout.rollout(m, pool, init_states, ctrl)
+# 本机 Apple Silicon 实测：1 环境 255 k 步/秒 → 256 环境 4,603 k 步/秒（加速 18×）
+</code></pre>
+<p><strong>场景代码 2 · Isaac Sim / Isaac Lab（4096 环境 GPU 零拷贝）与 Warp Kernel</strong><code>[GPU]</code>：</p>
+<pre><code class="language-python">from isaaclab.scene import InteractiveSceneCfg
+from isaaclab.sim import SimulationCfg
+from isaaclab_isaacsim.physics import PhysxCfg
+
+# 1. Isaac Lab：一行 num_envs=4096 在单张 GPU 上克隆 4096 份环境，观测与动作全程留显存
+scene_cfg = InteractiveSceneCfg(num_envs=4096, env_spacing=2.5)
+sim_cfg = SimulationCfg(
+    dt=1.0 / 120.0,
+    device=&quot;cuda:0&quot;,
+    physics=PhysxCfg(
+        gpu_max_rigid_contact_count=2**23,   # 预分配 GPU 接触缓冲区上限（838 万个接触）
+        gpu_max_rigid_patch_count=5 * 2**15,
+        gpu_found_lost_pairs_capacity=2**21,
+    ),
+)
+
+# 2. NVIDIA Warp：SoA 风格 GPU kernel（每个线程推进一个环境）
+import warp as wp
+@wp.kernel
+def step_pendulums(th: wp.array(dtype=float), om: wp.array(dtype=float), dt: float):
+    tid = wp.tid()                           # 当前 GPU 线程号 = 环境编号
+    om[tid] = om[tid] + dt * (-9.81 * wp.sin(th[tid]))
+    th[tid] = th[tid] + dt * om[tid]
+</code></pre>
+<p><strong>一句话</strong>：小规模本机对照用 <code>mujoco.rollout</code>，大规模训练上 Isaac Lab / MJWarp / Warp，核心都是把环境数拉满以喂饱 GPU 并预留好接触缓冲区。</p>
+<h3 id="32">动画演示：32 线程批处理遇上接触分支发散时的空转</h3>
+<p><img alt="GPU 并行与分支发散动画" src="../animations/12-gpu-warp.gif" /></p>
+<p>可交互版：<a href="../animations/12-gpu-warp.html">animations/12-gpu-warp.html</a>（滑块调单环境接触概率 <span class="arithmatex">\(p\)</span>，实时看到 32 个线程格子哪些在干活、哪些被迫空等，以及有效算力利用率曲线）</p>
+<p><strong>怎么看</strong>：
+1. 把接触率 <span class="arithmatex">\(p\)</span> 调到 <code>5%</code>，看仅仅 1–2 个红格子就拖着整排 30 个灰格子一起等，利用率跌到 <code>17.6%</code>（对应第二步）。
+2. 把 <span class="arithmatex">\(p\)</span> 拉高到 <code>80%</code>，大家都在算接触，利用率反而回升到 <code>82%</code>。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：同样 4096 个环境，为什么 SoA（<code>pos[0..4095]</code> 连续排）在 GPU 上比 AoS（每个环境结构体放一起）快得多？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：套用公式 <span class="arithmatex">\(P_{\text{any}} = 1 - (1-p)^{32}\)</span>，如果每个环境只有 <code>10%</code> 的概率触发复杂接触分支，一个 32 线程 warp 被拖慢的概率大约是多少？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第三、四步）：在 Isaac Lab 里把 <code>num_envs</code> 从 <code>512</code> 翻倍到 <code>4096</code> 后，程序刚启动就报 PhysX GPU buffer overflow，应该去 <code>PhysxCfg</code> 里调哪类参数？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>显存同住零拷贝，SoA 连续喂满卡；<br />
+三二锁步怕发散，一人碰触全队等；<br />
+单精显存缓冲区，快到飞起防非确。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP36、SP37、SP38（必须记住的核心概念与公式，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ <code>isaac-gym-2108.10470.txt</code></td>
+<td>§2–§3</td>
+<td>看懂 GPU 零拷贝 RL 仿真的开创性架构</td>
+</tr>
+<tr>
+<td>★ MuJoCo <code>mjwarp/index.rst</code> &amp; Newton <code>guide/performance.rst</code></td>
+<td>全文</td>
+<td>了解最新一代 Warp GPU 物理引擎的优化技巧</td>
+</tr>
+<tr>
+<td>Newton <code>concepts/determinism.rst</code></td>
+<td>全文</td>
+<td>理解 GPU 并行下为什么会出现非确定性</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>Amdahl 定律与锁步退化</strong>：在 SIMT 宽度 <span class="arithmatex">\(W=32\)</span> 下，慢分支触发率 <span class="arithmatex">\(1-(1-p)^W\)</span> 在 <span class="arithmatex">\(p \approx 1/W\)</span> 处上升极快，导致小概率稀疏事件造成最严重的吞吐损失。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(P_{\text{any}} = 1 - (1 - p)^{32}\)</span></td>
+<td>32 线程 warp 内至少一个线程进入接触分支的概率</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\eta = \frac{(1-p)c_0 + p c_1}{(1-P_{\text{any}})c_0 + P_{\text{any}} c_1}\)</span></td>
+<td>锁步分支发散下的有效算力利用率</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy 与 MuJoCo 4.1。代码在 <code>sim-platforms/solutions/chapter-code/ch12_gpu_parallelism.py</code>，配套测试 <code>tests/test_ch12.py</code>，notebook <code>notebooks/ch12_gpu_parallelism.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch12_gpu_parallelism.py  
+uv run pytest tests/test_ch12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>指标</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 AoS vs SoA</td>
+<td>4096 环境 × 100 步</td>
+<td><code>aos_vs_soa_benchmark()</code></td>
+<td><code>71.7 ms</code> vs <code>0.68 ms</code>（快 <code>106×</code>）</td>
+</tr>
+<tr>
+<td>第二步 分支发散</td>
+<td><span class="arithmatex">\(p = 5\%\)</span>, <span class="arithmatex">\(10\times\)</span> 接触开销</td>
+<td><code>warp_divergence_efficiency(0.05)</code></td>
+<td>触发率 <code>80.6%</code>，利用率 <code>17.6%</code></td>
+</tr>
+<tr>
+<td>第四步 MuJoCo 批量</td>
+<td><code>1 → 256</code> 环境</td>
+<td><code>mujoco_rollout_scaling()</code></td>
+<td><code>255 k → 4,603 k 步/秒</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">pool = [mujoco.MjData(m) for _ in range(4)]            # 每条线程独占一份 MjData
+states, _ = rollout.rollout(m, pool, init, ctrl)       # 共享只读 MjModel，C++ 层多线程并行
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>MuJoCo 4.1 的 <code>rollout.rollout(m, pool, ...)</code> 必须传一个 <code>MjData</code> 列表（每线程一份）而不能传 <code>None</code>；列表长度决定了并发线程数。</li>
+<li>即使在单机 CPU 上，把环境数从 1 拉到 256 也能把 Python 调用开销摊薄、吃满多核，吞吐直接翻 18 倍。</li>
+<li>接触概率从 <code>5%</code> 涨到 <code>80%</code> 时，有效利用率反而从 <code>17.6%</code> 涨到 <code>82.0%</code>——在 GPU 上"大家都忙"比"极少数人忙"更高效。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>mujoco_rollout_scaling</code> 里 <code>pool</code> 的线程数从 <code>4</code> 改成 <code>1</code> 和 <code>8</code>，测一测本机 Apple Silicon 上多线程的加速曲线。</li>
+<li>把 <code>warp_divergence_efficiency</code> 的 <code>warp_size</code> 改成 <code>64</code>（AMD GPU wavefront 宽度），看看 <span class="arithmatex">\(p=5\%\)</span> 时的利用率是不是更低。</li>
+</ul><nav class="pager"><a href="11-differentiable-simulation.html">← 第 11 章 · 可微仿真：让梯度穿过物理引擎和接触</a><a href="13-simulator-selection.html">第 13 章 · 选型：对比表与按任务决策树 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:12-gpu-parallelism">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

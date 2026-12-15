@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="几千个物体两两检查太慢，宽相（AABB、BVH、扫掠剪枝）怎么先粗筛？窄相（GJK、EPA、SAT、SDF）怎么算出接触点、法向和穿透深度？非凸网格为什么要凸分解？高速物体穿过薄板（穿模）怎么用 CCD 和推测接触防住？MuJoCo 和 Isaac Sim / PhysX 在代码里各怎么配碰撞属性？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/04-collision-detection.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="几千个物体两两检查太慢，宽相（AABB、BVH、扫掠剪枝）怎么先粗筛？窄相（GJK、EPA、SAT、SDF）怎么算出接触点、法向和穿透深度？非凸网格为什么要凸分解？高速物体穿过薄板（穿模）怎么用 CCD 和推测接触防住？MuJoCo 和 Isaac Sim / PhysX 在代码里各怎么配碰撞属性？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/04-collision-detection.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="几千个物体两两检查太慢，宽相（AABB、BVH、扫掠剪枝）怎么先粗筛？窄相（GJK、EPA、SAT、SDF）怎么算出接触点、法向和穿透深度？非凸网格为什么要凸分解？高速物体穿过薄板（穿模）怎么用 CCD 和推测接触防住？MuJoCo 和 Isaac Sim / PhysX 在代码里各怎么配碰撞属性？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html" class="cur"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="4">第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁</h1><div class="run"><a class="btn" href="../animations/04-gjk.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch04_collision_detection.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch04_collision_detection.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch04_collision_detection.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：几千个物体两两检查太慢，宽相（AABB、BVH、扫掠剪枝）怎么先粗筛？窄相（GJK、EPA、SAT、SDF）怎么算出接触点、法向和穿透深度？非凸网格为什么要凸分解？高速物体穿过薄板（穿模）怎么用 CCD 和推测接触防住？MuJoCo 和 Isaac Sim / PhysX 在代码里各怎么配碰撞属性？<br />
+讲解日期：2026-12-14 · 上一章：<a href="../lessons/03-rigid-multibody-dynamics.html">第 3 章 刚体与多体动力学</a> · 下一章：<a href="../lessons/05-contact-and-friction.html">第 5 章 接触与摩擦模型</a><br />
+对应原文：<code>docs/mujoco/doc/computation/index.rst</code> 碰撞检测 L1858–L2288（凸碰撞 L1946、多接触 L1971、凸分解 L2033）；<code>docs/newton/docs/concepts/collisions.rst</code>（宽相 L759、窄相 L1077、网格碰撞 L1118、推测接触 L1676）；<code>docs/isaaclab/docs/source/concepts/solver_differences.rst</code> L159（<code>enable_ccd</code>）。<br />
+本章缩写：AABB = Axis-Aligned Bounding Box（轴对齐 / 包围盒）；BVH = Bounding Volume Hierarchy（包围体 / 层次结构）；SAP = Sweep and Prune（扫掠 / 剪枝）；GJK = Gilbert–Johnson–Keerthi（三位提出者的姓：凸体距离算法）；EPA = Expanding Polytope Algorithm（扩张 / 多面体 / 算法）；SAT = Separating Axis Theorem（分离轴 / 定理）；SDF = Signed Distance Field（有符号 / 距离 / 场）；CCD = Continuous Collision Detection（连续 / 碰撞 / 检测）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>宽相（Broad Phase）：AABB 包围盒、扫掠剪枝（SAP）与 BVH 如何砍掉 99% 配对</td>
+</tr>
+<tr>
+<td>2</td>
+<td>窄相（Narrow Phase）：SAT、GJK（闵可夫斯基差）、EPA 与 SDF 的分工</td>
+</tr>
+<tr>
+<td>3</td>
+<td>非凸网格的凸分解（CoACD / V-HACD），以及高速穿模的 CCD 与推测接触对策</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MuJoCo <code>margin</code> 与 Isaac Sim / PhysX <code>enable_ccd</code> / <code>contact_offset</code> 代码对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="broad-phase-992026-12-14">第一步：宽相（Broad Phase）——先用廉价纸箱筛掉 99%（2026-12-14）</h3>
+<p><strong>类比：快递仓库找碰箱子。</strong> 仓库有 200 件异形家具，如果两两拿尺子量是否碰上，要查 <span class="arithmatex">\(200 \times 199 / 2 = 19\,900\)</span> 对。聪明的做法是先给每件家具套一个正正方方的纸箱（<strong>AABB</strong>，轴对齐包围盒），纸箱都没挨着的直接跳过；把纸箱按 <span class="arithmatex">\(x\)</span> 坐标排个队，只检查 <span class="arithmatex">\(x\)</span> 区间重叠的邻居，这就是 <strong>扫掠剪枝（SAP）</strong>；场景很大时还可以把纸箱逐层套成一棵树，叫 <strong>BVH（包围体层次树）</strong>，查询复杂度从 <span class="arithmatex">\(O(N^2)\)</span> 降到 <span class="arithmatex">\(O(N \log N)\)</span>。</p>
+<p><strong>例子</strong>（代码对照 <code>benchmark_broad_narrow(200)</code> 实跑）：
+- 200 个随机 2D 凸多边形，总对数 <code>19,900</code>；
+- 扫掠剪枝只送出 <code>143</code> 对候选（<strong>筛掉了 99.3%</strong>），最终精确碰撞 <code>104</code> 对，与暴力两两检查 100% 一致。</p>
+<p><strong>一句话</strong>：宽相宁可多放过几个假阳性（纸箱碰了、里面物体没碰），绝不能漏掉真碰撞，靠便宜的包围盒砍掉 99% 的配对。</p>
+<h3 id="narrow-phasesatgjkepa-sdf2026-12-14">第二步：窄相（Narrow Phase）——SAT、GJK/EPA 与 SDF（2026-12-14）</h3>
+<p>宽相筛出的候选对，交给<strong>窄相</strong>精确算出三个量：是否相交、接触点位置 <span class="arithmatex">\(p\)</span>、接触法向 <span class="arithmatex">\(n\)</span> 和穿透深度 <span class="arithmatex">\(d\)</span>。常用算法有四套：</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>核心想法</th>
+<th>擅长</th>
+<th>代价 / 局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SAT</strong>（分离轴定理）</td>
+<td>拿两个凸体每条边/面的法线当投影轴，只要有一条轴上投影分开，就没碰</td>
+<td>盒子、简单凸多面体</td>
+<td>面数多时候选轴爆炸</td>
+</tr>
+<tr>
+<td><strong>GJK</strong>（凸体距离）</td>
+<td>判断闵可夫斯基差 <span class="arithmatex">\(A \ominus B = \{a - b\}\)</span> 是否包含原点；只需"沿方向找最远点"（support）</td>
+<td>任意凸体（球、胶囊、凸包），速度快</td>
+<td>只能算未穿透时的距离和是否相交</td>
+</tr>
+<tr>
+<td><strong>EPA</strong>（扩张多面体）</td>
+<td>当 GJK 发现原点在 <span class="arithmatex">\(A \ominus B\)</span> 内部后，向外扩张单纯形找离原点最近的面，得到穿透深度与法向</td>
+<td>紧跟 GJK 后面算穿透深度</td>
+<td>比 GJK 慢，深穿透时迭代多</td>
+</tr>
+<tr>
+<td><strong>SDF</strong>（有符号距离场）</td>
+<td>预先在网格周围存一张 3D 距离查找表（外正、内负），查询只需 <span class="arithmatex">\(O(1)\)</span> 插值</td>
+<td>复杂静态环境、非凸物体（如杯子、碗）</td>
+<td>吃显存，预处理耗时，分辨率有限</td>
+</tr>
+</tbody>
+</table>
+<p><strong>类比（GJK 的闵可夫斯基差）</strong>：把物体 <span class="arithmatex">\(B\)</span> 缩成一个点，把物体 <span class="arithmatex">\(A\)</span> 按 <span class="arithmatex">\(B\)</span> 的形状"涂胖"一圈得到 <span class="arithmatex">\(A \ominus B\)</span>；原来"<span class="arithmatex">\(A\)</span> 和 <span class="arithmatex">\(B\)</span> 碰没碰"，等价于"那个原点掉没掉进涂胖后的形状里"。</p>
+<p><img alt="宽相与窄相流水线及 GJK 闵可夫斯基差" src="../figures/04-collision-pipeline.png" /></p>
+<p><em>图 4-1 · 碰撞检测两阶段：宽相（AABB + SAP / BVH）砍掉 99% 远距离对，窄相（GJK / EPA 或 SDF）对剩下的候选对输出接触点、法向与穿透深度。</em></p>
+<p><strong>一句话</strong>：凸体对凸体用 GJK + EPA（或盒子用 SAT），复杂非凸静物用 SDF；它们都只负责"报出接触几何"，不负责算力。</p>
+<h3 id="ccd2026-12-14">第三步：非凸网格的凸分解，以及高速穿模与 CCD（2026-12-14）</h3>
+<p><strong>为什么非凸网格不能直接进 GJK？</strong> 一个咖啡杯（带凹槽和把手），直接取凸包（Convex Hull）会变成一个实心圆柱——杯口被封死，机器人永远抓不进杯子里！所以工业界用 <strong>凸分解</strong>（如 CoACD、V-HACD）把杯子拆成十几个小凸块，既保留凹槽，又能让每一小块都跑高效的凸体 GJK（<code>mujoco/doc/computation/index.rst</code> L2033）。</p>
+<p><strong>高速穿模（Tunneling）与 CCD / 推测接触</strong>：离散碰撞检测只在 <span class="arithmatex">\(t_k\)</span> 和 <span class="arithmatex">\(t_{k+1}\)</span> 两个时刻拍照。如果一个小球半径 <span class="arithmatex">\(0.02\text{ m}\)</span>、速度 <span class="arithmatex">\(20\text{ m/s}\)</span>、步长 <span class="arithmatex">\(0.01\text{ s}\)</span>，一步就飞出 <span class="arithmatex">\(0.20\text{ m}\)</span>，直接从 <span class="arithmatex">\(0.01\text{ m}\)</span> 厚的桌板上面瞬移到桌板下面，两张照片里都没碰上，这就是<strong>穿模</strong>！</p>
+<p>两种对策：
+1. <strong>CCD（连续碰撞检测）</strong>：把物体在 <span class="arithmatex">\([t_k, t_{k+1}]\)</span> 扫过的轨迹连成一条"时间胶囊"，求首次碰撞时间（TOI）。
+2. <strong>推测接触（Speculative Contacts / Margin）</strong>：把碰撞检测提前一个安全裕度 <code>margin</code>（或 PhysX 的 <code>contact_offset</code>），哪怕这一步还没碰到、只要距离小于 <code>margin</code> 就提前生成一条带正间隙的接触约束，让求解器在下一步把它拦住（<code>newton/collisions.rst</code> L1676）。</p>
+<p><strong>例子</strong>（代码对照 <code>mujoco_margin_and_tunneling()</code> 实跑）：小球以 <span class="arithmatex">\(20\text{ m/s}\)</span> 砸向 <span class="arithmatex">\(1\text{ cm}\)</span> 薄板，<code>margin = 0</code> 时直接穿到 <code>z = -1.940 m</code>（<code>max_ncon = 0</code>）；把 <code>margin</code> 调到 <code>0.08 m</code> 后提前触发接触，小球稳稳弹回 <code>z = +0.372 m</code>。</p>
+<p><strong>一句话</strong>：凹物体靠凸分解保形状，高速薄物体靠 CCD 或 <code>margin</code> / <code>contact_offset</code> 防穿模。</p>
+<h3 id="mujoco-isaac-sim-isaac-lab-2026-12-14">第四步：MuJoCo 与 Isaac Sim / Isaac Lab 怎么配碰撞（2026-12-14）</h3>
+<p><strong>场景代码 1 · MuJoCo 4.1</strong>（本机实测）：</p>
+<pre><code class="language-python">import mujoco
+
+xml = &quot;&quot;&quot;
+&lt;mujoco&gt;
+  &lt;worldbody&gt;
+    &lt;!-- contype / conaffinity 用位掩码控制谁和谁撞；margin 提前触发接触（类似推测接触） --&gt;
+    &lt;geom name=&quot;table&quot; type=&quot;box&quot; size=&quot;1 1 0.01&quot; contype=&quot;1&quot; conaffinity=&quot;1&quot; margin=&quot;0.005&quot;/&gt;
+    &lt;body name=&quot;finger&quot; pos=&quot;0 0 0.05&quot;&gt;
+      &lt;freejoint/&gt;
+      &lt;geom name=&quot;tip&quot; type=&quot;capsule&quot; size=&quot;0.01 0.03&quot; margin=&quot;0.005&quot;/&gt;
+    &lt;/body&gt;
+  &lt;/worldbody&gt;
+&lt;/mujoco&gt;
+&quot;&quot;&quot;
+m = mujoco.MjModel.from_xml_string(xml)
+d = mujoco.MjData(m)
+mujoco.mj_step(m, d)
+print(&quot;接触点数:&quot;, d.ncon)   # d.contact[i].pos / dist / frame 存每个接触点的位置、穿透与法向
+</code></pre>
+<p><strong>场景代码 2 · Isaac Sim / Isaac Lab（PhysX 后端）</strong><code>[GPU]</code>（<code>isaaclab/docs/source/how-to/solver_tuning_physx.rst</code> L39 与 USD Schema 配置）：</p>
+<pre><code class="language-python">import isaaclab.sim as sim_utils
+from isaaclab_isaacsim.physics import PhysxCfg
+
+# 1. 场景级开关：高速薄物体开启连续碰撞检测 CCD
+physx_cfg = PhysxCfg(
+    solver_type=1,
+    enable_ccd=True,                    # 默认 False；高速夹爪或薄物体穿模时打开
+)
+
+# 2. 物体级碰撞属性：contact_offset 就是 PhysX 的推测接触提前量
+obj_cfg = sim_utils.UsdFileCfg(
+    usd_path=&quot;assets/mug.usd&quot;,
+    collision_props=sim_utils.CollisionPropertiesCfg(
+        collision_enabled=True,
+        contact_offset=0.005,           # 距离 &lt; 5 mm 就提前生成接触（类似 MuJoCo margin）
+        rest_offset=0.0,                # 静止时的目标间隙（通常为 0）
+    ),
+)
+# 非凸网格在导入 USD 时通过 MeshCollisionAPI 选 convexDecomposition（凸分解）或 sdf（有符号距离场）
+</code></pre>
+<p><strong>一句话</strong>：MuJoCo 的 <code>margin</code> 和 Isaac Sim / PhysX 的 <code>contact_offset</code> 本质上是同一件事——提前生成接触防止漏检与抖动。</p>
+<h3 id="2d-gjk">动画演示：2D GJK 在闵可夫斯基差上逼近原点</h3>
+<p><img alt="GJK 逼近原点动画" src="../animations/04-gjk.gif" /></p>
+<p>可交互版：<a href="../animations/04-gjk.html">animations/04-gjk.html</a>（拖动两个多边形，实时看到右侧闵可夫斯基差 <span class="arithmatex">\(A \ominus B\)</span> 与 GJK 单纯形一步步包住原点或提前判定分离）</p>
+<p><strong>怎么看</strong>：
+1. 拖动两个多边形使其相交，看右侧原点（红叉）落入灰色闵可夫斯基差内部，GJK 2–3 步就围出三角形（对应第二步）。
+2. 把它们拉远，看第一或第二步的 support 点与搜索方向点积为负，GJK 立刻提前返回"未碰撞"。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：场景里有 1000 个物体，暴力两两检查要查多少对？为什么宽相用 AABB 而不用紧贴物体的旋转包围盒（OBB）做第一层？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：GJK 算出两个凸体相交后，为什么还要再跑一次 EPA 才能交给接触求解器？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步）：你把一个带凹槽的积木 STL 直接导入仿真器，发现另一块积木放不进凹槽里、像被一层隐形膜挡住了，最可能是什么原因？应该怎么修？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>宽相纸箱筛九九，窄相 GJK 配 EPA；<br />
+凹槽网格凸分解，高速薄板靠 CCD 加裕度。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP12、SP13、SP14（必须记住的核心概念与公式，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ MuJoCo <code>computation/index.rst</code></td>
+<td>L1858–L2288（Collision detection）</td>
+<td>看 MuJoCo 如何选专用解析碰撞 vs libccd GJK/EPA，以及多接触点生成</td>
+</tr>
+<tr>
+<td>★ Newton <code>concepts/collisions.rst</code></td>
+<td>L759 宽相、L1077 窄相、L1676 推测接触</td>
+<td>看 GPU 引擎里的宽相与推测接触实现</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>闵可夫斯基差</strong>：<span class="arithmatex">\(A \ominus B = \{a - b \mid a \in A, b \in B\}\)</span>。两个凸体的闵可夫斯基差仍是凸体，且 <span class="arithmatex">\(A \cap B \ne \emptyset \iff 0 \in A \ominus B\)</span>。</li>
+<li><strong>支撑函数（Support Function）</strong>：<span class="arithmatex">\(s_C(d) = \arg\max_{x \in C} x^\top d\)</span>，满足 <span class="arithmatex">\(s_{A \ominus B}(d) = s_A(d) - s_B(-d)\)</span>，因此 GJK 从不需要显式构造整个 <span class="arithmatex">\(A \ominus B\)</span>。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(N(N-1)/2\)</span></td>
+<td>暴力两两检测对数</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(0 \in A \ominus B \iff A \cap B \ne \emptyset\)</span></td>
+<td>GJK 相交判据</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(v \cdot h &gt; t_{\text{wall}}\)</span></td>
+<td>离散检测发生薄板穿模的典型条件</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy 与 MuJoCo 4.1。代码在 <code>sim-platforms/solutions/chapter-code/ch04_collision_detection.py</code>，配套测试 <code>tests/test_ch04.py</code>，notebook <code>notebooks/ch04_collision_detection.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch04_collision_detection.py  
+uv run pytest tests/test_ch04.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 算法</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 宽相剪枝</td>
+<td>SAP 排序扫描</td>
+<td><code>sweep_and_prune(aabbs)</code></td>
+<td>19,900 对筛到 <code>143</code> 对（剪 99.3%）</td>
+</tr>
+<tr>
+<td>第二步 窄相对照</td>
+<td>SAT vs GJK</td>
+<td><code>benchmark_broad_narrow(200)</code></td>
+<td>均为 <code>104</code> 对，<code>exact_match=True</code></td>
+</tr>
+<tr>
+<td>第三步 薄板穿模</td>
+<td><span class="arithmatex">\(v \cdot h = 0.20 &gt; 0.01\text{ m}\)</span></td>
+<td><code>mujoco_margin_and_tunneling()</code></td>
+<td><code>margin=0</code> 穿到 <code>-1.94 m</code>，<code>0.08</code> 弹回 <code>+0.372 m</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def _support(poly_a, poly_b, d):
+    pa = poly_a[int(np.argmax(poly_a @ d))]       # A 沿方向 d 的最远点
+    pb = poly_b[int(np.argmax(poly_b @ (-d)))]    # B 沿反方向 -d 的最远点
+    return pa - pb                                # 闵可夫斯基差 A - B 的支撑点
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>GJK 从不把 <span class="arithmatex">\(A \ominus B\)</span> 整个算出来，只靠上面 3 行 <code>_support</code> 函数按需问方向。</li>
+<li>宽相 SAP 哪怕只按 <span class="arithmatex">\(x\)</span> 轴排序，在 2D 稀疏场景里也能一次砍掉 99% 以上配对。</li>
+<li>MuJoCo 里 <code>margin</code> 调太大虽然防穿模，但会让物体在离桌板还有 <code>margin</code> 距离时就"悬空"停住（除非同时配合 <code>gap</code> 属性）。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>benchmark_broad_narrow(200)</code> 的 <code>n_polys</code> 改成 <code>500</code>，比较 <code>ms_sap</code> 和 <code>ms_brute</code> 的耗时差距扩大了多少倍。</li>
+<li>把 <code>mujoco_margin_and_tunneling</code> 的 <code>dt</code> 缩小到 <code>0.001</code>（步长降 10 倍）且 <code>margin=0</code>，看小球是否还会穿模。</li>
+</ul><nav class="pager"><a href="03-rigid-multibody-dynamics.html">← 第 3 章 · 刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="05-contact-and-friction.html">第 5 章 · 接触与摩擦模型：互补问题、摩擦锥与软接触 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:04-collision-detection">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

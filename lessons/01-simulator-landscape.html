@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 章 · 业内仿真产品全景：先认清谁建在谁上面 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="业内常见的机器人仿真产品各是谁在维护、开不开源、用什么物理引擎、能不能 GPU 并行、擅长运控 / 操作 / 柔体 / 导航里的哪一块、怎么接 ROS 2？哪些已经不再维护、该换成什么？拿到一个任务，怎么先把候选缩小到两三个？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/01-simulator-landscape.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 1 章 · 业内仿真产品全景：先认清谁建在谁上面 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="业内常见的机器人仿真产品各是谁在维护、开不开源、用什么物理引擎、能不能 GPU 并行、擅长运控 / 操作 / 柔体 / 导航里的哪一块、怎么接 ROS 2？哪些已经不再维护、该换成什么？拿到一个任务，怎么先把候选缩小到两三个？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/01-simulator-landscape.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 1 章 · 业内仿真产品全景：先认清谁建在谁上面 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 1 章 · 业内仿真产品全景：先认清谁建在谁上面 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="业内常见的机器人仿真产品各是谁在维护、开不开源、用什么物理引擎、能不能 GPU 并行、擅长运控 / 操作 / 柔体 / 导航里的哪一块、怎么接 ROS 2？哪些已经不再维护、该换成什么？拿到一个任务，怎么先把候选缩小到两三个？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 1 章 · 业内仿真产品全景：先认清谁建在谁上面</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html" class="cur"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="1">第 1 章 · 业内仿真产品全景：先认清谁建在谁上面</h1><div class="run"><a class="btn" href="../animations/01-product-map.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch01_product_landscape.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch01_product_landscape.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch01_product_landscape.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：业内常见的机器人仿真产品各是谁在维护、开不开源、用什么物理引擎、能不能 GPU 并行、擅长运控 / 操作 / 柔体 / 导航里的哪一块、怎么接 ROS 2？哪些已经不再维护、该换成什么？拿到一个任务，怎么先把候选缩小到两三个？<br />
+讲解日期：2026-12-14 · 上一章：无（本书第一章） · 下一章：<a href="../lessons/02-equations-and-integration.html">第 2 章 运动方程与时间积分</a><br />
+对应原文：官方文档与 README（固定提交号见 <code>materials/SOURCES.md</code> 第一、二节）：<code>docs/mujoco/doc/overview.rst</code> L4–L13、<code>docs/mujoco/doc/mjwarp/index.rst</code> L12–L17 与 L37–L46、<code>docs/isaacsim/README.md</code> L12–L24、<code>docs/isaaclab/docs/source/concepts/physics_backends.rst</code> L13–L70、<code>docs/newton/README.md</code> L14–L35、<code>docs/genesis/README.md</code> L15–L38、<code>docs/gazebo/common/releases.md</code> L25–L33、<code>docs/brax/README.md</code> 开头警告、<code>docs/habitat-sim/README.md</code> L2；<code>docs/robotwin/README.md</code> 与 <code>docs/robotwin/scripts/requirements.txt</code>、<code>docs/robodojo/README.md</code>；论文 <code>text/papers/isaac-lab-2511.04831.txt</code> L13、<code>text/papers/robocasa-2406.02523.txt</code> L158、<code>text/papers/robotwin-2504.13059.txt</code> L388–L390、<code>text/papers/robodojo-2607.04434.txt</code> L612–L620。<br />
+<strong>产品事实核对日期：2026-12-14</strong>。版本、维护状态变得快，引用前先看官方仓库；本章拿不准的事实一律不写。<br />
+本章缩写：sim2real = simulation to reality（仿真 / 到 / 真机）；GPU = Graphics Processing Unit（图形 / 处理 / 单元）；MuJoCo = Multi-Joint dynamics with Contact（多关节 / 动力学 / 带接触）；MJX = MuJoCo XLA（XLA = Accelerated Linear Algebra：加速 / 线性代数）；MJWarp = MuJoCo Warp（用 Warp 写的 MuJoCo）；MJCF = MuJoCo Format（MuJoCo 的模型格式）；URDF = Unified Robot Description Format（统一 / 机器人 / 描述 / 格式）；USD = Universal Scene Description（通用 / 场景 / 描述）；SDF = Simulation Description Format（仿真 / 描述 / 格式，Gazebo 用）；ROS 2 = Robot Operating System 2（机器人 / 操作 / 系统 第 2 代）；LTS = Long-Term Support（长期 / 支持）；EOL = End of Life（生命 / 终止，不再维护）；RL = Reinforcement Learning（强化 / 学习）；TGS = Temporal Gauss-Seidel（时间 / 高斯–赛德尔）；PGS = Projected Gauss–Seidel（投影 / 高斯–赛德尔；Isaac Lab 文档写作 Projective Gauss-Seidel）；SDG = Synthetic Data Generation（合成 / 数据 / 生成）；VBD = Vertex Block Descent（顶点 / 块 / 下降）；MPM = Material Point Method（物质 / 点 / 方法）；XPBD = Extended Position Based Dynamics（扩展 / 基于位置的 / 动力学）；FEM = Finite Element Method（有限 / 元 / 方法）；PBD = Position Based Dynamics；SPH = Smoothed Particle Hydrodynamics（光滑 / 粒子 / 流体动力学）；ODE = Open Dynamics Engine（开放 / 动力学 / 引擎）；DART = Dynamic Animation and Robotics Toolkit（动态 / 动画 / 与机器人 / 工具包）；TPE = Trivial Physics Engine（简易 / 物理 / 引擎，Gazebo 自带）；UE = Unreal Engine（虚幻引擎）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-14">第一步：四层地图——引擎、平台、框架、基准（2026-12-14）</h3>
+<p><strong>类比：买车和学车。</strong> 发动机（物理引擎）决定车能跑多快、稳不稳；整车（仿真平台）把发动机装进车壳、加上仪表和灯（渲染、传感器、界面、导入工具）；驾校（学习框架）用这辆车批量教学员（成百上千个并行环境、奖励、训练脚本）；驾照考试科目（任务与基准）规定考什么、怎么打分。很多"仿真产品"之间的比较说不清，是因为拿驾校去比发动机。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>管什么</th>
+<th>例子（详见后面几步）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>物理引擎</td>
+<td>给定当前状态和力，算下一步状态：动力学、碰撞、接触</td>
+<td>MuJoCo、MuJoCo Warp、PhysX、Newton、Bullet、SAPIEN、DART</td>
+</tr>
+<tr>
+<td>仿真平台</td>
+<td>场景、渲染、传感器、资产导入、界面、ROS 2 桥</td>
+<td>Isaac Sim、Genesis World、Gazebo Sim、Habitat-Sim、CARLA</td>
+</tr>
+<tr>
+<td>学习框架</td>
+<td>并行环境、观测 / 动作 / 奖励接口、训练示例</td>
+<td>Isaac Lab、MuJoCo Playground、ManiSkill 3、robosuite</td>
+</tr>
+<tr>
+<td>任务与基准</td>
+<td>固定的任务集、数据、评测协议、排行榜</td>
+<td>RoboCasa、RoboTwin 2.0、RoboDojo</td>
+</tr>
+</tbody>
+</table>
+<p>一个产品常常跨层：Genesis World 的 README 说它自己占了"接口、物理、渲染、编译器"四层（<code>genesis/README.md</code> L32）；Isaac Lab 本身不带物理引擎，而是挑后端（第三步）。</p>
+<p><img alt="四层：任务与基准、学习框架、仿真平台、物理引擎、底层计算，箭头表示建在谁上" src="../figures/01-layers.png" /></p>
+<p><em>图 1-1 · 谁建在谁上面。按各产品官方 README / 文档画：robosuite 用 MuJoCo，RoboCasa 建在 robosuite 上，Isaac Lab 有 PhysX / Newton / OvPhysX 三种后端（图里画了两种），Newton 把 MuJoCo Warp 等求解器收在一起，RoboTwin 2.0 直接用 SAPIEN，RoboDojo 建在 Isaac Sim + Isaac Lab 上；虚线框是 README 写明不再维护的。</em></p>
+<p><strong>例子</strong>：同样是"训练四足走路"，物理用 MuJoCo Warp，框架可以是 MuJoCo Playground，也可以是 Isaac Lab 的 Newton 后端——两条路最底下算接触的可能是同一套求解器（第三步、第四步）。</p>
+<p><strong>一句话</strong>：比较仿真产品前先问"它在第几层"，同层才比性能，跨层看的是"能不能接上"。</p>
+<h3 id="mujoco-2026-12-14">第二步：MuJoCo 家族——一个引擎，三种批量跑法（2026-12-14）</h3>
+<p><strong>类比：同一份菜谱，三种厨房。</strong> 菜谱（MJCF 模型和 MuJoCo 的算法）不变；家里灶台一次炒一锅（CPU 单线程 <code>mj_step</code>），食堂多开几口灶（CPU 多线程 rollout），中央厨房流水线一次出几千份（GPU 批量）。</p>
+<p><strong>是什么、谁在维护</strong>：MuJoCo 是通用物理引擎，最初由 Roboti LLC 开发，2021 年 10 月被 Google DeepMind 收购并免费开放，2022 年 5 月开源（<code>mujoco/doc/overview.rst</code> L7–L12）。许可 Apache-2.0。模型格式是 MJCF，也能读 URDF。</p>
+<p><strong>三种批量跑法</strong>（<code>mujoco/doc/mjwarp/index.rst</code> L37–L46 列出的对比）：</p>
+<table>
+<thead>
+<tr>
+<th>跑法</th>
+<th>在哪跑</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mujoco.rollout</code></td>
+<td>CPU 多线程调用 <code>mj_step</code></td>
+<td>仿真在 CPU、学习在 GPU，需要频繁在主机和显卡之间搬数据的场合</td>
+</tr>
+<tr>
+<td><code>mjx.step</code>（MJX）</td>
+<td>用 JAX 的 <code>vmap</code> / <code>pmap</code>，CPU、GPU、TPU 都行</td>
+<td>已经在用 JAX 的训练代码</td>
+</tr>
+<tr>
+<td><code>mujoco_warp.step</code>（MJWarp）</td>
+<td>NVIDIA GPU</td>
+<td>大批量高吞吐</td>
+</tr>
+</tbody>
+</table>
+<p>MuJoCo Warp 是用 NVIDIA Warp 写的 MuJoCo，由 NVIDIA 和 Google DeepMind 共同开发维护（<code>mjwarp/index.rst</code> L12–L17）。</p>
+<p><strong>MuJoCo Playground</strong>：MuJoCo 团队做的一套机器人环境、RL 任务和真机流程，建在 <code>reaf-sim</code>、MuJoCo 和 MuJoCo Warp 之上（<code>mujoco-playground/README.md</code> L10）；README 里有 CPU（macOS 或 Linux）的安装与训练说明，所以 Mac 上也能跑小规模实验。</p>
+<p><strong>Brax</strong>：Google 用 JAX 写的可微物理引擎，README 开头警告<strong>已不再维护</strong>，指向 MuJoCo Playground（环境）和 MuJoCo Warp（继任者）。</p>
+<p><strong>场景代码</strong>（本机 MuJoCo 4.1.0 实测，和代码对照 <code>mujoco_drop()</code> 一样）：</p>
+<pre><code class="language-python">import mujoco
+m = mujoco.MjModel.from_xml_string(DROP_XML)   # MJCF：地面 + 一个 0.2 m 的方块，从 1 m 高落下
+d = mujoco.MjData(m)                           # 模型（不变的参数）和数据（会变的状态）分开存
+for _ in range(1000):                          # 步长 0.002 s × 1000 = 2 s 仿真时间
+    mujoco.mj_step(m, d)                       # 物理引擎这一层干的事：碰撞 → 接触力 → 积分
+print(d.qpos[2], d.ncon)                       # 0.0999 m（落稳）、4 个接触点
+</code></pre>
+<p>MJX 的官方最小例子（<code>mujoco/doc/mjx.rst</code> L52–L83）用 <code>jax.vmap</code> 一次扔 100 个不同速度的球——"同一个函数、批量输入"就是 GPU 并行的基本形状，第 12 章细讲。</p>
+<p><strong>一句话</strong>：MuJoCo 是引擎，MJX / MJWarp 是它的批量版，Playground 是建在上面的环境集；Brax 已停，继任是 MJWarp。</p>
+<h3 id="nvidia-omniverseisaac-simisaac-labphysxnewtonwarp2026-12-14">第三步：NVIDIA 家族——Omniverse、Isaac Sim、Isaac Lab、PhysX、Newton、Warp（2026-12-14）</h3>
+<p><strong>类比：一家车厂的产品线。</strong> Omniverse 是厂房和流水线（USD 场景 + RTX 渲染）；Isaac Sim 是在厂房里造好的整车；Isaac Lab 是驾校，可以租厂里的车（PhysX 后端），也可以开不进厂房的轻便车（Newton 后端）；Warp 是造零件的机床（Python 写 GPU kernel）。</p>
+<table>
+<thead>
+<tr>
+<th>产品</th>
+<th>是什么（按官方文档）</th>
+<th>维护 / 许可</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Isaac Sim</td>
+<td>建在 NVIDIA Omniverse 上的仿真平台；能导入 URDF、MJCF、CAD；RTX 与物理传感器；带 ROS Bridge、合成数据生成 SDG（<code>isaacsim/README.md</code> L12–L24）</td>
+<td>NVIDIA；仓库内软件 Apache-2.0，默认分支 <code>release/6.3</code></td>
+</tr>
+<tr>
+<td>Isaac Lab</td>
+<td>GPU 加速的学习框架（RL、模仿学习、运动规划）；论文自称 Isaac Gym 的"自然继任者"（<code>isaac-lab-2511.04831.txt</code> L13）</td>
+<td>Isaac Lab Project Developers；BSD-3-Clause</td>
+</tr>
+<tr>
+<td>PhysX</td>
+<td>Isaac Sim 里的物理引擎；默认 TGS 求解器，也可选 PGS（<code>physics_backends.rst</code> L60–L63）</td>
+<td>NVIDIA</td>
+</tr>
+<tr>
+<td>Newton</td>
+<td>建在 Warp 上的开源 GPU 物理引擎，"伞形项目"，把多个求解器放在同一套场景描述下（<code>newton/README.md</code> L14–L16）</td>
+<td>Linux Foundation 项目，由 Disney Research、Google DeepMind、NVIDIA 发起（L20）；Apache-2.0</td>
+</tr>
+<tr>
+<td>Warp</td>
+<td>用 Python 写 GPU kernel 的框架；MuJoCo Warp 和 Newton 都建在它上面</td>
+<td>NVIDIA；Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Isaac Lab 的三种物理后端</strong>（<code>physics_backends.rst</code> L13–L42）：</p>
+<table>
+<thead>
+<tr>
+<th>后端</th>
+<th>要不要 Isaac Sim</th>
+<th>求解器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Isaac Sim PhysX</td>
+<td>要，跑在 Isaac Sim 和 Omniverse Kit 里</td>
+<td>TGS（默认）、PGS</td>
+</tr>
+<tr>
+<td>Newton</td>
+<td>不要，Warp 原生</td>
+<td>MJWarp、Kamino、VBD、MPM</td>
+</tr>
+<tr>
+<td>OvPhysX</td>
+<td>不要 Omniverse Kit，通过 USD 配置</td>
+<td>PhysX；文档说不要和 Kit 运行时放在同一个进程</td>
+</tr>
+</tbody>
+</table>
+<p>同一个策略在 PhysX 和 Newton 之间切换要核对关节和刚体的顺序，官方有专门的迁移指南——这就是第 21 章 sim2sim 的一个现成例子。用法和踩坑分别在第 17、18 章展开。</p>
+<p><strong>场景代码</strong>（Isaac Lab 声明执行器的写法，<code>isaaclab/docs/source/concepts/actuators.rst</code> L138–L152）：</p>
+<pre><code class="language-python">from isaaclab.actuators import ImplicitActuatorCfg
+from isaaclab.assets import ArticulationCfg
+
+robot_cfg = ArticulationCfg(
+    spawn=...,  # USD 资产
+    actuators={
+        &quot;legs&quot;: ImplicitActuatorCfg(                       # 隐式执行器：PD 交给物理引擎在求解里算（第 9 章）
+            joint_names_expr=[&quot;.*_hip_.*&quot;, &quot;.*_knee_.*&quot;],  # 正则挑关节
+            stiffness=40.0, damping=2.0,                   # kp、kd
+            joint_effort_limit=80.0,                       # 力矩上限
+        ),
+    },
+)
+</code></pre>
+<p><strong>一句话</strong>：Isaac Sim 是带渲染和传感器的整车，Isaac Lab 是挑后端的训练框架，PhysX 和 Newton 是两种发动机，Warp 是写 GPU 代码的底座。</p>
+<p><strong>补基础</strong>：Isaac Lab 训腿足的完整流程见<a href="https://wikieden.github.io/robot-motion-rl/lessons/18-deploy.html">运控 第 18 章 部署</a>；仿真器在 ROS 2 系统里接在哪一层见 <a href="https://wikieden.github.io/ros2-from-scratch/lessons/19-sim-deploy.html">ROS 2 第 19 章</a>。</p>
+<h3 id="newton-genesis-world2026-12-14">第四步：多物理的新一代——Newton 的求解器表和 Genesis World（2026-12-14）</h3>
+<p><strong>类比：综合医院和专科门诊。</strong> 以前刚体去 MuJoCo / PhysX、布料去专门的布料库、沙子雪去 MPM 代码，像跑好几家专科；Newton 和 Genesis World 想做综合医院：一个挂号系统（同一套场景和状态），各科室（求解器）在里面会诊。</p>
+<p><strong>Newton 的求解器</strong>（<code>newton/README.md</code> 求解器表）：</p>
+<table>
+<thead>
+<tr>
+<th>求解器</th>
+<th>管什么</th>
+<th>本书在哪讲算法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MuJoCo</td>
+<td>广义坐标下的刚体和关节机器人；GPU 走 MJWarp，CPU 走 MuJoCo C 后端</td>
+<td>第 3、5、6 章</td>
+</tr>
+<tr>
+<td>Kamino（Disney Research）</td>
+<td>最大坐标下的约束机构：闭链、硬摩擦接触、冲击</td>
+<td>第 6、7 章</td>
+</tr>
+<tr>
+<td>Steel（Skild AI）</td>
+<td>广义坐标下的关节机器人刚体求解器，附从 PhysX 迁移场景的指南</td>
+<td>第 3 章</td>
+</tr>
+<tr>
+<td>VBD</td>
+<td>布料、软体、刚体放在一次 Vertex Block Descent 求解里</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>Implicit MPM</td>
+<td>沙子、雪这类颗粒、弹塑性、黏性材料</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>Style3D</td>
+<td>布料（投影动力学）+ 自由刚体，双向接触耦合</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>Featherstone</td>
+<td>广义坐标关节刚体，可微</td>
+<td>第 3、11 章</td>
+</tr>
+<tr>
+<td>XPBD</td>
+<td>刚体、关节、粒子、布料，最大坐标</td>
+<td>第 7 章</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Genesis World</strong>：以前叫 Genesis，2024 年 12 月作为学术项目起步，现在由 Genesis AI 官方支持开发（<code>genesis/README.md</code> L15）。README 把它画成四层（L32–L38）：</p>
+<ul>
+<li>接口：解析 URDF、MJCF、OBJ、GLB、USD 等，带并行和异构环境、内置 GUI；</li>
+<li>物理：统一的多物理引擎，含 Rigid、FEM、MPM、粒子（PBD / SPH）等，共享一个场景和状态；</li>
+<li>渲染：三条路径都当作相机传感器接入；</li>
+<li>编译器 Quadrants：把 Python kernel 编译到 CUDA、AMD ROCm、Apple Metal、Vulkan、x86、ARM64，并带自动微分。</li>
+</ul>
+<p>Apple Metal 这一条意味着 Genesis World 在 Mac 上也有 GPU 路径——这是本书本地实验可以利用的（第 12 章做吞吐对比时再实测，现在不写数字）。</p>
+<p><strong>一句话</strong>：Newton 是"多求解器的伞"，Genesis World 是"自带编译器的多物理平台"；本书第 2–12 章讲的算法，大多能在它们的求解器表里找到对应。</p>
+<h3 id="sapien-maniskill-3robosuite-robocasarobotwinrobodojo2026-12-14">第五步：操作向的框架与基准——SAPIEN / ManiSkill 3、robosuite / RoboCasa、RoboTwin、RoboDojo（2026-12-14）</h3>
+<p><strong>类比：驾校里的专项训练场。</strong> 不是所有驾校都练全科目，有的专练倒车入库（操作），场地上摆满各式各样的障碍（铰接物体、厨房场景）。</p>
+<table>
+<thead>
+<tr>
+<th>产品</th>
+<th>是什么</th>
+<th>维护 / 许可</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAPIEN</td>
+<td>物理丰富的仿真环境，带大规模铰接物体数据集（PartNet-Mobility，现在主要通过 Hugging Face 获取）（<code>sapien/readme.md</code>）</td>
+<td>版权行写 Hillbot Inc.（2025）与 UCSD SU Lab（2020–2024）；Apache-2.0</td>
+</tr>
+<tr>
+<td>ManiSkill 3</td>
+<td>基于 SAPIEN 的机器人仿真与训练框架，重点是操作技能；GPU 并行仿真、并行视觉数据采集、每个并行环境可以是完全不同的场景（异构）、real2sim 评测环境（<code>maniskill/README.md</code>）</td>
+<td>仓库已迁到 <code>mani-skill/ManiSkill</code>；Apache-2.0</td>
+</tr>
+<tr>
+<td>robosuite</td>
+<td>基于 MuJoCo 的模块化操作仿真框架；v1.4（2022-11）后端换成 DeepMind 官方 MuJoCo Python 绑定，v1.5（2024-10）加了人形等多种本体、全身控制器、照片级渲染（<code>robosuite/README.md</code> 更新日志）</td>
+<td>Stanford SVL 与 UT RPL（ARISE Initiative）；MIT</td>
+</tr>
+<tr>
+<td>RoboCasa</td>
+<td>大规模日常任务仿真框架，2024 年由 UT Austin 研究者发布，建在 robosuite 上（<code>robocasa-2406.02523.txt</code> L158）；最新的 RoboCasa365 有 365 个任务、2,500+ 厨房场景、3,200+ 物体，带排行榜（<code>robocasa/README.md</code>）</td>
+<td>RoboCasa Team；MIT</td>
+</tr>
+</tbody>
+</table>
+<p>| RoboTwin 2.0 | 双臂操作平台与基准：50 个双臂任务，沿杂物、光照、背景等五个方向做结构化域随机化，带 10 万条以上的专家轨迹和排行榜；专家数据用多模态大模型生成代码、仿真里闭环修正（<code>robotwin2-2506.18088.txt</code> L76–L81、<code>robotwin/README.md</code>）。物理和渲染用 SAPIEN：<code>scripts/requirements.txt</code> 固定 <code>sapien==3.0.0b1</code>；1.0 版论文写的是用 ManiSkill（建在 SAPIEN 上）（<code>robotwin-2504.13059.txt</code> L388–L390）。另有 Isaac Lab Arena 分支 | RoboTwin-Platform；MIT；2024-09 正式发布，2.0 于 2025-06 发布（README 更新日志） |
+| RoboDojo | 仿真 + 真机统一的通用操作策略基准：42 个仿真任务 + 18 个真机任务、3 种本体，按泛化、记忆、精度、长程、开放五个能力维度出题；仿真跑在 Isaac Sim 上，用 Isaac Lab 的向量化接口做后端，支持<strong>异构并行</strong>（不同任务、场景同时跑）（<code>robodojo-2607.04434.txt</code> L612–L620）。只做评测，策略接入统一交给 XPolicyLab（和 RoboTwin 2.0 共用）（<code>robodojo/README.md</code>） | RoboDojo-Benchmark；MIT；2026-07 发布论文和代码，2026-12 发布审计修正后的 RoboDojo Verified |</p>
+<p>ManiSkill 3 README 里"4090 上 RGBD + 分割 30,000+ FPS"是官方宣称的高端配置数字，本书没复现，不拿来比。</p>
+<p>RoboDojo 的更新日志里有两条值得记住的"仿真坑"：<code>get_obs</code> 差了一帧、RGB 字节流通道顺序和 RoboTwin 不一致，都是在发布后才修的，官方说重跑后结论基本不变。基准也是软件，引用分数时要写清版本（第 25 章讲评测可信度）。</p>
+<p><strong>一句话</strong>：操作研究常见三条线——SAPIEN → ManiSkill 3 / RoboTwin 2.0（GPU 并行、异构场景、双臂），MuJoCo → robosuite → RoboCasa（任务和数据多），Isaac Sim / Isaac Lab → RoboDojo（仿真 + 真机统一评测）。</p>
+<h3 id="pybulletgazebowebotsdrake2026-12-14">第六步：老牌与系统集成——PyBullet、Gazebo、Webots、Drake（2026-12-14）</h3>
+<p><strong>类比：老字号。</strong> 不一定最快，但工具齐、资料多、和别的系统接得好。</p>
+<table>
+<thead>
+<tr>
+<th>产品</th>
+<th>是什么</th>
+<th>维护 / 许可 / 状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyBullet</td>
+<td>Bullet Physics SDK 的 Python 绑定；Bullet 是实时碰撞检测和多物理仿真库，README 推荐机器人、RL 用户用 PyBullet（<code>pybullet/README.md</code>）</td>
+<td>zlib；README 说 Issue 区因支持问题太多暂时关闭</td>
+</tr>
+<tr>
+<td>Gazebo Sim</td>
+<td>物理和渲染都是插件：物理支持 DART（随 gz-physics 发布）、Bullet、TPE，可写自定义插件（<code>gazebo/jetty/comparison.md</code> L245–L258）；通过 <code>ros_gz_bridge</code> 和 ROS 2 互通</td>
+<td>Apache-2.0；当前 LTS：Jetty（2025-09，支持到 2031-05）、Harmonic（2023-09，到 2029-05）、Fortress（到 2027-05）；Ionic 2026-12 EOL（<code>gazebo/common/releases.md</code> L27–L33）</td>
+</tr>
+<tr>
+<td>Webots</td>
+<td>完整的机器人建模、编程、仿真开发环境；内置改过 bug、扩展过功能的 ODE（<code>webots/docs/reference/ode-improvements.md</code> L3）；用途写的是移动机器人原型、腿足研究、多机器人、教学</td>
+<td>Cyberbotics；Apache-2.0</td>
+</tr>
+<tr>
+<td>Drake</td>
+<td>"面向机器人的基于模型的设计与验证"，C++ 工具箱带 Python 接口；强调把动力学方程的结构（稀疏性、解析梯度等）暴露给规划和控制算法（<code>drake/doc/index.md</code>）</td>
+<td>起源于 MIT CSAIL，核心开发由 Toyota Research Institute 主导；BSD-3-Clause</td>
+</tr>
+</tbody>
+</table>
+<p><strong>场景代码</strong>（Gazebo 和 ROS 2 互通：把激光雷达话题桥过来，<code>gazebo/jetty/ros2_integration.md</code> L21）：</p>
+<pre><code class="language-bash"># 话题 /scan：ROS 2 类型 sensor_msgs/msg/LaserScan ↔ Gazebo 类型 gz.msgs.LaserScan
+ros2 run ros_gz_bridge parameter_bridge /scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan
+</code></pre>
+<p><strong>一句话</strong>：要和 ROS 2 整套系统一起测，Gazebo 最顺；要基于模型做优化和验证，看 Drake；要教学和快速原型，PyBullet、Webots 门槛低。</p>
+<h3 id="habitat-simcarla2026-12-14">第七步：导航和自动驾驶——Habitat-Sim、CARLA（2026-12-14）</h3>
+<table>
+<thead>
+<tr>
+<th>产品</th>
+<th>是什么</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Habitat-Sim</td>
+<td>高性能三维仿真器，支持室内外三维扫描（HM3D、Matterport3D 等）、可配置传感器、URDF 机器人；刚体力学走 Bullet</td>
+<td>Meta；MIT；<strong>v0.3.4 之后 Meta 内部团队不再官方开发和维护</strong>（README L2），仓库已归档</td>
+</tr>
+<tr>
+<td>CARLA</td>
+<td>自动驾驶研究用的开源仿真器，带开放的城市、建筑、车辆资产；可配置传感器组和环境条件</td>
+<td>Computer Vision Center（CVC）；MIT；<code>ue58-dev</code> 是 Unreal Engine 5.8 版的开发分支，和 UE4.26 版（<code>ue4-dev</code>）并行（<code>carla/README.md</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>具身导航（VLN = Vision-and-Language Navigation：视觉 / 与语言 / 导航）这条线以前大量用 Habitat；它停维护后怎么接着用、换成什么，见<a href="https://wikieden.github.io/embodied-navigation-vln/lessons/index.html">具身导航 · VLN</a>。</p>
+<p><strong>一句话</strong>：导航和自动驾驶各有专用仿真器；用停维护的工具不是不行，但要锁版本、自己扛修 bug。</p>
+<h3 id="2026-12-14_1">第八步：先按任务和硬约束缩小候选（2026-12-14）</h3>
+<p><strong>类比：租房先筛硬条件。</strong> 先按"在哪个区、预算多少、能不能养猫"把几百套筛到几套，再去实地看。仿真选型也一样：第 1 章只做"硬条件筛选"，真正的对比表和决策树在第 13 章。</p>
+<p><strong>三条硬条件</strong>（和代码对照 <code>shortlist()</code>、动画用的是同一套规则）：</p>
+<ol>
+<li><strong>任务</strong>：官方文档写的用途里有没有你的任务（运控 / 操作 / 柔体 / 导航 / 自动驾驶 / ROS 2 系统集成）；</li>
+<li><strong>GPU 并行</strong>、<strong>ROS 2</strong>：要求"文档写明"。文档没写的一律按"不算"处理——这会冤枉一些产品（比如 MuJoCo 本体没写 GPU，因为它的 GPU 版本是 MJX 和 MJWarp），但不会把没核实的能力当真；</li>
+<li><strong>维护状态</strong>：README 写明不再维护的默认去掉。</li>
+</ol>
+<p><strong>例子</strong>（<code>uv run python ch01_product_landscape.py</code> 跑出来，18 个产品）：</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>剩下的候选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>腿足运控 + GPU 并行</td>
+<td>MuJoCo Warp、MuJoCo Playground、Isaac Lab、Newton、Genesis World</td>
+</tr>
+<tr>
+<td>柔体 / 布料 / 颗粒</td>
+<td>Isaac Lab、Newton、Genesis World</td>
+</tr>
+<tr>
+<td>导航 + ROS 2</td>
+<td>Isaac Sim、Gazebo Sim</td>
+</tr>
+<tr>
+<td>自动驾驶</td>
+<td>CARLA</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="仿真产品时间线：只放官方文档或论文写明日期的事件" src="../figures/01-timeline.png" /></p>
+<p><em>图 1-2 · 几个时间点。只放官方文档或论文写明的日期（论文按 arXiv 首版年份）；最右边红点是本章核对时 README 写明不再维护的两个。维护状态是会变的硬条件，这也是每张事实表都写核对日期的原因。</em></p>
+<p><strong>一句话</strong>：先按任务、GPU、ROS 2、维护状态四条硬条件筛到两三个，再进第 13 章比细节；"文档没写"不当"支持"。</p>
+<h3 id="_2">动画演示：仿真产品地图上的筛选</h3>
+<p><img alt="仿真产品地图：按任务和硬约束筛选候选" src="../animations/01-product-map.gif" /></p>
+<p>可交互版：<a href="../animations/01-product-map.html">animations/01-product-map.html</a>（选任务、勾"要 GPU 并行""要接 ROS 2""保留已停维护的"）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>18 张卡片按第一步的四层摆放，虚线框是 README 写明停维护的（第二步的 Brax、第七步的 Habitat-Sim）。</li>
+<li>播放会依次走过 6 个场景；亮的是候选，灰的下面写着被哪条规则筛掉（第八步）。</li>
+<li>第 4、5 个场景对比"导航 + ROS 2"和"导航（含停维护）"：只多勾一项，Habitat-Sim 就回到候选里——维护状态是你自己要做的取舍。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 四层）：（a）有人说"Genesis World 跑得比 Isaac Lab 快，所以选 Genesis World"。用四层地图说说这句比较少问了什么。（b）本章没给 Webots 和 Drake 归层，按第六步的描述，你会把它们各放在哪一层？说一句理由。</p>
+<p><strong>题 2</strong>（第二步 MuJoCo 家族）：你的 RL 训练代码用 PyTorch 写，策略在 GPU 上，仿真想先在 CPU 上跑。按 MuJoCo 官方的三种批量跑法，你先选哪一种？如果以后要上万个环境，换哪一种？各说一句理由。</p>
+<p><strong>题 3</strong>（第三步 NVIDIA 家族）：同事说"Isaac Lab 就是 PhysX"。用 Isaac Lab 文档里的后端表，说出这句话错在哪；再说出一种不需要装 Isaac Sim 也能用 Isaac Lab 的方式。</p>
+<p><strong>题 4</strong>（第八步 筛选）：你要做"仓储移动机械臂抓取"，要 GPU 并行，还要接 ROS 2 做整机联调。按本章的四条硬条件，候选会剩哪几个？再想一想：哪一条规则可能冤枉了某个产品？</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>先分层，再比较：引擎、平台、框架、基准。<br />
+MuJoCo 一套菜谱三厨房，Brax 退场 Warp 接棒。<br />
+Isaac Lab 挑后端，PhysX、Newton 两条道。<br />
+选型先筛硬条件，没写的能力不算数，停维护的要记牢。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>SP01、SP02、SP03、SP04、SP05（必须记住的事实与分类）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ MuJoCo 文档 · Overview</td>
+<td><code>docs/mujoco/doc/overview.rst</code> 开头到 "Key features"</td>
+<td>引擎的定位、模型与数据分离的设计</td>
+</tr>
+<tr>
+<td>★ MuJoCo Warp 文档</td>
+<td><code>docs/mujoco/doc/mjwarp/index.rst</code> L37–L46</td>
+<td>三种批量跑法的官方对比</td>
+</tr>
+<tr>
+<td>★ Isaac Lab · Physics Backends</td>
+<td><code>docs/isaaclab/docs/source/concepts/physics_backends.rst</code></td>
+<td>三种后端的分工，第 17、18 章的前置</td>
+</tr>
+<tr>
+<td>★ Newton README · 求解器表</td>
+<td><code>docs/newton/README.md</code> Solvers 一节</td>
+<td>第 2–12 章算法在真实引擎里叫什么</td>
+</tr>
+<tr>
+<td>Genesis World README</td>
+<td><code>docs/genesis/README.md</code> L32–L38</td>
+<td>一个平台占四层是什么样</td>
+</tr>
+<tr>
+<td>Isaac Lab 论文</td>
+<td><code>text/papers/isaac-lab-2511.04831.txt</code> 摘要（L13 起）</td>
+<td>Isaac Gym → Isaac Lab 的来龙去脉</td>
+</tr>
+<tr>
+<td>MuJoCo Playground 论文</td>
+<td><code>text/papers/mujoco-playground-2502.08844.txt</code> 摘要</td>
+<td>GPU 训练运控、灵巧手、操作的一套范例</td>
+</tr>
+<tr>
+<td>ManiSkill3 论文</td>
+<td><code>text/papers/maniskill3-2410.00425.txt</code> 摘要</td>
+<td>异构并行和并行渲染为什么重要</td>
+</tr>
+<tr>
+<td>RoboCasa 论文</td>
+<td><code>text/papers/robocasa-2406.02523.txt</code> L150–L165</td>
+<td>为什么选 robosuite 当底座</td>
+</tr>
+<tr>
+<td>RoboDojo 论文</td>
+<td><code>text/papers/robodojo-2607.04434.txt</code> §4.1（L610 起）</td>
+<td>异构并行仿真评测怎么搭</td>
+</tr>
+<tr>
+<td>RoboTwin 2.0 论文</td>
+<td><code>text/papers/robotwin2-2506.18088.txt</code> 摘要（L60–L90）</td>
+<td>结构化域随机化和自动生成专家数据</td>
+</tr>
+<tr>
+<td>Gazebo 发行版表</td>
+<td><code>docs/gazebo/common/releases.md</code> L25–L33</td>
+<td>LTS 和 EOL 怎么排</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<p>本章不涉及新数学。第二步的"一步"就是第 2 章要讲的时间积分 <code>x_{t+1} = x_t + h·ẋ_t</code> [x 下标 t 加 1 等于 x 下标 t 加 h 乘以 x 点下标 t]（h 是步长，本章例子 h = 0.002 s）的一个更复杂版本。</p>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仿真时间 = 步数 × 步长</td>
+<td>1000 步 × 0.002 s = 2 s</td>
+</tr>
+<tr>
+<td>方块落稳高度 = 边长 / 2</td>
+<td>0.2 m 的方块中心停在 0.1 m</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>用 Python 把本章的产品事实写成数据，演示筛选规则，再跑一个最小 MuJoCo 例子。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch01_product_landscape.py</code>，配套测试 <code>tests/test_ch01.py</code>，notebook <code>notebooks/ch01_product_landscape.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch01_product_landscape.py   # 一步一步打印  
+uv run pytest tests/test_ch01.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>说法</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>四层各几个</td>
+<td><code>layer_count()</code></td>
+<td>引擎 6、平台 5、框架 4、基准 3</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>方块从 1 m 落下 2 s</td>
+<td><code>mujoco_drop(1000)</code></td>
+<td>中心高 0.0999 m，4 个接触点</td>
+</tr>
+<tr>
+<td>第二、七步</td>
+<td>README 写明停维护</td>
+<td><code>unmaintained()</code></td>
+<td>Brax、Habitat-Sim</td>
+</tr>
+<tr>
+<td>第八步</td>
+<td>按任务和硬条件筛</td>
+<td><code>shortlist(task, need_gpu, need_ros2)</code></td>
+<td>见第八步表格</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">if task not in p.tasks:                        # 1. 任务不符
+    continue
+if need_gpu and p.gpu_parallel is not True:    # 2. None（文档没写）也筛掉：没写就不算
+    continue
+if need_ros2 and p.ros2 is not True:
+    continue
+if maintained_only and not p.maintained:       # 3. README 写明停维护的默认去掉
+    continue
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><code>gpu_parallel</code> 和 <code>ros2</code> 是三值：<code>True</code>（文档写明）、<code>False</code>（文档写明不行）、<code>None</code>（文档没写）。筛选只认 <code>True</code>，所以 <code>None</code> 和 <code>False</code> 效果一样，但数据里分开记，第 13 章补核对时知道哪些是"还没查"。</li>
+<li>Drake 和 Webots 没放进 <code>PRODUCTS</code>：它们的官方材料没有把用途落到本章的六类任务上，硬塞会变成猜。第 13 章做对比表时补。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>mujoco_drop</code> 里的步长改成 0.02（<code>&lt;option timestep="0.02"/&gt;</code>），看方块还落不落得稳、接触点数变不变——第 2 章讲为什么。</li>
+<li>给 <code>Product</code> 加一个字段 <code>mac_gpu</code>（Mac 上有没有 GPU 路径），只给文档写明的产品填 <code>True</code>，再加一条筛选规则。</li>
+</ul><nav class="pager"><span></span><a href="02-equations-and-integration.html">第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_3">练习与作答记录</a><a href="#_4">口诀</a><a href="#_5">本章复习卡片</a><a href="#_6">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:01-simulator-landscape">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

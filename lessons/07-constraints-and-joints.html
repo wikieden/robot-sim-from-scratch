@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="关节、闭链、焊接这些&quot;必须满足的关系&quot;怎么用拉格朗日乘子加进运动方程？数值误差让约束慢慢漂开时，Baumgarte 稳定化怎么拉回来？PBD / XPBD 为什么直接改位置，在布料、绳子和 GPU 上为什么受欢迎？MuJoCo 和 Isaac Sim / Newton 在代码里怎么写闭链约束与 XPBD？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/07-constraints-and-joints.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="关节、闭链、焊接这些&quot;必须满足的关系&quot;怎么用拉格朗日乘子加进运动方程？数值误差让约束慢慢漂开时，Baumgarte 稳定化怎么拉回来？PBD / XPBD 为什么直接改位置，在布料、绳子和 GPU 上为什么受欢迎？MuJoCo 和 Isaac Sim / Newton 在代码里怎么写闭链约束与 XPBD？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/07-constraints-and-joints.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="关节、闭链、焊接这些&quot;必须满足的关系&quot;怎么用拉格朗日乘子加进运动方程？数值误差让约束慢慢漂开时，Baumgarte 稳定化怎么拉回来？PBD / XPBD 为什么直接改位置，在布料、绳子和 GPU 上为什么受欢迎？MuJoCo 和 Isaac Sim / Newton 在代码里怎么写闭链约束与 XPBD？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html" class="cur"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="7-baumgarte-xpbd">第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</h1><div class="run"><a class="btn" href="../animations/07-xpbd-chain.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch07_constraints_and_joints.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch07_constraints_and_joints.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch07_constraints_and_joints.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：关节、闭链、焊接这些"必须满足的关系"怎么用拉格朗日乘子加进运动方程？数值误差让约束慢慢漂开时，Baumgarte 稳定化怎么拉回来？PBD / XPBD 为什么直接改位置，在布料、绳子和 GPU 上为什么受欢迎？MuJoCo 和 Isaac Sim / Newton 在代码里怎么写闭链约束与 XPBD？<br />
+讲解日期：2026-12-14 · 上一章：<a href="../lessons/06-contact-solvers.html">第 6 章 接触求解器与接触失真</a> · 下一章：<a href="../lessons/08-deformables-and-mpm.html">第 8 章 柔体、布料与颗粒</a><br />
+对应原文：<code>docs/mujoco/doc/computation/index.rst</code> 约束模型 L866–L1026（等式约束 L880、限位 L991）；<code>docs/newton/docs/concepts/articulations.rst</code>、<code>coupling.rst</code>。<br />
+本章缩写：PBD = Position Based Dynamics（基于位置的 / 动力学）；XPBD = Extended Position Based Dynamics（扩展的 / 基于位置的 / 动力学）；VBD = Vertex Block Descent（顶点 / 块 / 下降）；DAE = Differential Algebraic Equation（微分 / 代数 / 方程）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 3 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>拉格朗日乘子、加速度层约束为何产生漂移，以及 Baumgarte 虚拟弹簧稳定化</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PBD / XPBD 直接修位置，柔度 <span class="arithmatex">\(\tilde{\alpha}=\alpha/h^2\)</span> 如何与步长解耦</td>
+</tr>
+<tr>
+<td>3</td>
+<td>MuJoCo <code>&lt;equality&gt;&lt;connect&gt;</code>、Isaac Sim USD 闭链与 Newton <code>SolverXPBD</code> 代码对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-14">第一步：拉格朗日乘子与约束漂移（2026-12-14）</h3>
+<p><strong>类比：把珠子穿在铁丝上。</strong> 一颗质量为 <span class="arithmatex">\(m\)</span> 的珠子被一根长为 <span class="arithmatex">\(L\)</span> 的刚性杆拴在原点，它的坐标 <span class="arithmatex">\((x, y)\)</span> 必须始终满足一条等式约束：<span class="arithmatex">\(C(q) = \frac{1}{2}(x^2 + y^2 - L^2) = 0\)</span>。铁丝对珠子的拉力方向一定垂直于铁丝（沿着梯度 <span class="arithmatex">\(J = \frac{\partial C}{\partial q}\)</span>），大小记作拉格朗日乘子 <span class="arithmatex">\(\lambda\)</span>，代进运动方程：</p>
+<div class="arithmatex">\[M\ddot{q} = f_{\text{ext}} + J^\top \lambda, \qquad \ddot{C} = J\ddot{q} + \dot{J}\dot{q} = 0\]</div>
+<p>问题是：我们只在<strong>加速度层</strong>强制 <span class="arithmatex">\(\ddot{C} = 0\)</span>，但时间积分（第 2 章）每一步都有截断误差，所以位置误差 <span class="arithmatex">\(C(q)\)</span> 会越攒越大——杆子越甩越长！这就是<strong>约束漂移（Constraint Drift）</strong>。</p>
+<p><strong>Baumgarte 稳定化</strong>的做法像给约束装了一根虚拟 PD 弹簧，把偏掉的 <span class="arithmatex">\(C\)</span> 和 <span class="arithmatex">\(\dot{C}\)</span> 往回拉：</p>
+<div class="arithmatex">\[\ddot{C} + 2\alpha\dot{C} + \beta^2 C = 0\]</div>
+<p><strong>例子</strong>（代码对照 <code>pendulum_constraint_drift()</code> 实跑，<span class="arithmatex">\(L = 1.0\text{ m}\)</span> 摆动 <span class="arithmatex">\(5\text{ s}\)</span>）：
+- <strong>无稳定化</strong>：最大杆长漂移高达 <strong><code>181.94 mm</code></strong>（杆子被甩长到 <code>1.1819 m</code>！）；
+- <strong>Baumgarte（<span class="arithmatex">\(\alpha = \beta = 10\)</span>）</strong>：最大漂移压到 <code>19.86 mm</code>，末态稳在 <code>0.9983 m</code>。</p>
+<p><strong>补基础</strong>：拉格朗日乘子与约束优化见<a href="https://wikieden.github.io/math-and-eval-stats/lessons/15-constrained-convex-qp.html">《数学与实验统计》第 15 章</a>。</p>
+<p><strong>一句话</strong>：只约束加速度一定会漂移，Baumgarte 靠虚拟弹簧把漂移拉回来，但系数调大了会炸、调小了还是软。</p>
+<h3 id="pbd-xpbd2026-12-14">第二步：PBD / XPBD——干脆直接改位置（2026-12-14）</h3>
+<p><strong>类比：扯直一根链条。</strong> 既然算力再积分总会漂开，<strong>PBD（基于位置的动力学）</strong> 干脆跳过算力，每步先按重力推进位置，然后直接把超过杆长的两个点往回拉到正好等于 <span class="arithmatex">\(L\)</span>，最后用位置变化反算速度 <span class="arithmatex">\(v = (x_{\text{new}} - x_{\text{old}})/h\)</span>。</p>
+<p>早期 PBD 的毛病是"刚度跟迭代次数和步长绑定"（迭代越多越硬，换步长材料就变样）。<strong>XPBD（扩展 PBD）</strong> 加入了一个物理柔度参数 <span class="arithmatex">\(\alpha\)</span>（compliance，刚度的倒数），把每步的位置修正量写成：</p>
+<div class="arithmatex">\[\Delta\lambda = \frac{-C(x) - \tilde{\alpha}\lambda}{\sum_i w_i \|\nabla_{x_i} C\|^2 + \tilde{\alpha}}, \qquad \tilde{\alpha} = \frac{\alpha}{h^2}\]</div>
+<p>其中 <span class="arithmatex">\(w_i = 1/m_i\)</span> 是逆质量。因为 <span class="arithmatex">\(\tilde{\alpha}\)</span> 显式除以 <span class="arithmatex">\(h^2\)</span>，<strong>材料软硬从此与步长和迭代次数解耦</strong>，而且每条约束局部可并行，极度适合 GPU 上的绳子、布料和软体。</p>
+<p><img alt="无稳定化 vs Baumgarte vs XPBD 约束漂移" src="../figures/07-constraint-drift.png" /></p>
+<p><em>图 7-1 · 左：最大坐标单摆 5 秒内无稳定化杆长漂移 182 mm，Baumgarte 拉回 20 mm 内；右：XPBD 直接在位置层投影，compliance 精确控制刚性到弹性的连续过渡。</em></p>
+<p><strong>例子</strong>（代码对照 <code>xpbd_chain()</code> 实跑，10 节链条）：
+- <code>compliance = 0.0</code>（刚性）：最大杆长误差仅 <strong><code>4.55 mm</code></strong>；
+- <code>compliance = 1e-4</code>（弹性橡皮绳）：最大伸长 <strong><code>43.94 mm</code></strong>，可控变软而不炸。</p>
+<p><strong>一句话</strong>：XPBD 把约束从"算力"变成"直接修位置 + 柔度参数 <span class="arithmatex">\(\alpha/h^2\)</span>"，既无条件不炸，又能精确控制物理软硬。</p>
+<h3 id="mujoco-isaac-sim-newton-2026-12-14">第三步：MuJoCo 与 Isaac Sim / Newton 怎么写闭链与约束（2026-12-14）</h3>
+<p><strong>场景代码 1 · MuJoCo 4.1 闭链 <code>&lt;equality&gt;&lt;connect&gt;</code></strong>（本机实测）：</p>
+<p>MuJoCo 主体是树状约化坐标（第 3 章），遇到平行连杆 / 闭链夹爪时，先把树剪开，再用 <code>&lt;equality&gt;&lt;connect&gt;</code> 焊上，1 s 内最大缝隙仅 <code>2.532 mm</code>：</p>
+<pre><code class="language-xml">&lt;mujoco&gt;
+  &lt;worldbody&gt;
+    &lt;body name=&quot;a&quot; pos=&quot;0 0 1&quot;&gt;
+      &lt;joint type=&quot;hinge&quot; axis=&quot;0 1 0&quot;/&gt;
+      &lt;geom type=&quot;capsule&quot; fromto=&quot;0 0 0 0.5 0 0&quot; size=&quot;0.02&quot; mass=&quot;1&quot;/&gt;
+      &lt;site name=&quot;tip_a&quot; pos=&quot;0.5 0 0&quot;/&gt;
+    &lt;/body&gt;
+    &lt;body name=&quot;b&quot; pos=&quot;1 0 1&quot;&gt;
+      &lt;joint type=&quot;hinge&quot; axis=&quot;0 1 0&quot;/&gt;
+      &lt;geom type=&quot;capsule&quot; fromto=&quot;0 0 0 -0.5 0 0&quot; size=&quot;0.02&quot; mass=&quot;1&quot;/&gt;
+      &lt;site name=&quot;tip_b&quot; pos=&quot;-0.5 0 0&quot;/&gt;
+    &lt;/body&gt;
+  &lt;/worldbody&gt;
+  &lt;equality&gt;
+    &lt;!-- 闭链约束：强迫 tip_a 与 tip_b 重合，solref 控制拉回刚度 --&gt;
+    &lt;connect site1=&quot;tip_a&quot; site2=&quot;tip_b&quot; solref=&quot;0.005 1.0&quot;/&gt;
+  &lt;/equality&gt;
+&lt;/mujoco&gt;
+</code></pre>
+<p><strong>场景代码 2 · Isaac Sim / Isaac Lab（USD 闭链与关节限位）与 Newton XPBD</strong><code>[GPU]</code>：</p>
+<p>在 Isaac Sim（OpenUSD + PhysX）里，闭链通过把其中一条关节的 <code>physxJoint:excludeFromArticulation = True</code> 设为最大坐标约束来闭合；而在 Newton 里可以直接调用 GPU 原生的 <code>SolverXPBD</code>：</p>
+<pre><code class="language-python"># 1. Isaac Sim (USD / PhysX)：在 Articulation 里闭合四连杆时，将闭环关节排除出树状约化坐标
+from pxr import UsdPhysics, PhysxSchema
+joint_prim = stage.GetPrimAtPath(&quot;/World/Robot/closed_loop_joint&quot;)
+PhysxSchema.PhysxJointAPI.Apply(joint_prim)
+joint_prim.GetAttribute(&quot;physics:excludeFromArticulation&quot;).Set(True)  # 交由最大坐标约束求解
+
+# 2. Newton：直接使用 GPU XPBD 求解器（newton/README.md）
+import newton
+solver = newton.solvers.SolverXPBD(model, iterations=10)
+solver.step(state_in, state_out, control, contacts, dt=1.0 / 60.0)
+</code></pre>
+<p><strong>一句话</strong>：树状关节走约化坐标，闭链用等式约束（MuJoCo <code>&lt;equality&gt;</code> / PhysX <code>excludeFromArticulation</code>）补齐，绳索和布料走 XPBD / VBD。</p>
+<h3 id="vs-baumgarte-vs-xpbd">动画演示：链条约束漂移 vs Baumgarte vs XPBD</h3>
+<p><img alt="链条约束稳定化动画" src="../animations/07-xpbd-chain.gif" /></p>
+<p>可交互版：<a href="../animations/07-xpbd-chain.html">animations/07-xpbd-chain.html</a>（切换无稳定化 / Baumgarte / XPBD，调节柔度 <code>compliance</code>，直观看到杆长漂移与回弹）</p>
+<p><strong>怎么看</strong>：
+1. 对比"无稳定化"越甩越长和"XPBD"稳稳守住杆长（对应第一、二步）。
+2. 调大 XPBD 的 <code>compliance</code>，观察链条平滑变成橡皮绳且不会发散。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：为什么只在加速度层写 <span class="arithmatex">\(\ddot{C} = 0\)</span>，仿真跑几秒后刚性杆还是会变长？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：XPBD 相比原始 PBD，最关键的改进是什么？为什么这对机器人仿真很重要？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步）：一个并联机械臂（Delta 机器人）有 3 条闭链。如果直接用 MuJoCo 或 Isaac Sim 的树状 <code>Articulation</code> 导入，必须做哪一步处理才能闭合环路？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>只限加速必漂移，Baumgarte 弹簧往回拉；<br />
+XPBD 直接修位置，柔度除步长才不假；<br />
+树状约化加等式，闭链缝隙压到毫。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP21、SP22、SP23（必须记住的核心概念与公式，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ MuJoCo <code>computation/index.rst</code></td>
+<td>L866–L1026（Constraint model）</td>
+<td>了解 MuJoCo 统一处理等式、限位、肌腱和接触的框架</td>
+</tr>
+<tr>
+<td>Macklin et al. (2016)《XPBD》</td>
+<td>§3 推导</td>
+<td>仅 6 页纸读懂 <span class="arithmatex">\(\tilde{\alpha} = \alpha / h^2\)</span> 的来源</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>指标 3 微分代数方程（Index-3 DAE）</strong>：位置约束 <span class="arithmatex">\(C(q)=0\)</span> 微分两次才出现加速度，直接离散化极易产生漂移；Baumgarte 稳定化与位置投影是两类经典降阶方案。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\ddot{C} + 2\alpha\dot{C} + \beta^2 C = 0\)</span></td>
+<td>Baumgarte 稳定化方程</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta\lambda = (-C - \tilde{\alpha}\lambda) / (\sum w_i \|\nabla C\|^2 + \tilde{\alpha}),\; \tilde{\alpha}=\alpha/h^2\)</span></td>
+<td>XPBD 位置修正</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy 与 MuJoCo 4.1。代码在 <code>sim-platforms/solutions/chapter-code/ch07_constraints_and_joints.py</code>，配套测试 <code>tests/test_ch07.py</code>，notebook <code>notebooks/ch07_constraints_and_joints.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch07_constraints_and_joints.py  
+uv run pytest tests/test_ch07.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式 / 算法</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 约束漂移</td>
+<td>无稳定化 vs Baumgarte</td>
+<td><code>pendulum_constraint_drift()</code></td>
+<td><code>181.94 mm</code> → <code>19.86 mm</code></td>
+</tr>
+<tr>
+<td>第二步 XPBD 链条</td>
+<td><span class="arithmatex">\(\tilde{\alpha} = \alpha / h^2\)</span></td>
+<td><code>xpbd_chain(compliance)</code></td>
+<td><code>0→4.55 mm</code>，<code>1e-4→43.94 mm</code></td>
+</tr>
+<tr>
+<td>第三步 闭链约束</td>
+<td><code>&lt;equality&gt;&lt;connect&gt;</code></td>
+<td><code>mujoco_closed_loop_connect()</code></td>
+<td>最大缝隙 <code>2.532 mm</code>，<code>nefc=7</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">c = dist - link_len                              # 1. 当前杆长误差 C(x)
+dlam = -c / (inv_m[i] + inv_m[i + 1] + alpha_tilde)  # 2. XPBD 拉格朗日乘子增量
+pos[i] -= inv_m[i] * dlam * n_vec                # 3. 按逆质量比例直接修正两端位置
+pos[i + 1] += inv_m[i + 1] * dlam * n_vec
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>XPBD 里固定根节点只需把它的逆质量 <code>inv_m[0]</code> 设为 <code>0.0</code>，公式不用写任何 <code>if</code> 特判。</li>
+<li>MuJoCo 的 <code>&lt;connect&gt;</code> 闭链在 3D 里占 3 条约束行（<span class="arithmatex">\(x, y, z\)</span> 坐标对齐），<code>nefc=7</code> 还包含了地面或其他辅助约束。</li>
+<li>XPBD 靠 <code>substeps = 4</code> 把步长切细，比单纯加大单步迭代次数收敛快得多（这也是 PhysX TGS 的同类思想）。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>xpbd_chain</code> 的 <code>substeps</code> 从 <code>4</code> 改成 <code>1</code>、把外层循环加倍，比较杆长误差谁更小。</li>
+<li>把 <code>pendulum_constraint_drift("baumgarte")</code> 的 <code>alpha, beta</code> 改成 <code>100.0</code>，看它会不会因为太硬而在 <code>dt=0.01</code> 下发散。</li>
+</ul><nav class="pager"><a href="06-contact-solvers.html">← 第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="08-deformables-and-mpm.html">第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:07-constraints-and-joints">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

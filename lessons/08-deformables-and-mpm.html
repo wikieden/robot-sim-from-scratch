@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="衣服、海绵、绳子、沙子、液体在仿真里怎么离散？质点弹簧、FEM、MPM、SPH、VBD 各自的基本思想是什么、适合什么场景、慢在哪？刚体和柔体怎么耦合？MuJoCo 和 Isaac Sim / Newton 在代码里怎么配柔体与 MPM？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/08-deformables-and-mpm.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="衣服、海绵、绳子、沙子、液体在仿真里怎么离散？质点弹簧、FEM、MPM、SPH、VBD 各自的基本思想是什么、适合什么场景、慢在哪？刚体和柔体怎么耦合？MuJoCo 和 Isaac Sim / Newton 在代码里怎么配柔体与 MPM？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/08-deformables-and-mpm.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="衣服、海绵、绳子、沙子、液体在仿真里怎么离散？质点弹簧、FEM、MPM、SPH、VBD 各自的基本思想是什么、适合什么场景、慢在哪？刚体和柔体怎么耦合？MuJoCo 和 Isaac Sim / Newton 在代码里怎么配柔体与 MPM？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html" class="cur"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="8">第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</h1><div class="run"><a class="btn" href="../animations/08-deformables.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch08_deformables_and_mpm.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch08_deformables_and_mpm.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch08_deformables_and_mpm.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：衣服、海绵、绳子、沙子、液体在仿真里怎么离散？质点弹簧、FEM、MPM、SPH、VBD 各自的基本思想是什么、适合什么场景、慢在哪？刚体和柔体怎么耦合？MuJoCo 和 Isaac Sim / Newton 在代码里怎么配柔体与 MPM？<br />
+讲解日期：2026-12-14 · 上一章：<a href="../lessons/07-constraints-and-joints.html">第 7 章 约束与关节</a> · 下一章：<a href="../lessons/09-actuators.html">第 9 章 执行器建模</a><br />
+对应原文：<code>docs/mujoco/doc/modeling.rst</code> 柔性体 <code>&lt;flexcomp&gt;</code> L1801、L2595；<code>docs/newton/docs/concepts/deformable_objects.rst</code>、<code>simulation_tuning_vbd.rst</code>、<code>coupling.rst</code>；<code>docs/isaaclab/docs/source/concepts/deformables.rst</code>、<code>using_mpm.rst</code>、<code>coupled_solvers.rst</code>。<br />
+本章缩写：FEM = Finite Element Method（有限 / 元 / 方法）；MPM = Material Point Method（物质 / 点 / 方法）；SPH = Smoothed Particle Hydrodynamics（光滑 / 粒子 / 流体动力学）；VBD = Vertex Block Descent（顶点 / 块 / 下降）；P2G / G2P = Particle-to-Grid / Grid-to-Particle（粒子到网格 / 网格回粒子）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>柔体与连续介质的五种离散方法：质点弹簧、FEM、MPM、SPH、VBD</td>
+</tr>
+<tr>
+<td>2</td>
+<td>质点弹簧布料与 MPM 三步循环（P2G → 网格更新 → G2P）实操拆解</td>
+</tr>
+<tr>
+<td>3</td>
+<td>刚体机器人与柔体物体的单向耦合与双向耦合</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MuJoCo <code>&lt;flexcomp&gt;</code> 与 Isaac Lab <code>DeformableObjectCfg</code>（PhysX FEM / Newton MPM）代码对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-14">第一步：为什么刚体算法算不了叠衣服和铲沙子（2026-12-14）</h3>
+<p><strong>类比：搬砖块 vs 叠毛巾。</strong> 刚体不管怎么飞，全身任意两点的距离永远不变，所以 6 个数就能描述整个物体；而一块 <span class="arithmatex">\(20\times 20\)</span> 网格的毛巾有 400 个顶点、1200 个自由度，随时可以折叠、拉伸、自碰撞——如果还按刚体算，连状态都装不下。这就是前面确认要覆盖的<strong>微观 / 连续介质物理</strong>。</p>
+<p>五种主流离散方法一目了然：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>把物体拆成什么</th>
+<th>核心思想</th>
+<th>最擅长</th>
+<th>慢在哪 / 局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>质点弹簧（Mass-Spring）</strong></td>
+<td>质点 + 弹簧网</td>
+<td>胡克定律 <span class="arithmatex">\(f = k(\|d\|-l_0)\hat{d}\)</span></td>
+<td>简单布料、绳子、快速原型</td>
+<td>弹簧太硬要极小步长；各向异性，难对应真实杨氏模量</td>
+</tr>
+<tr>
+<td><strong>FEM（有限元）</strong></td>
+<td>四面体 / 三角形网格</td>
+<td>从连续介质弹性能量求单元应力</td>
+<td>海绵、橡胶指尖、软夹爪</td>
+<td>网格大变形会翻转（tangle），不能处理断裂和沙子</td>
+</tr>
+<tr>
+<td><strong>MPM（物质点法）</strong></td>
+<td><strong>拉格朗日粒子 + 欧拉背景网格</strong></td>
+<td>每步 P2G（粒子传到网格算力和碰撞）→ G2P（网格插回粒子）</td>
+<td><strong>沙子、雪、泥、面团、布料 + 刚体统一耦合</strong></td>
+<td>显式 MPM 步长极小（<span class="arithmatex">\(10^{-4}\text{ s}\)</span>），内存吃网格分辨率</td>
+</tr>
+<tr>
+<td><strong>SPH（光滑粒子流体）</strong></td>
+<td>纯粒子（无网格）</td>
+<td>靠核函数在邻居半径内插值密度和压力</td>
+<td>液体、倒水</td>
+<td>找邻居开销大，表面张力和不可压缩性难调</td>
+</tr>
+<tr>
+<td><strong>VBD（顶点块下降）</strong></td>
+<td>网格顶点</td>
+<td>逐顶点对局部 3×3 能量海森矩阵做块坐标下降（类似图着色并行）</td>
+<td><strong>GPU 布料与软体</strong>（Newton 主力，比 XPBD 收敛快）</td>
+<td>需要网格图着色（graph coloring）才能无冲突并行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：布料软体看 FEM / XPBD / VBD，沙子泥巴大变形看 MPM，倒水看 SPH。</p>
+<h3 id="mpm-2026-12-14">第二步：亲手看懂质点弹簧和 MPM 的三步循环（2026-12-14）</h3>
+<p><strong>1. 质点弹簧布料</strong>（代码对照 <code>simulate_mass_spring_cloth()</code>）：<span class="arithmatex">\(5\times 5 = 25\)</span> 个节点连成 72 根弹簧（横纵结构弹簧防拉伸 + 对角剪切弹簧防斜歪）。顶边两角固定后，0.5 s 内底边中点下垂到 <code>y = -0.041 m</code>，最大伸长 <code>23.9%</code>。</p>
+<p><strong>2. MPM 的神奇之处——粒子记历史，网格算交互</strong>：
+为什么 MPM 能同时算沙子、雪和橡皮泥还不怕网格翻转？因为它把工作拆成两半：
+1. <strong>P2G（Particle-to-Grid）</strong>：每个粒子把自己的质量、动量和内部应力，按二次 B 样条权重撒到周围 <span class="arithmatex">\(3\times 3\)</span> 个背景网格点上；
+2. <strong>网格更新</strong>：在规则网格上统一算重力、碰撞边界（自碰撞自动免费解决！）；
+3. <strong>G2P（Grid-to-Particle）</strong>：把网格算出的新速度插值回每个粒子，推进粒子位置，然后<strong>把背景网格直接扔掉</strong>（下一帧重新建，所以永不翻转）。</p>
+<p><img alt="MPM 三步循环：P2G → 网格更新 → G2P" src="../figures/08-mpm-loop.png" /></p>
+<p><em>图 8-1 · 物质点法（MPM）的每一步循环：粒子携带位置和材料状态，规则背景网格负责算受力与边界碰撞，两者的桥梁是 P2G 与 G2P 插值。</em></p>
+<p><strong>例子</strong>（代码对照 <code>simulate_mpm_2d()</code> 实跑）：64 个粒子在 <span class="arithmatex">\(16\times 16\)</span> 网格里从平均高度 <code>0.600</code> 自由下落，0.24 s 后稳稳铺在地面上，平均高度落到 <code>0.315</code>，最低粒子停在边界 <code>0.167</code> 不穿透。</p>
+<p><strong>一句话</strong>：MPM 用"粒子扛大变形、网格扛碰撞与梯度"的混合思路，成了具身操作仿真里处理颗粒和弹塑体的首选。</p>
+<h3 id="2026-12-14_1">第三步：刚体与柔体怎么耦合（2026-12-14）</h3>
+<p>机器人本身是刚体（机械臂、夹爪），要抓的衣服或沙子是柔体，两者必须双向受力：
+- <strong>单向耦合</strong>：刚体当成运动学边界推着柔体走（柔体不反推刚体），最稳但机器人感受不到布料拉力；
+- <strong>双向耦合</strong>：在每步（或子步）交换接触冲量，比如 Newton 的 <code>coupling.rst</code> 和 Isaac Lab 的 <code>coupled_solvers.rst</code> 让刚体求解器（MJWarp / PhysX）与柔体求解器（VBD / MPM）在统一接口下交替推进。</p>
+<p><strong>一句话</strong>：如果只是视觉上抓起布料，单向耦合够用；要训力控或感受织物张力，必须开双向耦合。</p>
+<h3 id="mujoco-isaac-sim-isaac-lab-mpm2026-12-14">第四步：MuJoCo 与 Isaac Sim / Isaac Lab 怎么配柔体与 MPM（2026-12-14）</h3>
+<p><strong>场景代码 1 · MuJoCo 4.1 <code>&lt;flexcomp&gt;</code> 柔体布片</strong>（本机实测）：</p>
+<pre><code class="language-xml">&lt;mujoco&gt;
+  &lt;option timestep=&quot;0.002&quot; gravity=&quot;0 0 -9.81&quot;/&gt;
+  &lt;worldbody&gt;
+    &lt;geom type=&quot;plane&quot; size=&quot;2 2 0.1&quot;/&gt;
+    &lt;!-- flexcomp 自动生成 4×4 柔性网格，支持 2D 布料与 3D 四面体软体 --&gt;
+    &lt;flexcomp name=&quot;cloth&quot; type=&quot;grid&quot; count=&quot;4 4 1&quot; spacing=&quot;0.1 0.1 0.1&quot;
+              pos=&quot;0 0 0.4&quot; mass=&quot;0.2&quot;&gt;
+      &lt;contact condim=&quot;3&quot; solref=&quot;0.01 1&quot;/&gt;
+      &lt;edge equality=&quot;true&quot; solref=&quot;0.01 1&quot;/&gt;
+    &lt;/flexcomp&gt;
+  &lt;/worldbody&gt;
+&lt;/mujoco&gt;
+</code></pre>
+<p>实跑 0.6 s 后，16 个顶点的平均高度从 <code>0.400 m</code> 平稳落到地板 <code>0.005 m</code>。</p>
+<p><strong>场景代码 2 · Isaac Sim / Isaac Lab（PhysX FEM 软体 &amp; Newton VBD / MPM）</strong><code>[GPU]</code>（<code>isaaclab/docs/source/concepts/deformables.rst</code> L113–L170）：</p>
+<pre><code class="language-python">import isaaclab.sim as sim_utils
+from isaaclab.assets import DeformableObjectCfg
+
+# 1. Isaac Sim (PhysX) 四面体 FEM 软体方块
+soft_cube_cfg = DeformableObjectCfg(
+    prim_path=&quot;{ENV_REGEX_NS}/SoftCube&quot;,
+    spawn=sim_utils.MeshCuboidCfg(
+        size=(0.2, 0.2, 0.2),
+        deformable_props=sim_utils.DeformableBodyPropertiesCfg(
+            simulation_hexahedral_resolution=6,   # 有限元体素网格分辨率
+            self_collision=True,
+        ),
+        physics_material=sim_utils.DeformableBodyMaterialCfg(
+            youngs_modulus=1e5,                   # 杨氏模量（Pa），越大越硬
+            poissons_ratio=0.35,                  # 泊松比
+            dynamic_friction=0.6,
+        ),
+    ),
+    init_state=DeformableObjectCfg.InitialStateCfg(pos=(0.4, 0.0, 0.3)),
+)
+# 2. 若需沙子/颗粒或高效布料，可在 Isaac Lab 中切换 Newton 后端（MPM / VBD 求解器，见 using_mpm.rst）
+</code></pre>
+<p><strong>一句话</strong>：MuJoCo 用 <code>&lt;flexcomp&gt;</code> 就能在 CPU 上跑轻柔体；大规模 GPU 软体和沙土颗粒则用 Isaac Lab 的 <code>DeformableObjectCfg</code>（PhysX FEM）或 Newton 的 VBD / MPM。</p>
+<h3 id="2d-2d-mpm">动画演示：2D 质点弹簧布料下落与 2D MPM 颗粒团</h3>
+<p><img alt="布料与 MPM 颗粒动画" src="../animations/08-deformables.gif" /></p>
+<p>可交互版：<a href="../animations/08-deformables.html">animations/08-deformables.html</a>（切换"质点弹簧布料"和"MPM 颗粒下落"，滑块调弹簧刚度 <span class="arithmatex">\(k\)</span> 或粒子数）</p>
+<p><strong>怎么看</strong>：
+1. 在布料模式下观察重力下垂和剪切弹簧如何阻止布料塌成一条线（对应第二步）。
+2. 切到 MPM 模式，看粒子落在背景网格上、自动在地面铺开而不互相穿透。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：为什么同样模拟一块橡皮泥被压扁、撕开，有限元（FEM）会报错崩溃，而物质点法（MPM）却能轻松跑完？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：MPM 每一步里的 P2G 和 G2P 分别在搬运什么数据？为什么说 MPM 的自碰撞是"顺带免费解决的"？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：在 Isaac Lab 里把 <code>DeformableBodyMaterialCfg</code> 的 <code>youngs_modulus</code> 从 <code>1e4</code> 调大到 <code>1e7</code>（变硬 1000 倍），如果保持步长和求解迭代不变，最可能出什么问题？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>刚体六数管全身，柔体网格自由多；<br />
+弹簧简单怕刚硬，FEM 准但怕撕破；<br />
+MPM 粒子配网格，P2G 算完 G2P 挪；<br />
+GPU 布料看 VBD，刚柔耦合冲量合。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP24、SP25、SP26（必须记住的核心概念与公式，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Isaac Lab <code>concepts/deformables.rst</code> &amp; <code>using_mpm.rst</code></td>
+<td>全文</td>
+<td>看懂 Isaac Sim / Newton 下软体、布料、MPM 的完整配置</td>
+</tr>
+<tr>
+<td>★ Newton <code>concepts/simulation_tuning_vbd.rst</code></td>
+<td>全文</td>
+<td>理解 2025–2026 GPU 布料主力求解器 VBD 的原理与调参</td>
+</tr>
+<tr>
+<td>MuJoCo <code>modeling.rst</code></td>
+<td>L1801、L2595（Flex）</td>
+<td>掌握 <code>&lt;flexcomp&gt;</code> 参数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>B 样条插值核</strong>：MPM 常用二次 B 样条权重 <span class="arithmatex">\(w_0 = \frac{1}{2}(1.5-f)^2,\; w_1 = \frac{3}{4}-(f-1)^2,\; w_2 = \frac{1}{2}(f-0.5)^2\)</span>，恒满足 <span class="arithmatex">\(\sum w = 1\)</span>（保证质量和动量守恒）且一阶导数连续。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(f_s = k(\|d\|-l_0)\hat{d} + c(\Delta v\cdot\hat{d})\hat{d}\)</span></td>
+<td>阻尼弹簧力</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(m_I = \sum_p w_{Ip} m_p,\; (mv)_I = \sum_p w_{Ip} m_p v_p\)</span></td>
+<td>MPM 的 P2G 动量散射</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy 与 MuJoCo 4.1。代码在 <code>sim-platforms/solutions/chapter-code/ch08_deformables_and_mpm.py</code>，配套测试 <code>tests/test_ch08.py</code>，notebook <code>notebooks/ch08_deformables_and_mpm.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch08_deformables_and_mpm.py  
+uv run pytest tests/test_ch08.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>算法</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 质点弹簧布料</td>
+<td>25 节点 72 弹簧</td>
+<td><code>simulate_mass_spring_cloth()</code></td>
+<td>底边中点 <code>y=-0.041 m</code>，最大伸长 <code>23.9%</code></td>
+</tr>
+<tr>
+<td>第二步 2D MPM 颗粒</td>
+<td>64 粒子 P2G/G2P</td>
+<td><code>simulate_mpm_2d()</code></td>
+<td>平均高度 <code>0.600 → 0.315</code>，最低 <code>0.167</code></td>
+</tr>
+<tr>
+<td>第四步 MuJoCo 柔体</td>
+<td><code>&lt;flexcomp&gt;</code> 4×4 网格</td>
+<td><code>mujoco_flexcomp_cloth()</code></td>
+<td>16 顶点高度 <code>0.400 → 0.005 m</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python"># MPM 二次 B 样条权重（粒子落在背景网格的 3×3 邻域上，总和严格等于 1）
+base = (x[p] * inv_dx - 0.5).astype(int)
+fx = x[p] * inv_dx - base
+w = [0.5 * (1.5 - fx) ** 2, 0.75 - (fx - 1.0) ** 2, 0.5 * (fx - 0.5) ** 2]
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>MuJoCo 读取刚建好的 <code>&lt;flexcomp&gt;</code> 初始顶点高度前，必须先调一次 <code>mujoco.mj_forward(m, d)</code>，否则 <code>d.xpos</code> 还是全 0！</li>
+<li>最小版 MPM 里即便没有写任何"粒子对粒子碰撞"，粒子群依然不会塌成一个点——因为背景网格的速度场是单值的。</li>
+<li>质点弹簧如果只连横纵结构弹簧、不连对角剪切弹簧，矩形布片在重力下会直接坍缩成扁平折纸。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>simulate_mass_spring_cloth()</code> 里把弹簧刚度 <code>k</code> 从 <code>200</code> 加到 <code>2000</code>（步长不变），观察显式积分什么时候炸飞。</li>
+<li>在 <code>mujoco_flexcomp_cloth()</code> 里把 <code>count="4 4 1"</code> 改成 <code>count="4 4 4"</code>（变成 3D 软块），重跑看顶点数变成多少。</li>
+</ul><nav class="pager"><a href="07-constraints-and-joints.html">← 第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="09-actuators.html">第 9 章 · 执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:08-deformables-and-mpm">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

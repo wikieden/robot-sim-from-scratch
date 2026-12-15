@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">总监视角：五类具身任务的 真机 / 物理仿真 / 世界模型 数据配比</text>
+<text x="16.0" y="420.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">绿 = 真机锚点 · 蓝 = 物理仿真 · 紫 = 生成式世界模型数据（三源之和 = 100%）</text>
+<text x="215.0" y="124.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#0f172a" text-anchor="end" font-weight="bold">腿足 / 人形运控</text>
+<rect x="240.0" y="100.0" width="44.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="262.0" y="123.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">真机 5%</text>
+<rect x="284.0" y="100.0" width="836.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="702.0" y="123.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">物理仿真 95%</text>
+<text x="215.0" y="184.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#0f172a" text-anchor="end" font-weight="bold">刚性桌面抓取</text>
+<rect x="240.0" y="160.0" width="308.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="394.0" y="183.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">真机 35%</text>
+<rect x="548.0" y="160.0" width="396.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="746.0" y="183.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">物理仿真 45%</text>
+<rect x="944.0" y="160.0" width="176.0" height="36.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1032.0" y="183.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">世界模型 20%</text>
+<text x="215.0" y="244.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#0f172a" text-anchor="end" font-weight="bold">灵巧手精细操作</text>
+<rect x="240.0" y="220.0" width="572.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="526.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">真机 65%</text>
+<rect x="812.0" y="220.0" width="220.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="922.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">物理仿真 25%</text>
+<rect x="1032.0" y="220.0" width="88.0" height="36.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1076.0" y="243.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">世界模型 10%</text>
+<text x="215.0" y="304.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#0f172a" text-anchor="end" font-weight="bold">柔性布料 / 颗粒</text>
+<rect x="240.0" y="280.0" width="484.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="482.0" y="303.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">真机 55%</text>
+<rect x="724.0" y="280.0" width="220.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="834.0" y="303.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">物理仿真 25%</text>
+<rect x="944.0" y="280.0" width="176.0" height="36.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1032.0" y="303.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">世界模型 20%</text>
+<text x="215.0" y="364.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#0f172a" text-anchor="end" font-weight="bold">开放场景导航 (VLN)</text>
+<rect x="240.0" y="340.0" width="176.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="328.0" y="363.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">真机 20%</text>
+<rect x="416.0" y="340.0" width="352.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="592.0" y="363.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">物理仿真 40%</text>
+<rect x="768.0" y="340.0" width="352.0" height="36.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="944.0" y="363.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">世界模型 40%</text>
+</svg>

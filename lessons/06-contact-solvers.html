@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="解接触问题的 PGS、TGS、共轭梯度（CG）、牛顿法各怎么迭代、收敛快慢如何？迭代次数不够会出什么现象？为什么接触是仿真里最容易失真的部分（穿透、打滑、抖动、多接触点不稳），各有什么对策？MuJoCo 和 Isaac Sim / PhysX 在代码里怎么选求解器和调迭代次数？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/06-contact-solvers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="解接触问题的 PGS、TGS、共轭梯度（CG）、牛顿法各怎么迭代、收敛快慢如何？迭代次数不够会出什么现象？为什么接触是仿真里最容易失真的部分（穿透、打滑、抖动、多接触点不稳），各有什么对策？MuJoCo 和 Isaac Sim / PhysX 在代码里怎么选求解器和调迭代次数？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/06-contact-solvers.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="解接触问题的 PGS、TGS、共轭梯度（CG）、牛顿法各怎么迭代、收敛快慢如何？迭代次数不够会出什么现象？为什么接触是仿真里最容易失真的部分（穿透、打滑、抖动、多接触点不稳），各有什么对策？MuJoCo 和 Isaac Sim / PhysX 在代码里怎么选求解器和调迭代次数？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html" class="cur"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="6">第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动</h1><div class="run"><a class="btn" href="../animations/06-pgs-stack.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch06_contact_solvers.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch06_contact_solvers.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch06_contact_solvers.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：解接触问题的 PGS、TGS、共轭梯度（CG）、牛顿法各怎么迭代、收敛快慢如何？迭代次数不够会出什么现象？为什么接触是仿真里最容易失真的部分（穿透、打滑、抖动、多接触点不稳），各有什么对策？MuJoCo 和 Isaac Sim / PhysX 在代码里怎么选求解器和调迭代次数？<br />
+讲解日期：2026-12-14 · 上一章：<a href="../lessons/05-contact-and-friction.html">第 5 章 接触与摩擦模型</a> · 下一章：<a href="../lessons/07-constraints-and-joints.html">第 7 章 约束与关节</a><br />
+对应原文：<code>docs/mujoco/doc/computation/index.rst</code> 约束求解器 L1196–L1857；<code>docs/mujoco/doc/modeling.rst</code> "Tips and tricks" L2174–L2372；<code>docs/isaaclab/docs/source/how-to/solver_tuning_physx.rst</code> L30–L65；<code>docs/isaaclab/docs/source/concepts/solver_differences.rst</code>；<code>docs/newton/docs/concepts/simulation_tuning_solvers.rst</code>。<br />
+本章缩写：PGS = Projected Gauss–Seidel（投影 / 高斯–赛德尔）；TGS = Temporal Gauss–Seidel（时间 / 高斯–赛德尔）；CG = Conjugate Gradient（共轭 / 梯度）；LCP = Linear Complementarity Problem（线性 / 互补 / 问题）；Delassus 矩阵 = 约束空间的有效逆惯量矩阵 <span class="arithmatex">\(J M^{-1} J^\top\)</span>。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Delassus 矩阵 <span class="arithmatex">\(A = JM^{-1}J^\top\)</span> 与 PGS 逐行扫描迭代的收敛规律</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PGS、TGS（PhysX 默认）、CG、Newton（MuJoCo 默认）四种求解器对比</td>
+</tr>
+<tr>
+<td>3</td>
+<td>仿真里最常见的 5 种接触失真（穿透、打滑、抖动、空转、炸飞）与排查表</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MuJoCo <code>solver</code>/<code>noslip_iterations</code> 与 Isaac Lab <code>PhysxCfg</code> 代码对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="alambda-b-pgs-2026-12-14">第一步：把接触问题写成 <span class="arithmatex">\(A\lambda + b\)</span>，再用 PGS 逐个修正（2026-12-14）</h3>
+<p><strong>类比：排长队传话凑账。</strong> 地上叠了 3 个 1 kg 方块，地对块 1 必须托 3 kg（<code>29.43 N</code>），块 1 对块 2 托 2 kg（<code>19.62 N</code>），块 2 对块 3 托 1 kg（<code>9.81 N</code>）。把所有接触的法向速度关系拼起来，得到 <span class="arithmatex">\(w = A\lambda + b\)</span>，其中 <span class="arithmatex">\(A = J M^{-1} J^\top\)</span> 叫 <strong>Delassus 矩阵</strong>（第 <span class="arithmatex">\(i\)</span> 个接触出力 1 N 会让第 <span class="arithmatex">\(j\)</span> 个接触加速多少）。</p>
+<p><strong>PGS（投影高斯–赛德尔）</strong> 的做法非常朴素：一轮一轮扫过每个接触 <span class="arithmatex">\(i\)</span>，把别人当已知，算出自己该出多大力，若是负数就截断成 0（投影到 <span class="arithmatex">\(\lambda_i \ge 0\)</span>）：</p>
+<div class="arithmatex">\[\lambda_i \leftarrow \max\!\left(0,\; -\frac{b_i + \sum_{j \ne i} A_{ij}\lambda_j}{A_{ii}}\right)\]</div>
+<p><strong>例子</strong>（代码对照 <code>pgs_solve_lcp()</code> 实跑，三层方块理论解 <code>[29.43, 19.62, 9.81]</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>PGS 迭代次数</th>
+<th>算出的接触力 <span class="arithmatex">\(\lambda\)</span>（N）</th>
+<th>互补残差</th>
+<th>物理后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code> 次</td>
+<td><code>[9.810, 4.905, 2.452]</code></td>
+<td><code>4.91</code></td>
+<td>底层只撑起 1/3 重量，整个塔往下塌</td>
+</tr>
+<tr>
+<td><code>3</code> 次</td>
+<td><code>[18.394, 11.343, 5.671]</code></td>
+<td><code>2.76</code></td>
+<td>还是偏软，继续下沉</td>
+</tr>
+<tr>
+<td><code>10</code> 次</td>
+<td><code>[27.957, 18.515, 9.258]</code></td>
+<td><code>0.368</code></td>
+<td>接近真值但仍缺 5%</td>
+</tr>
+<tr>
+<td><code>30</code> 次</td>
+<td><code>[29.425, 19.616, 9.808]</code></td>
+<td><code>1.17e-3</code></td>
+<td>基本收敛</td>
+</tr>
+<tr>
+<td><code>100</code> 次</td>
+<td><code>[29.430, 19.620, 9.810]</code></td>
+<td><code>2.10e-12</code></td>
+<td>精确收敛</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：PGS 每轮只把力的信息向邻居传一格，所以叠得越高、质量比越悬殊，就需要越多轮迭代才能把底部的支撑力传上去。</p>
+<h3 id="pgstgscgnewton2026-12-14">第二步：四种主流求解器——PGS、TGS、CG、Newton（2026-12-14）</h3>
+<table>
+<thead>
+<tr>
+<th>求解器</th>
+<th>思路</th>
+<th>收敛速度</th>
+<th>典型引擎</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PGS</strong>（投影高斯–赛德尔）</td>
+<td>对偶空间逐行扫描投影</td>
+<td>线性（慢，但每步极便宜）</td>
+<td>Bullet、ODE、PhysX（<code>solver_type=0</code>）、MuJoCo 可选</td>
+</tr>
+<tr>
+<td><strong>TGS</strong>（时间高斯–赛德尔）</td>
+<td>把 1 个大步拆成 <span class="arithmatex">\(k\)</span> 个微子步，每次位置迭代里顺带推进一小段位置</td>
+<td>比 PGS 稳得多，对大质量比和关节链友好</td>
+<td><strong>Isaac Sim / PhysX 默认</strong>（<code>solver_type=1</code>）</td>
+</tr>
+<tr>
+<td><strong>CG</strong>（共轭梯度）</td>
+<td>原问题空间用共轭方向搜索</td>
+<td>超线性，接触点很多时内存和算量省</td>
+<td>MuJoCo 可选</td>
+</tr>
+<tr>
+<td><strong>Newton</strong>（牛顿法）</td>
+<td>原问题用二阶海森矩阵直接求最优步长</td>
+<td>二次收敛（往往 5–10 步就到机器精度）</td>
+<td><strong>MuJoCo 默认</strong>（<code>solver="Newton"</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="PGS 随迭代次数收敛与四种求解器对比" src="../figures/06-solver-convergence.png" /></p>
+<p><em>图 6-1 · 左：三层方块 LCP 中 PGS 互补残差随迭代次数指数下降；右：MuJoCo 4 层方块在同等 10 次迭代下，Newton 残余速度已归零，PGS 仍有轻微抖动。</em></p>
+<p><strong>例子</strong>（代码对照 <code>mujoco_stack_test()</code> 实跑，MuJoCo 4 层方块堆叠）：
+- <code>PGS iters=2</code>：顶块下沉 <code>7.29 mm</code>，残余抖动速度 <code>0.1511 m/s</code>；
+- <code>PGS iters=20</code>：下沉压到 <code>1.37 mm</code>，残余速度 <code>0.0045 m/s</code>；
+- 同等 <code>iters=10</code> 预算下：<code>PGS</code> 残余速度 <code>0.0073 m/s</code>，<code>CG</code> 为 <code>0.0046 m/s</code>，<strong><code>Newton</code> 直接归零到 <code>0.0000 m/s</code></strong>！</p>
+<p><strong>一句话</strong>：迭代预算紧、精度要求高时，二阶 Newton（MuJoCo 默认）和子步式 TGS（PhysX 默认）远稳于朴素 PGS。</p>
+<h3 id="5-2026-12-14">第三步：仿真里最常见的 5 种接触失真与排查顺序（2026-12-14）</h3>
+<p>拿到一个"仿真里稳如泰山、真机直接掉地上"的策略，按下面这张表排查接触失真：</p>
+<table>
+<thead>
+<tr>
+<th>失真现象</th>
+<th>根因</th>
+<th>工程对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 下沉 / 穿透</strong></td>
+<td>迭代次数太少、<code>solref</code> 太软、质量比悬殊（重机器人捏轻塑料瓶）</td>
+<td>增加迭代次数；换 Newton / TGS；减小步长或调小 <code>solref</code> 时间常数</td>
+</tr>
+<tr>
+<td><strong>2. 静置打滑（蠕变）</strong></td>
+<td>软接触凸松弛允许切向微滑，或摩擦系数过小</td>
+<td>开 <code>noslip_iterations</code>（MuJoCo）；提高摩擦与 <code>cone="elliptic"</code></td>
+</tr>
+<tr>
+<td><strong>3. 接触抖动（Jitter）</strong></td>
+<td>步长太大、阻尼比太小、多接触点在相邻帧来回跳变</td>
+<td>减小步长；把 <code>dampratio</code> 设到 <code>1.0</code>；开启接触缩减 / 增大 <code>friction_correlation_distance</code></td>
+</tr>
+<tr>
+<td><strong>4. 夹持空转（缺扭转）</strong></td>
+<td>点接触默认只有 3 维摩擦（<code>condim=3</code>）</td>
+<td>MuJoCo 改 <code>condim=4</code> 或 <code>6</code>；PhysX 设 <code>torsional_patch_radius</code> 或用多点接触</td>
+</tr>
+<tr>
+<td><strong>5. 炸飞（NaN）</strong></td>
+<td>深穿透瞬间产生超大罚力 + 显式积分</td>
+<td>检查初始摆放是否穿模；开 CCD / 降步长 / 换隐式积分</td>
+</tr>
+</tbody>
+</table>
+<p><strong>补基础</strong>：灵巧手接触失真的实测现象与探针校准方法见<a href="https://wikieden.github.io/embodied-data-pipeline/lessons/16-dexterous-sim-eval-and-calibration.html">《具身数据采集与管线》第 16 章</a>。</p>
+<p><strong>一句话</strong>：穿透看迭代和刚度，打滑看 <code>noslip</code> 和摩擦锥，抖动看步长和阻尼，空转看扭转摩擦。</p>
+<h3 id="mujoco-isaac-sim-isaac-lab-2026-12-14">第四步：MuJoCo 与 Isaac Sim / Isaac Lab 怎么调求解器（2026-12-14）</h3>
+<p><strong>场景代码 1 · MuJoCo 4.1</strong>（本机实测）：</p>
+<pre><code class="language-xml">&lt;mujoco&gt;
+  &lt;!-- solver: Newton（默认最准）| CG（大场景省算力）| PGS（对偶法） --&gt;
+  &lt;!-- iterations: 主求解器最大迭代；noslip_iterations: 专门压掉切向蠕变 --&gt;
+  &lt;option timestep=&quot;0.002&quot; solver=&quot;Newton&quot; iterations=&quot;50&quot; noslip_iterations=&quot;5&quot;/&gt;
+&lt;/mujoco&gt;
+</code></pre>
+<p><strong>场景代码 2 · Isaac Sim / Isaac Lab（PhysX 后端）</strong><code>[GPU]</code>（<code>isaaclab/docs/source/how-to/solver_tuning_physx.rst</code> L33–L46）：</p>
+<pre><code class="language-python">from isaaclab.sim import SimulationCfg
+from isaaclab_isaacsim.physics import PhysxCfg
+
+physx_cfg = PhysxCfg(
+    solver_type=1,                      # 1 = TGS（默认，推荐）；0 = PGS（仅用于对照或老资产）
+    min_position_iteration_count=8,     # 接触丰富的抓取任务建议 8–16（默认常为 4）
+    max_position_iteration_count=64,
+    min_velocity_iteration_count=1,     # TGS 下速度迭代 1–2 通常够用；抖动时可加到 2–4
+    max_velocity_iteration_count=4,
+    bounce_threshold_velocity=0.2,      # 低于 0.2 m/s 的轻碰不弹跳，压抖动
+    friction_offset_threshold=0.04,     # 接触片内摩擦合并阈值
+    friction_correlation_distance=0.025,
+)
+sim_cfg = SimulationCfg(dt=1.0 / 120.0, physics=physx_cfg)
+</code></pre>
+<p><strong>一句话</strong>：MuJoCo 调求解器看 <code>solver</code> + <code>iterations</code> + <code>noslip_iterations</code>，Isaac Sim 调求解器看 <code>solver_type=1</code>（TGS）+ <code>min_position_iteration_count</code>。</p>
+<h3 id="pgs-1-5-50">动画演示：方块堆叠在 PGS 迭代 1 / 5 / 50 次下的穿透与收敛</h3>
+<p><img alt="方块堆叠求解器迭代动画" src="../animations/06-pgs-stack.gif" /></p>
+<p>可交互版：<a href="../animations/06-pgs-stack.html">animations/06-pgs-stack.html</a>（滑块调 PGS 迭代次数，观察三层方块接触力柱状图怎么从底层一层层传上去、以及迭代不够时方块如何下陷）</p>
+<p><strong>怎么看</strong>：
+1. 选 <code>iters = 1</code> 或 <code>3</code>，看底部接触力远低于 <code>29.43 N</code>，方块明显压扁重叠（对应第一步）。
+2. 拉到 <code>iters = 30</code> 以上，三根柱子对齐 <code>29.43 / 19.62 / 9.81 N</code>，塔稳稳立住（对应第二步）。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：为什么 10 层方块叠在一起用 PGS 求解时，比 2 层方块需要多得多的迭代次数？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步）：在 Isaac Lab 里做机械臂抓取任务，为什么官方文档推荐默认保留 <code>solver_type=1</code>（TGS）而不是 <code>0</code>（PGS）？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第三步）：一个 50 kg 的机械臂去抓一个 20 g 的空塑料杯，仿真里一碰杯子就抖个不停甚至飞出去。这属于哪种典型失真？说出至少两条改进措施。</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>叠得越高传越慢，PGS 少步必下陷；<br />
+牛顿二阶十步稳，PhysX 默认 TGS 强；<br />
+穿看迭代滑看锥，抖降步长拧加维。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP18、SP19、SP20（必须记住的核心概念与公式，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ MuJoCo <code>computation/index.rst</code></td>
+<td>L1196–L1857（Constraint solver）</td>
+<td>看原问题 Newton / CG 与对偶问题 PGS 的完整对比</td>
+</tr>
+<tr>
+<td>★ Isaac Lab <code>how-to/solver_tuning_physx.rst</code></td>
+<td>全文</td>
+<td>拿来就能用的 PhysX 调参检查清单</td>
+</tr>
+<tr>
+<td>MuJoCo <code>modeling.rst</code></td>
+<td>L2174–L2372（Tips and tricks）</td>
+<td>官方总结的接触失真排查秘籍</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>高斯–赛德尔收敛条件</strong>：当 Delassus 矩阵 <span class="arithmatex">\(A\)</span> 对称正定时，PGS 保证收敛；但收敛速率取决于 <span class="arithmatex">\(A\)</span> 的条件数 <span class="arithmatex">\(\kappa(A)\)</span>——质量比越大、链越长，条件数越大，收敛越慢。</li>
+<li><strong>牛顿法</strong>：利用凸目标函数的二阶海森矩阵直接求步长，对条件数不敏感，因此在大质量比和长运动链上远快于一阶 PGS。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(A = J M^{-1} J^\top\)</span></td>
+<td>Delassus 矩阵（约束空间逆惯量）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\lambda_i \leftarrow \max(0,\; -(b_i + \sum_{j \ne i} A_{ij}\lambda_j)/A_{ii})\)</span></td>
+<td>PGS 单步更新</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(r = \max_i \|\min(\lambda_i, (A\lambda + b)_i)\|\)</span></td>
+<td>LCP 互补残差</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy 与 MuJoCo 4.1。代码在 <code>sim-platforms/solutions/chapter-code/ch06_contact_solvers.py</code>，配套测试 <code>tests/test_ch06.py</code>，notebook <code>notebooks/ch06_contact_solvers.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch06_contact_solvers.py  
+uv run pytest tests/test_ch06.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>算法 / 参数</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 PGS 收敛</td>
+<td>三层方块 LCP</td>
+<td><code>pgs_solve_lcp(A, b, iters)</code></td>
+<td>1 次残差 <code>4.91</code> → 100 次 <code>2.10e-12</code></td>
+</tr>
+<tr>
+<td>第二步 迭代与下沉</td>
+<td>MuJoCo 4 层堆叠</td>
+<td><code>mujoco_stack_test("PGS", it)</code></td>
+<td>2 次沉 <code>7.29 mm</code> → 20 次 <code>1.37 mm</code></td>
+</tr>
+<tr>
+<td>第二步 三求解器对比</td>
+<td>同等 10 次迭代</td>
+<td><code>PGS / CG / Newton</code></td>
+<td>残余速度 <code>0.0073 / 0.0046 / 0.0000 m/s</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">for _ in range(iters):
+    for i in range(n):
+        sigma = float(A[i, :] @ x) - A[i, i] * x[i]  # 其余接触对第 i 个接触的耦合项
+        x[i] = max(0.0, -(b[i] + sigma) / A[i, i])   # 算出所需力并投影到非负（不能拉）
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>哪怕 <code>PGS iters=100</code>，4 层方块依然有 <code>1.42 mm</code> 下沉——这不是求解器没收敛，而是 MuJoCo 软接触（默认 <code>solref=(0.02, 1.0)</code>）的平衡穿透量。</li>
+<li>同等 <code>iters=10</code> 下，<code>Newton</code> 的残余速度已经是 <code>0.0000 m/s</code>，彻底消除了堆叠微抖。</li>
+<li>实际多体系统里，<span class="arithmatex">\(A = J M^{-1} J^\top\)</span> 往往很稀疏，工业引擎不会显式把整个 <span class="arithmatex">\(A\)</span> 乘出来，而是直接做矩阵-向量乘。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>mujoco_stack_test</code> 里把最上面那块的质量改成 <code>100.0</code>（重物压轻物，大质量比），比较 <code>PGS iters=20</code> 和 <code>Newton iters=20</code> 的下沉差距。</li>
+<li>把 <code>dt</code> 从 <code>0.002</code> 逐步加大到 <code>0.02</code>、<code>0.05</code>，记录堆叠在多大步长时开始炸飞。</li>
+</ul><nav class="pager"><a href="05-contact-and-friction.html">← 第 5 章 · 接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="07-constraints-and-joints.html">第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:06-contact-solvers">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

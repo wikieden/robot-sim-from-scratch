@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="几千个环境一起跑能把训练从几天压到几分钟，算力账怎么算（步/秒、每步多少物理子步、渲染占多少）？MJX / MuJoCo Playground、Isaac Lab、Genesis、Newton 的并行方式各有什么不同？为什么 GPU 并行一夜解决了四足走路，却没直接解决桌面操作？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/19-large-scale-training.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="几千个环境一起跑能把训练从几天压到几分钟，算力账怎么算（步/秒、每步多少物理子步、渲染占多少）？MJX / MuJoCo Playground、Isaac Lab、Genesis、Newton 的并行方式各有什么不同？为什么 GPU 并行一夜解决了四足走路，却没直接解决桌面操作？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/19-large-scale-training.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="几千个环境一起跑能把训练从几天压到几分钟，算力账怎么算（步/秒、每步多少物理子步、渲染占多少）？MJX / MuJoCo Playground、Isaac Lab、Genesis、Newton 的并行方式各有什么不同？为什么 GPU 并行一夜解决了四足走路，却没直接解决桌面操作？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html" class="cur"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="19">第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账</h1><div class="run"><a class="btn" href="../animations/19-scaling-budget.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch19_large_scale_training.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch19_large_scale_training.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch19_large_scale_training.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：几千个环境一起跑能把训练从几天压到几分钟，算力账怎么算（步/秒、每步多少物理子步、渲染占多少）？MJX / MuJoCo Playground、Isaac Lab、Genesis、Newton 的并行方式各有什么不同？为什么 GPU 并行一夜解决了四足走路，却没直接解决桌面操作？<br />
+讲解日期：2026-12-15 · 上一章：<a href="../lessons/18-nvidia-stack-pitfalls.html">第 18 章 NVIDIA 仿真栈怎么用（二）：经验与坑</a> · 下一章：<a href="../lessons/20-locomotion-simulation.html">第 20 章 运控仿真</a><br />
+对应原文：<code>text/papers/isaac-gym-2108.10470.txt</code>、<code>legged-gym-minutes-2109.11978.txt</code>、<code>isaac-lab-2511.04831.txt</code> §4 吞吐、<code>mujoco-playground-2502.08844.txt</code>、<code>maniskill3-2410.00425.txt</code>；<code>docs/isaaclab/docs/source/features/multi_gpu.rst</code>。<br />
+用到前面哪几章的算法：第 2 章（decimation）、第 6 章（求解迭代）、第 10 章（渲染开销）、第 12 章（GPU 并行）。<br />
+本章缩写：FPS = Frames / Steps Per Second（每秒步数）；PPO = Proximal Policy Optimization（近端 / 策略 / 优化）；PBT = Population-Based Training（基于种群的 / 训练）；DDP = Distributed Data Parallel（分布式 / 数据 / 并行）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 3 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>算一笔 1 亿环境步的墙钟时间账：纯本体 vs 光栅化 vs 路径追踪</td>
+</tr>
+<tr>
+<td>2</td>
+<td>为什么 4096 并行一夜解决四足走路，却没直接解决桌面操作？</td>
+</tr>
+<tr>
+<td>3</td>
+<td>多卡扩展（DDP / PBT）与 Isaac Lab 多卡启动代码</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="1-1082026-12-15">第一步：1 亿环境步（<span class="arithmatex">\(10^8\)</span>）的墙钟时间账（2026-12-15）</h3>
+<p><strong>类比：单人手洗一万个盘子 vs 工业洗碗机。</strong> 策略每推进一次控制步，总耗时由三段相加：</p>
+<div class="arithmatex">\[T_{\text{batch}} = \text{decimation} \cdot T_{\text{phys}} + T_{\text{render}} + T_{\text{policy}}, \qquad \text{FPS} = \frac{N_{\text{env}}}{T_{\text{batch}}}\]</div>
+<p><strong>例子</strong>（代码对照 <code>ch19_large_scale_training.py</code> 实跑，跑满 <strong>1 亿环境步</strong>，<code>decimation = 4</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>等效吞吐（env FPS）</th>
+<th>跑 1 亿步耗时</th>
+<th>渲染耗时占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU 32 环境（无渲染）</td>
+<td><code>7,111</code></td>
+<td><strong><code>234.4 分钟</code></strong>（近 4 小时）</td>
+<td><code>0.0%</code></td>
+</tr>
+<tr>
+<td><strong>GPU 4096 环境（纯本体运控）</strong></td>
+<td><strong><code>731,429</code></strong></td>
+<td><strong><code>2.3 分钟</code></strong>（快 100 倍！）</td>
+<td><code>0.0%</code></td>
+</tr>
+<tr>
+<td>GPU 4096 环境（光栅化视觉）</td>
+<td><code>168,560</code></td>
+<td><code>9.9 分钟</code></td>
+<td><strong><code>74.1%</code></strong>（渲染成第一瓶颈）</td>
+</tr>
+<tr>
+<td>GPU 512 环境（RTX 路径追踪）</td>
+<td><code>7,485</code></td>
+<td><code>222.7 分钟</code></td>
+<td><strong><code>95.0%</code></strong>（几乎全在画图）</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="1 亿环境步在不同并行度与渲染模式下的耗时与渲染占比" src="../figures/19-scaling-budget.png" /></p>
+<p><em>图 19-1 · 从 CPU 32 环境上 GPU 4096 纯本体环境，1 亿步从 4 小时压到 2.3 分钟；但一旦打开 RTX 路径追踪，95% 时间耗在画图，耗时又打回 3.7 小时。</em></p>
+<p><strong>补基础</strong>：PPO 大批量配方见<a href="https://wikieden.github.io/robot-motion-rl/lessons/03-ppo-recipe.html">《机器人运控》第 3 章</a>；训练成本账见<a href="https://wikieden.github.io/robot-motion-rl/lessons/07-scaling-cost.html">《机器人运控》第 7 章</a>。</p>
+<p><strong>一句话</strong>：纯本体运控可以放开手脚拉 4096+ 环境；一旦加视觉，渲染立刻吃掉 75%–95% 的时间，必须用低分辨率平铺光栅化或两阶段（特权 Teacher 纯物理训完 → Student 少步视觉蒸馏）。</p>
+<h3 id="gpu-2026-12-15">第二步：为什么 GPU 并行一夜解决了四足走路，却没直接解决桌面操作？（2026-12-15）</h3>
+<p>这是机器人学习里最值得记牢的行业洞察：
+- <strong>四足/人形运控</strong>：输入是低维本体状态（几十个数，<strong>零渲染</strong>），奖励稠密（往前走就给分），接触模式规律（4 只脚踩地面），所以 PPO 吃 4096 环境暴力采样，几分钟就能学会走跑跳。
+- <strong>桌面精细操作 / VLA</strong>：输入是高维图像（<strong>渲染瓶颈</strong>），奖励极其稀疏（没抓起杯子前全程 0 分，靠随机探索撞一亿次也撞不出来），且夹爪/灵巧手接触极易失真（第 6 章）！因此操作仿真不是靠"纯 RL 狂拉 FPS"，而是靠 <strong>少量真机/遥操示范 + MimicGen / SkillGen 轨迹增殖 + 视觉随机化 + 模仿学习 / VLA</strong>！</p>
+<p><strong>一句话</strong>：运控缺的是采样速度（GPU 并行直击要害），操作缺的是高质量示范与接触保真度（单纯拉高 FPS 救不了稀疏探索）。</p>
+<h3 id="ddp-isaac-lab-2026-12-15">第三步：多卡扩展（DDP）与 Isaac Lab 启动代码（2026-12-15）</h3>
+<p><strong>场景代码</strong>（Isaac Lab 多卡 DDP 同步训练启动，<code>docs/isaaclab/docs/source/features/multi_gpu.rst</code>）<code>[GPU]</code>：</p>
+<pre><code class="language-bash"># 8 卡 DDP：每张卡跑 4096 个独立仿真环境，共 32,768 个并发环境，梯度通过 NCCL 同步
+python -m torch.distributed.run --nnodes=1 --nproc_per_node=8 \
+  scripts/reinforcement_learning/rsl_rl/train.py \
+  --task=Isaac-Velocity-Rough-G1-v0 --headless --distributed --num_envs 4096
+</code></pre>
+<p><strong>一句话</strong>：单卡吃满 4096 环境后，多卡 DDP 把总环境数线性乘以卡数，配合大 batch PPO 或 PBT（种群超参进化）进一步压缩训练时间。</p>
+<h3 id="vs">动画演示：算力账——加环境数提速 vs 开光追拖垮吞吐</h3>
+<p><img alt="大规模训练算力账动画" src="../animations/19-scaling-budget.gif" /></p>
+<p>可交互版：<a href="../animations/19-scaling-budget.html">animations/19-scaling-budget.html</a>（滑块调环境数与渲染模式，实时重算 1 亿步所需分钟数与渲染时间占比）</p>
+<p><strong>怎么看</strong>：
+1. 把环境数从 <code>32</code> 拉到 <code>4096</code>，看纯本体耗时从 234 分钟直降到 2.3 分钟（对应第一步）。
+2. 把渲染切到光追，看橙色"渲染占比"瞬间吞掉 95% 进度条。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 算账）：某任务 <code>num_envs = 2048</code>，<code>decimation = 4</code>，单批物理步耗时 <code>1.0 ms</code>，策略推理 <code>1.0 ms</code>，无渲染。请问等效 env FPS 是多少？跑 5000 万步需要几分钟？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第一步 · 蒸馏降渲染成本）：既然视觉策略开 RTX 渲染这么慢，为什么工业界运控和部分操作喜欢用 <strong>Teacher-Student 两阶段</strong>（先纯物理无渲染训 Teacher，再开渲染蒸馏 Student）？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第二步 · 瓶颈差异）：同样拿到 8 张 H100，为什么用纯 PPO 训四足爬楼梯 10 分钟就能收敛，而用纯 PPO 从零训双臂叠衬衫却几乎学不出来？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>四千并发两分走，一开光追九成画；<br />
+视觉先训无图师，再蒸学生省算力；<br />
+运控吃量操作吃质，瓶颈不同莫硬搬。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP57、SP58、SP59（必须记住的大规模算力账与运控/操作瓶颈差异，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ <code>legged-gym-minutes-2109.11978.txt</code></td>
+<td>全文</td>
+<td>几分钟训出四足行走的里程碑论文</td>
+</tr>
+<tr>
+<td>★ <code>mujoco-playground-2502.08844.txt</code></td>
+<td>§IV 吞吐与上真机结果</td>
+<td>对比 MJWarp 与 PhysX 的大规模训练实测</td>
+</tr>
+<tr>
+<td><code>maniskill3-2410.00425.txt</code></td>
+<td>§3 并行渲染</td>
+<td>了解异构并行 + 批量光栅化如何做到万级视觉 FPS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>大批量 PPO 的梯度方差与学习率缩放</strong>：并行环境数 <span class="arithmatex">\(N_{\text{env}}\)</span> 扩大后，单次 rollout 的样本方差下降，但 rollout 长度过短会引入值估计偏差；通常配合 KL 自适应学习率（adaptive LR）保持更新稳定。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\text{FPS} = N_{\text{env}} / (\text{decimation}\cdot T_{\text{phys}} + T_{\text{render}} + T_{\text{policy}})\)</span></td>
+<td>大规模并行仿真有效吞吐</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>纯 Python 算力账估算器。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch19_large_scale_training.py</code>，配套测试 <code>tests/test_ch19.py</code>，notebook <code>notebooks/ch19_large_scale_training.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch19_large_scale_training.py  
+uv run pytest tests/test_ch19.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>场景</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 纯本体 GPU</td>
+<td>4096 环境</td>
+<td><code>training_time_budget(1e8, 4096)</code></td>
+<td><code>731,429 FPS</code>，<code>2.3 分钟</code>，渲染 <code>0%</code></td>
+</tr>
+<tr>
+<td>第一步 光追瓶颈</td>
+<td>512 环境 + RTX</td>
+<td><code>render_ms_per_batch=65.0</code></td>
+<td><code>7,485 FPS</code>，<code>222.7 分钟</code>，渲染 <code>95.0%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">phys_t = decimation * phys_ms_per_batch
+step_ms = phys_t + render_ms_per_batch + policy_ms_per_batch
+env_fps = num_envs / (step_ms / 1000.0)
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><code>render_ms_per_batch</code> 不乘 <code>decimation</code>，因为只要把 <code>render_interval</code> 设成 <code>decimation</code>，每个控制步只渲染 1 次。</li>
+<li>当 <code>render_share_pct &gt; 70%</code> 时，再怎么优化物理引擎步长都救不了总耗时，必须从降分辨率、降频渲染或蒸馏入手。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>GPU 4096 环境（光栅化视觉）</code> 的 <code>decimation</code> 从 <code>4</code> 改成 <code>8</code>，算算渲染占比变化了多少。</li>
+</ul><nav class="pager"><a href="18-nvidia-stack-pitfalls.html">← 第 18 章 · NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="20-locomotion-simulation.html">第 20 章 · 运控仿真：腿足与人形训练的环境怎么设才不作弊 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:19-large-scale-training">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

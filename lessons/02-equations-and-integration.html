@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="牛顿–欧拉和拉格朗日两种写法怎么得到同一个运动方程？显式欧拉、半隐式（辛）欧拉、隐式欧拉、RK4 差在哪？步长为什么决定稳定性和能量漂移？MuJoCo 和 Isaac Sim / Isaac Lab 在代码里各怎么配步长与积分器？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/02-equations-and-integration.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="牛顿–欧拉和拉格朗日两种写法怎么得到同一个运动方程？显式欧拉、半隐式（辛）欧拉、隐式欧拉、RK4 差在哪？步长为什么决定稳定性和能量漂移？MuJoCo 和 Isaac Sim / Isaac Lab 在代码里各怎么配步长与积分器？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/02-equations-and-integration.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="牛顿–欧拉和拉格朗日两种写法怎么得到同一个运动方程？显式欧拉、半隐式（辛）欧拉、隐式欧拉、RK4 差在哪？步长为什么决定稳定性和能量漂移？MuJoCo 和 Isaac Sim / Isaac Lab 在代码里各怎么配步长与积分器？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html" class="cur"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="2">第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步</h1><div class="run"><a class="btn" href="../animations/02-integrators.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch02_equations_and_integration.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch02_equations_and_integration.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch02_equations_and_integration.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：牛顿–欧拉和拉格朗日两种写法怎么得到同一个运动方程？显式欧拉、半隐式（辛）欧拉、隐式欧拉、RK4 差在哪？步长为什么决定稳定性和能量漂移？MuJoCo 和 Isaac Sim / Isaac Lab 在代码里各怎么配步长与积分器？<br />
+讲解日期：2026-12-14 · 上一章：<a href="../lessons/01-simulator-landscape.html">第 1 章 业内仿真产品全景</a> · 下一章：<a href="../lessons/03-rigid-multibody-dynamics.html">第 3 章 刚体与多体动力学</a><br />
+对应原文：<code>docs/mujoco/doc/computation/index.rst</code> 运动方程 L222–L250、数值积分 L526–L810（<code>Euler</code>、<code>implicitfast</code>、<code>discrete</code>、<code>RK4</code>）；<code>docs/isaaclab/docs/source/how-to/solver_tuning_physx.rst</code> L30–L47（<code>SimulationCfg.dt</code> 与 <code>PhysxCfg</code>）。<br />
+本章缩写：ODE = Ordinary Differential Equation（常 / 微分 / 方程）；RK4 = 4th-order Runge–Kutta（四阶 / 龙格–库塔，两位数学家的姓）；DOF = Degree of Freedom（自由 / 度）；Hz = Hertz（赫兹，每秒次数）；PD = Proportional-Derivative（比例 / 微分）；PhysX = NVIDIA 的刚体物理引擎。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>牛顿–欧拉与拉格朗日两种写法，殊途同归到运动方程 <span class="arithmatex">\(M(q)\ddot{q}+C(q,\dot{q})=\tau+J^\top f\)</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>显式欧拉、半隐式（辛）欧拉、隐式欧拉、RK4 的能量漂移方向与相空间对比</td>
+</tr>
+<tr>
+<td>3</td>
+<td>步长 <span class="arithmatex">\(h\)</span>、刚性弹簧稳定性上限与控制降采样 <code>decimation</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>MuJoCo 4.1 与 Isaac Sim / Isaac Lab（PhysX）的步长与积分器代码对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-14">第一步：两种写法，同一个运动方程（2026-12-14）</h3>
+<p><strong>类比：同一笔账，按流水记还是按资产负债记。</strong> 算一个单摆怎么摆动，牛顿–欧拉法直接画受力图（绳子拉力 + 重力 = 质量 × 加速度），要把绳子拉力这个"内力"先写出来再消掉；拉格朗日法只管动能 <span class="arithmatex">\(T\)</span> 和势能 <span class="arithmatex">\(V\)</span>，内力自动消失，最后得到的微分方程完全一样。</p>
+<p>以质量 <span class="arithmatex">\(m\)</span>、杆长 <span class="arithmatex">\(L\)</span>、偏角 <span class="arithmatex">\(\theta\)</span>（读作 theta，竖直向下为 0）的单摆为例，拉格朗日量 <span class="arithmatex">\(\mathcal{L} = T - V = \frac{1}{2}m(L\dot{\theta})^2 - mgL(1-\cos\theta)\)</span>，代入欧拉–拉格朗日方程 <span class="arithmatex">\(\frac{d}{dt}\frac{\partial \mathcal{L}}{\partial \dot{\theta}} - \frac{\partial \mathcal{L}}{\partial \theta} = 0\)</span>，得到：</p>
+<div class="arithmatex">\[\ddot{\theta} = -\frac{g}{L}\sin\theta\]</div>
+<p>其中 <span class="arithmatex">\(\dot{\theta} = \omega\)</span>（omega）是角速度，<span class="arithmatex">\(\ddot{\theta}\)</span> 是角加速度，<span class="arithmatex">\(g = 9.81\text{ m/s}^2\)</span> 是重力加速度。推广到多关节机器人，就变成整本书的核心运动方程（<code>mujoco/doc/computation/index.rst</code> L222）：</p>
+<div class="arithmatex">\[M(q)\,\ddot{q} + C(q,\dot{q}) = \tau + J^\top f\]</div>
+<p>其中 <span class="arithmatex">\(q\)</span> 是广义位置（关节角），<span class="arithmatex">\(M(q)\)</span> 是质量矩阵，<span class="arithmatex">\(C(q,\dot{q})\)</span> 是科里奥利力 / 离心力与重力项，<span class="arithmatex">\(\tau\)</span>（tau）是执行器力矩，<span class="arithmatex">\(J^\top f\)</span> 是接触与约束反力（第 3–7 章逐项拆开）。</p>
+<p><strong>例子</strong>：取 <span class="arithmatex">\(m = 1.0\text{ kg}\)</span>、<span class="arithmatex">\(L = 1.0\text{ m}\)</span>、初角 <span class="arithmatex">\(\theta_0 = 1.0\text{ rad}\)</span>、初速度 <span class="arithmatex">\(\omega_0 = 0\)</span>，初始机械能 <span class="arithmatex">\(E_0 = mgL(1-\cos 1.0) = 4.5096\text{ J}\)</span>。真实无阻尼单摆永远守恒在这个能量上。</p>
+<p><strong>一句话</strong>：牛顿–欧拉从受力出发，拉格朗日从能量出发，殊途同归都落到二阶常微分方程 <span class="arithmatex">\(M\ddot{q} = \dots\)</span>，仿真器每一步的任务就是把 <span class="arithmatex">\((q_k, \dot{q}_k)\)</span> 推进到 <span class="arithmatex">\((q_{k+1}, \dot{q}_{k+1})\)</span>。</p>
+<h3 id="2026-12-14_1">第二步：四种积分器——能量漂移为什么方向不同（2026-12-14）</h3>
+<p><strong>类比：蒙眼下坡走台阶。</strong> 步长 <span class="arithmatex">\(h = \Delta t\)</span> 就是你每一步迈多大。<strong>显式欧拉</strong>按脚下现在的坡度迈一大步，每次转弯都冲过头，越甩越猛（注入假能量）；<strong>隐式欧拉</strong>按落脚点的坡度反推，相当于每步都自带刹车，越走越慢（人工阻尼吃掉能量）；<strong>半隐式（辛）欧拉</strong>先更新速度再用新速度更新位置，刚好把多出来的和少掉的在相空间里抵消，能量只小幅来回晃、不单调飘走；<strong>RK4</strong> 在一步里探 4 次路取加权平均，精度最高，但算量是单步欧拉的 4 倍。</p>
+<table>
+<thead>
+<tr>
+<th>积分器</th>
+<th>更新公式（位置 <span class="arithmatex">\(q\)</span>、速度 <span class="arithmatex">\(v\)</span>、加速度 <span class="arithmatex">\(a(q,v)\)</span>）</th>
+<th>能量表现（无阻尼摆）</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>显式欧拉（Explicit Euler）</td>
+<td><span class="arithmatex">\(q_{k+1}=q_k+h v_k,\; v_{k+1}=v_k+h a(q_k,v_k)\)</span></td>
+<td><strong>单调飙升</strong>（爆炸）</td>
+<td>工业物理引擎几乎不用</td>
+</tr>
+<tr>
+<td>半隐式 / 辛欧拉（Semi-implicit）</td>
+<td><span class="arithmatex">\(v_{k+1}=v_k+h a(q_k,v_k),\; q_{k+1}=q_k+h v_{k+1}\)</span></td>
+<td><strong>有界振荡</strong></td>
+<td>MuJoCo 默认 <code>Euler</code> 与 PhysX 的基础</td>
+</tr>
+<tr>
+<td>隐式欧拉（Implicit Euler）</td>
+<td><span class="arithmatex">\(v_{k+1}=v_k+h a(q_{k+1},v_{k+1}),\; q_{k+1}=q_k+h v_{k+1}\)</span></td>
+<td><strong>单调衰减</strong>（人工阻尼）</td>
+<td>无条件稳定，适合刚性弹簧和强阻尼</td>
+</tr>
+<tr>
+<td>RK4（四阶龙格–库塔）</td>
+<td>步内 4 次采样 <span class="arithmatex">\(k_1,k_2,k_3,k_4\)</span> 加权平均</td>
+<td><strong>极小漂移</strong>（<span class="arithmatex">\(O(h^4)\)</span>）</td>
+<td>光滑无碰撞时极准，但遇到硬接触会掉阶</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="四种积分器在相空间与能量上的区别" src="../figures/02-integrators.png" /></p>
+<p><em>图 2-1 · 同一个无阻尼单摆（<span class="arithmatex">\(\theta_0 = 1.0\text{ rad}\)</span>，<span class="arithmatex">\(h = 0.05\text{ s}\)</span> 跑 <span class="arithmatex">\(10\text{ s}\)</span>）：显式欧拉向外螺旋爆炸，隐式欧拉向内螺旋停下，半隐式欧拉围着真圆小幅晃动，RK4 紧贴理论轨道。</em></p>
+<p><strong>例子</strong>（代码对照 <code>ch02_equations_and_integration.py</code> 实跑，<span class="arithmatex">\(h = 0.05\text{ s}\)</span>，跑 <span class="arithmatex">\(10\text{ s}\)</span>，<span class="arithmatex">\(E_0 = 4.5096\text{ J}\)</span>）：</p>
+<table>
+<thead>
+<tr>
+<th>积分器</th>
+<th>末态能量 <span class="arithmatex">\(E_{\text{end}}\)</span></th>
+<th>能量漂移 <span class="arithmatex">\(E_{\text{end}} - E_0\)</span></th>
+<th>全程最大误差 <span class="arithmatex">\(\max\|E - E_0\|\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>显式欧拉</td>
+<td><code>28.1131 J</code></td>
+<td><code>+23.6035 J</code>（凭空多出 5 倍能量）</td>
+<td><code>24.9618 J</code></td>
+</tr>
+<tr>
+<td>半隐式欧拉</td>
+<td><code>4.2628 J</code></td>
+<td><code>-0.2468 J</code>（来回振荡）</td>
+<td><code>0.3564 J</code></td>
+</tr>
+<tr>
+<td>隐式欧拉</td>
+<td><code>0.0413 J</code></td>
+<td><code>-4.4683 J</code>（几乎被数值阻尼刹停）</td>
+<td><code>4.4683 J</code></td>
+</tr>
+<tr>
+<td>RK4</td>
+<td><code>4.5095 J</code></td>
+<td><code>-0.0001 J</code></td>
+<td><code>0.0001 J</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：永远不要用显式欧拉做物理仿真；游戏和机器人引擎默认用半隐式欧拉或其速度隐式变体，是因为它在每步只算一次动力学的前提下还能保能量有界。</p>
+<h3 id="h2026-12-14">第三步：步长 <span class="arithmatex">\(h\)</span>、刚性系统与控制降采样（2026-12-14）</h3>
+<p><strong>类比：拍高速电风扇。</strong> 扇叶转一圈要 <span class="arithmatex">\(20\text{ ms}\)</span>，你如果每 <span class="arithmatex">\(50\text{ ms}\)</span> 才按一次快门，照片里扇叶会倒着转甚至乱跳。刚性弹簧（刚度 <span class="arithmatex">\(k\)</span>、质量 <span class="arithmatex">\(m\)</span>）的固有频率是 <span class="arithmatex">\(\omega_n = \sqrt{k/m}\)</span>，显式积分要稳定必须满足 <span class="arithmatex">\(h \lesssim 2/\omega_n\)</span>；一旦刚度很大（比如 PD 控制器或接触弹簧），显式法只要步长稍大就直接发散到 <code>NaN</code>。</p>
+<p><strong>例子 1（步长收敛）</strong>：同一单摆把步长从 <span class="arithmatex">\(0.05\text{ s} \to 0.01\text{ s} \to 0.002\text{ s}\)</span> 缩小 5 倍再缩小 5 倍，半隐式欧拉的最大能量误差按一阶 <span class="arithmatex">\(O(h)\)</span> 缩小（<code>0.3564 → 0.0675 → 0.0134</code>），RK4 按四阶 <span class="arithmatex">\(O(h^4)\)</span> 暴降（<code>1.34e-4 → 4.96e-8 → 2.61e-11</code>）。</p>
+<p><strong>例子 2（刚性弹簧）</strong>：<span class="arithmatex">\(k = 5000\)</span>、阻尼 <span class="arithmatex">\(d = 10\)</span>、<span class="arithmatex">\(h = 0.02\text{ s}\)</span> 时，<span class="arithmatex">\(\omega_n h = \sqrt{5000}\times 0.02 \approx 1.41\)</span>，显式欧拉不到 200 步就冲到 <code>1.76e+06</code> 发散；而隐式欧拉把 <span class="arithmatex">\((1 + h d + h^2 k)\)</span> 放到分母上，全程 <span class="arithmatex">\(|x| \le 1.0\)</span> 稳稳收敛到 0。</p>
+<p>这就是为什么机器人强化学习常把<strong>物理步长</strong>设得很小（如 <span class="arithmatex">\(h = 0.002\text{ s} = 500\text{ Hz}\)</span> 或 <span class="arithmatex">\(1/120\text{ s}\)</span>），而<strong>策略控制频率</strong>设在 <span class="arithmatex">\(50\text{ Hz}\)</span>——策略每出一次动作，物理引擎内部连跑 <span class="arithmatex">\(N\)</span> 个子步，这个倍数叫 <strong>decimation</strong>（降采样倍数，如 <span class="arithmatex">\(500 / 50 = 10\)</span>，第 20 章运控仿真会反复用到）。</p>
+<p><strong>补基础</strong>：动力系统稳定性与特征值分析见<a href="https://wikieden.github.io/math-and-eval-stats/lessons/21-dynamics-control.html">《数学与实验统计》第 21 章</a>；浮点舍入与截断误差见<a href="https://wikieden.github.io/math-and-eval-stats/lessons/22-numerics.html">《数学与实验统计》第 22 章</a>。</p>
+<p><strong>一句话</strong>：步长太大会炸，步长太小跑得慢；遇到高刚度 PD 或强阻尼时，与其一味缩步长，不如换速度隐式积分器（如 MuJoCo 的 <code>implicitfast</code> / <code>discrete</code>）。</p>
+<h3 id="mujoco-isaac-sim-isaac-lab-2026-12-14">第四步：MuJoCo 与 Isaac Sim / Isaac Lab 怎么配积分器与步长（2026-12-14）</h3>
+<p><strong>场景代码 1 · MuJoCo 4.1</strong>（本机实测，<code>mujoco/doc/computation/index.rst</code> L669–L775）：</p>
+<p>MuJoCo 的默认 <code>Euler</code> 实际上就是<strong>半隐式欧拉</strong>（带关节阻尼的隐式项），所以无阻尼单摆实测 <code>MuJoCo Euler</code> 的末态能量（<code>4.2628 J</code>）和我们手写的 <code>semi_implicit</code> 一字不差！当模型有高速旋转或大阻尼执行器时，官方推荐 <code>implicitfast</code>（速度隐式，省去科里奥利导数）或 2026 年 9 月新增的 <code>discrete</code>（位置与速度同时隐式）。</p>
+<pre><code class="language-python">import mujoco
+
+xml = &quot;&quot;&quot;
+&lt;mujoco&gt;
+  &lt;!-- integrator 可选：Euler（默认半隐式）| implicitfast（速度隐式）| implicit | RK4 | discrete --&gt;
+  &lt;option timestep=&quot;0.002&quot; integrator=&quot;implicitfast&quot; gravity=&quot;0 0 -9.81&quot;/&gt;
+  &lt;worldbody&gt;
+    &lt;body name=&quot;pendulum&quot; pos=&quot;0 0 0&quot;&gt;
+      &lt;joint name=&quot;hinge&quot; type=&quot;hinge&quot; axis=&quot;0 1 0&quot; damping=&quot;0.5&quot;/&gt;
+      &lt;inertial pos=&quot;0 0 -1&quot; mass=&quot;1.0&quot; diaginertia=&quot;1e-9 1e-9 1e-9&quot;/&gt;
+    &lt;/body&gt;
+  &lt;/worldbody&gt;
+&lt;/mujoco&gt;
+&quot;&quot;&quot;
+m = mujoco.MjModel.from_xml_string(xml)
+d = mujoco.MjData(m)
+mujoco.mj_step(m, d)  # 一步 = 碰撞 → 约束求解 → 积分推进
+</code></pre>
+<p><strong>场景代码 2 · Isaac Sim / Isaac Lab（PhysX 后端）</strong><code>[GPU]</code>（<code>isaaclab/docs/source/how-to/solver_tuning_physx.rst</code> L30–L47）：</p>
+<p>Isaac Sim 底层 PhysX 采用固定步长半隐式速度-位置更新（配合 TGS 子步式迭代，第 6 章细讲）。在 Isaac Lab 里，物理步长写在 <code>SimulationCfg.dt</code>，控制降采样写在环境配置的 <code>decimation</code>：</p>
+<pre><code class="language-python">from isaaclab.sim import SimulationCfg
+from isaaclab_isaacsim.physics import PhysxCfg
+from isaaclab.envs import DirectRLEnvCfg
+
+# 物理引擎以 120 Hz（dt = 1/120 s）推进；策略每 2 个物理步决策一次（60 Hz）
+sim_cfg = SimulationCfg(
+    dt=1.0 / 120.0,
+    render_interval=2,                  # 与 decimation 对齐，避免无谓渲染中间物理步
+    physics=PhysxCfg(
+        solver_type=1,                  # 1 = TGS（默认，带时间子步效果），0 = PGS
+        min_position_iteration_count=4, # 位置迭代次数（第 6 章）
+        min_velocity_iteration_count=1,
+    ),
+)
+# 在环境配置中：decimation = 2 → 控制步长 = decimation * dt = 1/60 s
+</code></pre>
+<blockquote>
+<p><strong>两者对比</strong>：MuJoCo 在 XML <code>&lt;option&gt;</code> 里直接切五种积分器，常跑 <code>dt = 0.002 s</code>（500 Hz）；Isaac Sim / PhysX 不让你换 RK4，而是靠 <code>dt = 1/120 s</code>（或 <code>1/200 s</code>）配 TGS 求解器和隐式关节驱动保证稳定。</p>
+</blockquote>
+<p><strong>一句话</strong>：选引擎配仿真，第一件事永远是定好 <code>dt</code>、积分器类型和 <code>decimation</code>，再谈别的调参。</p>
+<h3 id="_2">动画演示：单摆在四种积分器下的相图与能量曲线</h3>
+<p><img alt="单摆四种积分器对比" src="../animations/02-integrators.gif" /></p>
+<p>可交互版：<a href="../animations/02-integrators.html">animations/02-integrators.html</a>（滑块调步长 <span class="arithmatex">\(h\)</span>、切换四种积分器，实时看相平面 <span class="arithmatex">\((\theta, \omega)\)</span> 轨迹和能量曲线）</p>
+<p><strong>怎么看</strong>：
+1. 把步长拖到 <code>0.05 s</code>，观察显式欧拉（红）如何越甩越大，隐式欧拉（紫）如何迅速停摆（对应第二步）。
+2. 把步长缩到 <code>0.01 s</code>，观察半隐式欧拉（蓝）的能量振荡幅度变小为原来的 1/5（对应第三步）。</p>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第二步）：如果仿真一个无阻尼单摆，你发现它摆着摆着居然自己越荡越高，最后飞出去了，最可能是误用了哪种积分器？为什么？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步）：一个四足机器人策略跑在 50 Hz，物理引擎步长设成 <code>dt = 0.005 s</code>，请问 <code>decimation</code> 应该设成多少？如果把 <code>dt</code> 改成 <code>0.02 s</code>（<code>decimation = 1</code>），腿部高刚度 PD 关节最可能出现什么现象？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步）：在 MuJoCo 里把 <code>&lt;option integrator="Euler"/&gt;</code> 跑在无阻尼单摆上，为什么能量没有像教科书"显式欧拉"那样爆炸，而是保持有界振荡？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>显式注能会爆炸，隐式刹车吃能量；<br />
+半隐先速后位置，有界振荡是日常；<br />
+刚性弹簧隐式稳，物理子步配降采。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>SP06、SP07、SP08（必须记住的核心概念与公式，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ MuJoCo 官方文档 <code>computation/index.rst</code></td>
+<td>L526–L810（Numerical integration）</td>
+<td>看懂 MuJoCo 五种积分器（含 2026 新增的 <code>discrete</code>）各自把哪些导数放进左端矩阵</td>
+</tr>
+<tr>
+<td>Isaac Lab <code>how-to/solver_tuning_physx.rst</code></td>
+<td>L21–L65</td>
+<td>看 Isaac Sim / PhysX 步长与 TGS 的基线配置</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>辛几何（Symplectic Geometry）</strong>：半隐式欧拉保持相空间面积 <span class="arithmatex">\(\det(\partial(q_{k+1},v_{k+1})/\partial(q_k,v_k)) = 1\)</span>，因此存在一个与真实哈密顿量相差 <span class="arithmatex">\(O(h)\)</span> 的"影子哈密顿量"被精确守恒，这就是能量不会单调漂移的根本原因。</li>
+<li><strong>A-稳定性</strong>：隐式欧拉对任意负实部特征值 <span class="arithmatex">\(\text{Re}(\lambda) &lt; 0\)</span> 和任意步长 <span class="arithmatex">\(h &gt; 0\)</span> 都满足 <span class="arithmatex">\(|1/(1-h\lambda)| &lt; 1\)</span>，因此无条件稳定。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(M(q)\ddot{q} + C(q,\dot{q}) = \tau + J^\top f\)</span></td>
+<td>多体机器人通用运动方程</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(v_{k+1} = v_k + h a_k,\; q_{k+1} = q_k + h v_{k+1}\)</span></td>
+<td>半隐式（辛）欧拉更新</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\omega_n = \sqrt{k/m},\; h \lesssim 2/\omega_n\)</span></td>
+<td>刚性弹簧显式积分的步长稳定性上限</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy（Numerical Python：数值计算库）与 MuJoCo 4.1。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch02_equations_and_integration.py</code>，配套测试 <code>tests/test_ch02.py</code>，notebook <code>notebooks/ch02_equations_and_integration.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch02_equations_and_integration.py   # 一步一步打印  
+uv run pytest tests/test_ch02.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 初始能量</td>
+<td><span class="arithmatex">\(E_0 = mgL(1-\cos\theta_0)\)</span></td>
+<td><code>pendulum_energy(1.0, 0.0)</code></td>
+<td><code>4.5096 J</code></td>
+</tr>
+<tr>
+<td>第二步 四种积分器</td>
+<td>显式 / 半隐式 / 隐式 / RK4</td>
+<td><code>simulate_pendulum(m, dt=0.05)</code></td>
+<td>漂移 <code>+23.60 / -0.25 / -4.47 / -0.0001 J</code></td>
+</tr>
+<tr>
+<td>第三步 步长收敛</td>
+<td><span class="arithmatex">\(O(h)\)</span> vs <span class="arithmatex">\(O(h^4)\)</span></td>
+<td><code>dt = 0.05 → 0.01 → 0.002</code></td>
+<td>半隐 <code>0.356 → 0.013</code>，RK4 <code>1.34e-4 → 2.61e-11</code></td>
+</tr>
+<tr>
+<td>第三步 刚性弹簧</td>
+<td><span class="arithmatex">\((1+hd+h^2k)v_{k+1}=v_k-hkx_k\)</span></td>
+<td><code>stiff_spring_stability()</code></td>
+<td>显式 <code>1.76e+06</code> 发散，隐式 <code>&lt;= 1.0</code> 稳定</td>
+</tr>
+<tr>
+<td>第四步 MuJoCo 对照</td>
+<td><code>&lt;option integrator="Euler"/&gt;</code></td>
+<td><code>mujoco_pendulum("Euler", 0.05)</code></td>
+<td><code>E_end = 4.2628 J</code>，与手写半隐式完全一致</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def step_semi_implicit_euler(theta, omega, dt, g=9.81, length=1.0):
+    alpha = -(g / length) * math.sin(theta)  # 1. 当前角度算角加速度
+    omega_next = omega + dt * alpha          # 2. 先更新速度
+    theta_next = theta + dt * omega_next     # 3. 用新速度更新位置（就这一行顺序之差！）
+    return theta_next, omega_next
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>显式欧拉和半隐式欧拉在代码里<strong>只差两行先后顺序</strong>，但 10 秒后一个炸到 28 J、一个稳在 4.26 J。</li>
+<li>MuJoCo XML 里写 <code>integrator="Euler"</code>，跑出来和手写 <code>semi_implicit_euler</code> 一模一样，说明 MuJoCo 叫它 <code>Euler</code> 实际做的是半隐式欧拉。</li>
+<li>在无阻尼单摆里 <code>MuJoCo Euler</code> 和 <code>implicitfast</code> 数值完全一样，因为没有速度相关的阻尼力或执行器力；一旦加上 <code>damping="5.0"</code>，两者的差距立刻显现。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>在 <code>mujoco_pendulum()</code> 的 <code>&lt;joint&gt;</code> 里把 <code>damping="0"</code> 改成 <code>damping="50"</code>，再比 <code>Euler</code>、<code>implicitfast</code> 和 <code>discrete</code> 谁先发散。</li>
+<li>把 <code>stiff_spring_stability()</code> 的 <code>dt</code> 从 <code>0.02</code> 降到 <code>0.005</code>，看显式欧拉是否恢复稳定，验证 <span class="arithmatex">\(h &lt; 2/\sqrt{k}\)</span> 边界。</li>
+</ul><nav class="pager"><a href="01-simulator-landscape.html">← 第 1 章 · 业内仿真产品全景：先认清谁建在谁上面</a><a href="03-rigid-multibody-dynamics.html">第 3 章 · 刚体与多体动力学：机械臂的力和加速度怎么递推算出来 →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_3">练习与作答记录</a><a href="#_4">口诀</a><a href="#_5">本章复习卡片</a><a href="#_6">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:02-equations-and-integration">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>
