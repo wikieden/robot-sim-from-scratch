@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">GPU 并行仿真：SoA 合并访存与 32 线程分支发散陷阱</text>
+<text x="16.0" y="410.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">左：SoA 向量化比 AoS 快 106× · 右：单环境接触率仅 5% 时，80.6% warp 被拖慢，有效利用率跌到 17.6%</text>
+<rect x="40.0" y="75.0" width="530.0" height="310.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="305.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">内存排布对比（4096 环境 × 100 步）</text>
+<rect x="75.0" y="135.0" width="460.0" height="95.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="305.0" y="178.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">AoS（数组的结构）：[env0(p,v), env1(p,v), ...]</text>
+<text x="305.0" y="194.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">32 线程跳着读 pos，缓存行浪费 → 71.7 ms</text>
+<rect x="75.0" y="255.0" width="460.0" height="95.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="305.0" y="298.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">SoA（结构的数组）：pos[0..4095], vel[0..4095]</text>
+<text x="305.0" y="314.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">32 线程一次读走整条连续内存 → 0.68 ms（快 106×）</text>
+<rect x="610.0" y="75.0" width="550.0" height="310.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="885.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">32 线程 SIMT 锁步有效算力利用率（接触=10×开销）</text>
+<rect x="665.0" y="267.2" width="68.0" height="62.8" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="699.0" y="257.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="bold">31.4%</text>
+<text x="699.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">p=1%</text>
+<rect x="780.0" y="294.8" width="68.0" height="35.2" rx="5" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="814.0" y="284.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="bold">17.6%</text>
+<text x="814.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">p=5%</text>
+<rect x="895.0" y="274.0" width="68.0" height="56.0" rx="5" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="929.0" y="264.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ea580c" text-anchor="middle" font-weight="bold">28.0%</text>
+<text x="929.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">p=20%</text>
+<rect x="1010.0" y="166.0" width="68.0" height="164.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1044.0" y="156.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#16a34a" text-anchor="middle" font-weight="bold">82.0%</text>
+<text x="1044.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">p=80%</text>
+</svg>
