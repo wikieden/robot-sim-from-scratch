@@ -939,6 +939,48 @@ details{border-radius:4px}
 </ol>
 <p>口诀：VLA 执 WAM 预演，真机保持四成线。</p>
 </details>
+<h3 id="sp90-actor-criticcritic-actor">SP90 · 人形盲走运控训练为什么采用非对称 Actor-Critic？Critic 比 Actor 多看哪些信息？</h3>
+<p>来源：<a href="lessons/30-case-study-humanoid-locomotion.html">第 30 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>Actor 上真机只能读 IMU、关节位置/速度和指令（无地形扫描仪和脚底六维力）；训练期让 Critic 额外看仿真特权信息（真值躯干线速度、脚底接触力、当前地形摩擦与高度图），可以大幅降低值函数估计方差、加速 PPO 收敛，同时不给真机部署增加任何传感器负担。</p>
+<p>口诀：运控九五靠物理，四千并发半时成。</p>
+</details>
+<h3 id="sp91-isaac-lab-g1-onnx-mujoco">SP91 · Isaac Lab 训好的 G1 ONNX 放到 MuJoCo 跑就原地劈叉，悬空二分法该怎么排？</h3>
+<p>来源：<a href="lessons/30-case-study-humanoid-locomotion.html">第 30 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>先悬空吊起（隔离地面接触）跑同一段目标角：90% 是 PhysX（BFS）与 MuJoCo（DFS）关节索引序错位，必须按<strong>关节名称</strong>做观测与动作双向映射；再依次查 <code>kp/kd/armature</code> 与延迟，直到 50 Hz 悬空轨迹 RMSE <code>&lt; 0.05 rad</code> 再落地测抗推。</p>
+<p>口诀：导出先过双引擎，按名重排悬空测。</p>
+</details>
+<h3 id="sp92-35-kp0-kd0">SP92 · 人形真机部署安全护栏在机身倾角超过 35° 时，为什么切纯阻尼（<code>kp=0, kd&gt;0</code>）而不是直接断电？</h3>
+<p>来源：<a href="lessons/30-case-study-humanoid-locomotion.html">第 30 章 第四步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>直接断电（<code>kp=0, kd=0</code>）会让数十公斤机身自由落体砸地摔坏关节和外壳；切纯阻尼（<code>kp=0, kd=5</code>）既取消了会导致倒地乱蹬伤人的位置跟踪力矩，又靠反电动势阻尼吸收下坠动能，实现安全软着陆。</p>
+<p>口诀：倾角超限切阻尼，三十秒辨识胜宽域。</p>
+</details>
+<h3 id="sp93">SP93 · 精密装配与拧瓶盖在仿真里最常踩哪三大死穴，分别怎么解？</h3>
+<p>来源：<a href="lessons/31-case-study-precision-assembly.html">第 31 章 第一、二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 凹孔/螺纹被默认凸包封死 → 用 <strong>CoACD 凸分解</strong> 或 <strong>SDF 网格碰撞</strong>；② 点接触默认 <code>condim=3</code> 无绕法向扭转摩擦导致拧盖空转 → 改 <strong><code>condim=4</code> + <code>cone="elliptic"</code> + <code>noslip_iterations=4</code></strong>；③ 硬位置控遇 1.5 mm 偏差必卡死过载 → 改任务空间各向异性阻抗力控。</p>
+<p>口诀：凹槽先过凸分解，点拧必开四维摩。</p>
+</details>
+<h3 id="sp94-peg-in-hole">SP94 · 插拔装配（Peg-in-Hole）为什么用"横向低刚度 + 轴向温和下压"的各向异性阻抗力控？</h3>
+<p>来源：<a href="lessons/31-case-study-precision-assembly.html">第 31 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>视觉外参存在 1–2 mm 误差，插头碰上孔口倒角时，横向低刚度（如 <code>K_xy ≈ 150 N/m</code>）允许倒角接触反力把插头被动"导滑"进孔中心，避免卡死（Wedging）和六维力过载，同时配 F/T 力反馈螺旋寻孔应对遮挡。</p>
+<p>口诀：视觉送到孔口边，横向柔顺力寻孔。</p>
+</details>
+<h3 id="sp95-dr-3-mm">SP95 · 精密装配的 DR 为什么严禁把插孔间隙放大到 <code>±3 mm</code>，三源数据配比应怎么定？</h3>
+<p>来源：<a href="lessons/31-case-study-precision-assembly.html">第 31 章 第四步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>放大插孔间隙会让策略在仿真里直接直插就能进、完全学不到螺旋寻孔和柔顺贴边，上真机必卡死；应保持 CAD 真实公差（<code>±0.1 mm</code>），只随机化初始位姿（<code>±3 mm / ±3°</code>）、摩擦和 F/T 零偏，且数据配比以<strong>真机 55%–65% 主导 + 高精度仿真 25%–35% + 视觉 10%</strong>。</p>
+<p>口诀：精密接触真机重，窄域公差不硬怼。</p>
+</details>
 <hr />
 <h2 id="_2">已掌握</h2>
 <p>（暂无）</p>

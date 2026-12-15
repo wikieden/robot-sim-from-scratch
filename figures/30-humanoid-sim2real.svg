@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="460" viewBox="0 0 1220 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">综合案例：Unitree G1 人形全身运控 Sim-to-Real 全流程</text>
+<text x="16.0" y="450.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">95% 物理仿真（4096 并发 + 非对称 Critic + 地形课程）→ MuJoCo 双引擎过筛 → 30 s SysID + 倾角软着陆安全护栏上机</text>
+<rect x="40.0" y="90.0" width="260.0" height="150.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="170.0" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">1. Isaac Lab 4096 并发</text>
+<text x="170.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">dt=5ms · decimation=4 (50 Hz)</text>
+<text x="170.0" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">DelayedActuator (15–25 ms)</text>
+<text x="170.0" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">非对称 Critic + 地形课程</text>
+<text x="170.0" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">5 项防 Reward Hacking 惩罚</text>
+<rect x="345.0" y="90.0" width="260.0" height="150.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="475.0" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">2. MuJoCo sim2sim 闸门</text>
+<text x="475.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">导出 ONNX + 按名 BFS→DFS 重排</text>
+<text x="475.0" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">悬空二分法 RMSE &lt; 0.05 rad</text>
+<text x="475.0" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">落地掉点 &lt; 10 pp</text>
+<text x="475.0" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">抗 60 N 侧推无力矩尖峰</text>
+<rect x="650.0" y="90.0" width="250.0" height="150.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="775.0" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">3. 真机 30 s SysID</text>
+<text x="775.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">吊绳空载多频正弦 (0.5–4 Hz)</text>
+<text x="775.0" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">实测 RTT 延迟与 armature</text>
+<text x="775.0" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">回填仿真中心 + 窄 DR</text>
+<text x="775.0" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">10 分钟快速微调</text>
+<rect x="945.0" y="90.0" width="235.0" height="150.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1062.5" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">4. 真机安全护栏首走</text>
+<text x="1062.5" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">底层 500 Hz PD + 95% 软限位</text>
+<text x="1062.5" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">倾角 &gt; 35° 切阻尼软着陆</text>
+<text x="1062.5" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">吊绳原地踏步 → 0.3 → 0.8 m/s</text>
+<text x="1062.5" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">平地 / 斜坡 / 轻推验收</text>
+<line x1="300.0" y1="165.0" x2="345.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="345.0,165.0 337.1,169.2 337.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="305.2" y="148.5" width="34.7" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="322.5" y="160.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">ONNX</text>
+<line x1="605.0" y1="165.0" x2="650.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="650.0,165.0 642.1,169.2 642.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="612.0" y="148.5" width="31.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="627.5" y="160.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">放行</text>
+<line x1="900.0" y1="165.0" x2="945.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="945.0,165.0 937.1,169.2 937.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="907.0" y="148.5" width="31.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="922.5" y="160.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">校准</text>
+<polyline points="775.0,240.0 775.0,276.0 170.0,276.0 170.0,240.0" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="170.0,240.0 174.2,247.9 165.8,247.9" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="319.2" y="254.0" width="301.7" height="16.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="470.0" y="265.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#7c3aed" text-anchor="middle" font-weight="normal">实测延迟 / armature 回填仿真中心，替代盲目大范围 DR</text>
+<rect x="40.0" y="312.0" width="1140.0" height="108.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="60.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#0f172a" text-anchor="start" font-weight="bold">人形运控上线防炸四条硬红线</text>
+<text x="60.0" y="366.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="start" font-weight="normal">① 绝不硬编码关节下标（PhysX BFS vs MuJoCo DFS）</text>
+<text x="620.0" y="366.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="start" font-weight="normal">② 观测必加 IMU 零偏/速度噪 + action_rate_l2 抑抖</text>
+<text x="60.0" y="394.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="start" font-weight="normal">③ 过不了 MuJoCo 悬空 RMSE &lt; 0.05 rad 严禁上机</text>
+<text x="620.0" y="394.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="start" font-weight="normal">④ 倾角 &gt; 35° 切纯阻尼软着陆（kp=0, kd=5），严禁直接断电</text>
+</svg>

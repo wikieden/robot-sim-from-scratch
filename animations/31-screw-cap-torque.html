@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖</title>
+<style>
+  :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --card:#f8fafc; --border:#e2e8f0; --blue:#2563eb; --red:#dc2626; --green:#16a34a; --orange:#ea580c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:var(--fg); padding:16px; max-width:920px; margin:0 auto; }
+  h1 { font-size:18px; margin-bottom:4px; }
+  .sub { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:var(--card); padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13px; }
+  button { padding:5px 12px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:13px; }
+  button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  input[type=range] { flex:1; min-width:150px; }
+  canvas { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+  .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .m { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .m .k { font-size:11px; color:var(--muted); }
+  .m .v { font-size:16px; font-weight:700; margin-top:2px; }
+</style>
+</head>
+<body>
+<h1>刚性精密装配：偏 1.5 mm 阻抗入孔 &amp; condim=4 扭转拧盖</h1>
+<div class="sub">左图对比硬位置控卡死 vs 横向低刚度阻抗滑入；右图对比 condim=3 空转 vs condim=4 稳定旋紧</div>
+<div class="controls">
+  <button id="btnPlay">播放 / 暂停</button>
+  <button id="btnBad">默认硬控 + condim=3</button>
+  <button id="btnGood" class="active">阻抗柔顺 + condim=4</button>
+  <input id="slider" type="range" min="0" max="100" value="0">
+  <span id="phaseLabel">t = 0%</span>
+</div>
+<canvas id="cv" width="880" height="360"></canvas>
+<div class="metrics">
+  <div class="m"><div class="k">插拔峰值接触力（&lt; 20 N）</div><div class="v" id="mForce">6.4 N</div></div>
+  <div class="m"><div class="k">瓶盖旋转角度</div><div class="v" id="mAngle">90°</div></div>
+  <div class="m"><div class="k">装配验收状态</div><div class="v" id="mStat">顺倒角入孔 · 拧紧</div></div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const slider = document.getElementById('slider'), phaseLabel = document.getElementById('phaseLabel');
+const btnBad = document.getElementById('btnBad'), btnGood = document.getElementById('btnGood'), btnPlay = document.getElementById('btnPlay');
+const mForce = document.getElementById('mForce'), mAngle = document.getElementById('mAngle'), mStat = document.getElementById('mStat');
+let good = true, t = 0, playing = true;
+btnBad.onclick = () => { good = false; btnBad.classList.add('active'); btnGood.classList.remove('active'); draw(); };
+btnGood.onclick = () => { good = true; btnGood.classList.add('active'); btnBad.classList.remove('active'); draw(); };
+btnPlay.onclick = () => { playing = !playing; };
+slider.oninput = () => { playing = false; t = Number(slider.value)/100; draw(); };
+
+function draw() {
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('左：插拔轴孔（初始偏 1.5 mm）', 28, 28);
+  ctx.fillText('右：二指拧瓶盖（condim=3 vs 4）', 485, 28);
+  ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(455, 16); ctx.lineTo(455, 344); ctx.stroke();
+
+  // Left: Socket with chamfer
+  const cx = 230, topY = 190, holeW = 64, depth = 115;
+  ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+  // Left wall with chamfer
+  ctx.beginPath();
+  ctx.moveTo(80, topY); ctx.lineTo(cx - holeW/2 - 14, topY); ctx.lineTo(cx - holeW/2, topY + 14);
+  ctx.lineTo(cx - holeW/2, topY + depth); ctx.lineTo(cx + holeW/2, topY + depth);
+  ctx.lineTo(cx + holeW/2, topY + 14); ctx.lineTo(cx + holeW/2 + 14, topY);
+  ctx.lineTo(380, topY); ctx.lineTo(380, topY + depth + 24); ctx.lineTo(80, topY + depth + 24); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Peg motion
+  let pegX = cx + 16, pegY = 75, forceN = 2.0;
+  if (good) {
+    if (t < 0.35) {
+      pegY = 75 + (t / 0.35) * (topY - 75 - 50);
+      forceN = 1.5;
+    } else if (t < 0.65) {
+      const p = (t - 0.35) / 0.30;
+      pegX = cx + 16 * (1 - p);
+      pegY = topY - 50 + p * 22;
+      forceN = 7.5 + 3.0 * Math.sin(p * Math.PI);
+    } else {
+      const p = (t - 0.65) / 0.35;
+      pegX = cx;
+      pegY = topY - 28 + p * 68;
+      forceN = 6.0;
+    }
+  } else {
+    if (t < 0.40) {
+      pegY = 75 + (t / 0.40) * (topY - 75 - 48);
+      forceN = 1.5;
+    } else {
+      pegX = cx + 16;
+      pegY = topY - 48 + Math.sin(t * 45) * 1.5;
+      forceN = 28.0 + (t - 0.40) * 18.0;
+    }
+  }
+  ctx.fillStyle = (!good && t >= 0.4) ? '#ef4444' : '#2563eb';
+  ctx.fillRect(pegX - 28, pegY - 60, 56, 110);
+  ctx.strokeStyle = '#0f172a'; ctx.strokeRect(pegX - 28, pegY - 60, 56, 110);
+
+  if (!good && t >= 0.4) {
+    ctx.fillStyle = '#dc2626'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`卡死过载! F = ${forceN.toFixed(1)} N > 25 N`, 125, 62);
+  } else if (good && t >= 0.65) {
+    ctx.fillStyle = '#16a34a'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`横向柔顺滑入! F = ${forceN.toFixed(1)} N`, 135, 62);
+  }
+
+  // Right: Top-down bottle cap + two fingers twisting
+  const rx = 670, ry = 195, capR = 64;
+  const handAngle = t * Math.PI * 0.75; // 135 deg
+  const capAngle = good ? handAngle : handAngle * 0.05; // condim=3 slips!
+
+  ctx.save(); ctx.translate(rx, ry); ctx.rotate(capAngle);
+  ctx.beginPath(); ctx.arc(0, 0, capR, 0, Math.PI * 2);
+  ctx.fillStyle = good ? '#dbeafe' : '#fee2e2'; ctx.fill();
+  ctx.strokeStyle = good ? '#2563eb' : '#dc2626'; ctx.lineWidth = 3; ctx.stroke();
+  // Cap marker bar
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-capR + 12, 0); ctx.lineTo(capR - 12, 0); ctx.stroke();
+  ctx.restore();
+
+  // Gripper fingers rotating around cap
+  ctx.save(); ctx.translate(rx, ry); ctx.rotate(handAngle);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(-capR - 16, -14, 16, 28);
+  ctx.fillRect(capR, -14, 16, 28);
+  ctx.restore();
+
+  ctx.fillStyle = good ? '#16a34a' : '#dc2626'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(good ? `condim=4 扭转生效：盖转 ${Math.round(capAngle*180/Math.PI)}°` : `condim=3 无扭转摩：夹爪空转打滑!`, 545, 315);
+
+  phaseLabel.textContent = `t = ${Math.round(t * 100)}%`;
+  slider.value = Math.round(t * 100);
+  mForce.textContent = `${forceN.toFixed(1)} N`;
+  mForce.style.color = forceN > 20 ? '#dc2626' : '#16a34a';
+  mAngle.textContent = `${Math.round(capAngle * 180 / Math.PI)}°`;
+  mStat.textContent = good ? '柔顺入孔 + 稳定拧紧' : '位置控卡死 + 拧盖空转';
+  mStat.style.color = good ? '#16a34a' : '#dc2626';
+}
+
+const qs = new URLSearchParams(location.search);
+if (qs.has('capture')) {
+  playing = false;
+  const f = Number(qs.get('frame') || 0), total = Number(qs.get('total') || 24);
+  good = f >= total / 2;
+  btnGood.classList.toggle('active', good); btnBad.classList.toggle('active', !good);
+  t = ((f % (total / 2)) / (total / 2 - 1));
+  draw();
+} else {
+  function loop() { if (playing) { t = (t + 0.008) % 1; draw(); } requestAnimationFrame(loop); }
+  draw(); requestAnimationFrame(loop);
+}
+</script>
+<a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body>
+</html>

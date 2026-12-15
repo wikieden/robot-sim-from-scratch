@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第 30 章 · 人形运控 sim2sim 关节重排与悬空二分法</title>
+<style>
+  :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --card:#f8fafc; --border:#e2e8f0; --blue:#2563eb; --red:#dc2626; --green:#16a34a; --orange:#ea580c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:var(--fg); padding:16px; max-width:920px; margin:0 auto; }
+  h1 { font-size:18px; margin-bottom:4px; }
+  .sub { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:var(--card); padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13px; }
+  button { padding:5px 12px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:13px; }
+  button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  input[type=range] { flex:1; min-width:150px; }
+  canvas { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+  .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .m { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .m .k { font-size:11px; color:var(--muted); }
+  .m .v { font-size:16px; font-weight:700; margin-top:2px; }
+</style>
+</head>
+<body>
+<h1>Unitree G1 悬空二分法：BFS/DFS 关节重排与双引擎 RMSE 闸门</h1>
+<div class="sub">对比「未按名重排（BFS 直接喂 DFS）」与「按名重排 + 延迟对齐」，观察 Isaac Lab 与 MuJoCo 关节曲线重合度</div>
+<div class="controls">
+  <button id="btnPlay">播放 / 暂停</button>
+  <button id="btnBad">未按名重排（劈叉）</button>
+  <button id="btnGood" class="active">按名重排 + 延迟对齐</button>
+  <input id="slider" type="range" min="0" max="100" value="0">
+  <span id="phaseLabel">t = 0.0 s</span>
+</div>
+<canvas id="cv" width="880" height="360"></canvas>
+<div class="metrics">
+  <div class="m"><div class="k">悬空 50 Hz 轨迹 RMSE</div><div class="v" id="mRmse">0.018 rad</div></div>
+  <div class="m"><div class="k">sim2sim 放行闸门（&lt; 0.05 rad）</div><div class="v" id="mGate">通过</div></div>
+  <div class="m"><div class="k">诊断结论</div><div class="v" id="mDiag">动力学对齐，进入落地抗推</div></div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const slider = document.getElementById('slider'), phaseLabel = document.getElementById('phaseLabel');
+const btnBad = document.getElementById('btnBad'), btnGood = document.getElementById('btnGood'), btnPlay = document.getElementById('btnPlay');
+const mRmse = document.getElementById('mRmse'), mGate = document.getElementById('mGate'), mDiag = document.getElementById('mDiag');
+let aligned = true, t = 0, playing = true;
+btnBad.onclick = () => { aligned = false; btnBad.classList.add('active'); btnGood.classList.remove('active'); draw(); };
+btnGood.onclick = () => { aligned = true; btnGood.classList.add('active'); btnBad.classList.remove('active'); draw(); };
+btnPlay.onclick = () => { playing = !playing; };
+slider.oninput = () => { playing = false; t = Number(slider.value)/100; draw(); };
+
+function draw() {
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const padL = 60, padR = 30, padT = 44, padB = 40;
+  const W = cv.width - padL - padR, H = cv.height - padT - padB;
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('左膝关节角 q(t) 对比：蓝 = Isaac Lab (PhysX) · 橙 = MuJoCo 4.1', padL, 26);
+
+  // Grid
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (H * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + W, y); ctx.stroke();
+  }
+  const N = 100;
+  const curIdx = Math.max(2, Math.round(t * (N - 1)));
+  let sqErr = 0;
+  const ptsA = [], ptsB = [];
+  for (let i = 0; i <= curIdx; i++) {
+    const s = i / (N - 1);
+    const qA = 0.45 * Math.sin(2 * Math.PI * 1.5 * s) + 0.15 * Math.sin(2 * Math.PI * 3.0 * s);
+    const qB = aligned
+      ? (0.45 * Math.sin(2 * Math.PI * 1.5 * (s - 0.005)) + 0.15 * Math.sin(2 * Math.PI * 3.0 * (s - 0.005)))
+      : (-0.35 * Math.cos(2 * Math.PI * 1.2 * s) + 0.25); // wrong joint index!
+    sqErr += (qA - qB) ** 2;
+    const x = padL + s * W;
+    const yA = padT + H / 2 - qA * (H * 0.55);
+    const yB = padT + H / 2 - qB * (H * 0.55);
+    ptsA.push([x, yA]); ptsB.push([x, yB]);
+  }
+  const rmse = Math.sqrt(sqErr / (curIdx + 1));
+
+  // Plot Isaac Lab
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
+  ctx.beginPath(); ptsA.forEach(([x,y],i) => i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke();
+  // Plot MuJoCo
+  ctx.strokeStyle = aligned ? '#16a34a' : '#dc2626'; ctx.lineWidth = 3;
+  ctx.setLineDash([7, 4]);
+  ctx.beginPath(); ptsB.forEach(([x,y],i) => i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Threshold badge
+  ctx.fillStyle = rmse < 0.05 ? '#dcfce7' : '#fee2e2';
+  ctx.strokeStyle = rmse < 0.05 ? '#16a34a' : '#dc2626';
+  ctx.fillRect(padL + W - 260, padT + 10, 248, 42);
+  ctx.strokeRect(padL + W - 260, padT + 10, 248, 42);
+  ctx.fillStyle = rmse < 0.05 ? '#166534' : '#991b1b';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`RMSE = ${rmse.toFixed(3)} rad (${rmse < 0.05 ? 'PASS < 0.05' : 'FAIL >= 0.05'})`, padL + W - 248, padT + 36);
+
+  phaseLabel.textContent = `t = ${(t * 2.0).toFixed(2)} s`;
+  slider.value = Math.round(t * 100);
+  mRmse.textContent = `${rmse.toFixed(3)} rad`;
+  mRmse.style.color = rmse < 0.05 ? '#16a34a' : '#dc2626';
+  mGate.textContent = rmse < 0.05 ? '通过放行' : '拦截禁止上机';
+  mGate.style.color = rmse < 0.05 ? '#16a34a' : '#dc2626';
+  mDiag.textContent = aligned ? '悬空重合 → 进落地抗推测试' : '悬空即分叉 → 查 BFS/DFS 索引序!';
+}
+
+const qs = new URLSearchParams(location.search);
+if (qs.has('capture')) {
+  playing = false;
+  const f = Number(qs.get('frame') || 0), total = Number(qs.get('total') || 24);
+  aligned = f >= total / 2;
+  btnGood.classList.toggle('active', aligned); btnBad.classList.toggle('active', !aligned);
+  t = ((f % (total / 2)) / (total / 2 - 1));
+  draw();
+} else {
+  function loop() { if (playing) { t = (t + 0.008) % 1; draw(); } requestAnimationFrame(loop); }
+  draw(); requestAnimationFrame(loop);
+}
+</script>
+<a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body>
+</html>

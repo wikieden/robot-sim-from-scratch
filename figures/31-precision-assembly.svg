@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="460" viewBox="0 0 1220 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">综合案例：刚性精密装配与拧瓶盖（CoACD / condim=4 / 阻抗力控）</text>
+<text x="16.0" y="450.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">高保真凹体几何 + 四维扭转摩擦 + 横向低刚度被动柔顺 + 真机主导（65%）窄公差闭环</text>
+<rect x="40.0" y="90.0" width="265.0" height="150.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="172.5" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">1. 几何与接触精修</text>
+<text x="172.5" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">CoACD 凸分解 / SDF 网格</text>
+<text x="172.5" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（绝不用凸包封死凹孔）</text>
+<text x="172.5" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">MuJoCo condim=4 + elliptic</text>
+<text x="172.5" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">noslip=4 · dt = 0.002 s</text>
+<rect x="345.0" y="90.0" width="265.0" height="150.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="477.5" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 各向异性阻抗力控</text>
+<text x="477.5" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">F = Kp(x_des-x) - Kd·v + F_ff</text>
+<text x="477.5" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">横向低刚度 (K_xy ≈ 150 N/m)</text>
+<text x="477.5" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">轴向温和下压 (5–10 N)</text>
+<text x="477.5" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">顺倒角滑入防卡死过载</text>
+<rect x="650.0" y="90.0" width="255.0" height="150.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="777.5" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">3. 视触觉 + 窄 DR</text>
+<text x="777.5" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">视觉粗对准到 2 mm 内</text>
+<text x="777.5" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">腕部 F/T 力反馈螺旋寻孔</text>
+<text x="777.5" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">窄 DR：位姿 ±3 mm / 力噪 ±0.5 N</text>
+<text x="777.5" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（严禁放大插孔公差！）</text>
+<rect x="945.0" y="90.0" width="235.0" height="150.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1062.5" y="139.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">4. 真机主导与验收</text>
+<text x="1062.5" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">真机 65% + 仿真 25% + 视觉 10%</text>
+<text x="1062.5" y="170.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">成功率 ≥ 90% · 峰值力 &lt; 20 N</text>
+<text x="1062.5" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">单次耗时 &lt; 6 s</text>
+<text x="1062.5" y="199.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">锚点校准 MMRV ≤ 0.08</text>
+<line x1="305.0" y1="165.0" x2="345.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="345.0,165.0 337.1,169.2 337.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="303.8" y="148.5" width="42.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="325.0" y="160.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无穿模</text>
+<line x1="610.0" y1="165.0" x2="650.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="650.0,165.0 642.1,169.2 642.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="608.8" y="148.5" width="42.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="630.0" y="160.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">防卡死</text>
+<line x1="905.0" y1="165.0" x2="945.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="945.0,165.0 937.1,169.2 937.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="903.8" y="148.5" width="42.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="925.0" y="160.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">混合训</text>
+<rect x="40.0" y="290.0" width="1140.0" height="128.0" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="60.0" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#ea580c" text-anchor="start" font-weight="bold">精密接触三大死穴 → 一步对应解法（第 4、5、6 章实战落地）</text>
+<rect x="60.0" y="330.0" width="352.0" height="74.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="236.0" y="356.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" fill="#1f2937" text-anchor="middle" font-weight="bold">死穴 1 · 凹孔被凸包封死</text>
+<text x="236.0" y="371.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">插头永远插不进插座/瓶盖内腔</text>
+<text x="236.0" y="385.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">→ 改用 CoACD 或 SDF 网格碰撞</text>
+<rect x="432.0" y="330.0" width="352.0" height="74.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="608.0" y="356.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" fill="#1f2937" text-anchor="middle" font-weight="bold">死穴 2 · condim=3 拧盖空转</text>
+<text x="608.0" y="371.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">滑动摩擦再大也无绕法向扭转力矩</text>
+<text x="608.0" y="385.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">→ 改 condim=4 + friction 第2项 &gt; 0</text>
+<rect x="804.0" y="330.0" width="352.0" height="74.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="980.0" y="356.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.8" fill="#1f2937" text-anchor="middle" font-weight="bold">死穴 3 · 硬位置控遇偏必卡死</text>
+<text x="980.0" y="371.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">1.5 mm 外参误差直接顶死过载</text>
+<text x="980.0" y="385.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">→ 横向低刚度阻抗 + F/T 螺旋寻孔</text>
+</svg>

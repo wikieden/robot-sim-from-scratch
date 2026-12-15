@@ -29,6 +29,8 @@
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/27-wm-data.html</loc></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/28-data-mix.html</loc></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/29-cloth-folding-fsm.html</loc></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/30-humanoid-sim2sim.html</loc></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/31-screw-cap-torque.html</loc></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/00-sim-gap-troubleshooting.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/01-simulator-landscape.html</loc><lastmod>2026-12-14</lastmod></url>
@@ -60,6 +62,9 @@
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/27-world-model-data.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/28-sim-data-decision.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/29-case-study-cloth-folding.html</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/30-case-study-humanoid-locomotion.html</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/31-case-study-precision-assembly.html</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-cheatsheet.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-glossary.html</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/</loc></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/review.html</loc><lastmod>2026-12-14</lastmod></url>
