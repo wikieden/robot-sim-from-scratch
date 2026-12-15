@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 27 章 · 生成式世界模型数据：仿真之外的第二条合成路线 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="物理仿真之外，视频生成 / 世界模型产出的数据有哪四种形态（外观迁移、神经轨迹 + IDM 伪动作、当交互环境/裁判、自生成自训练）？常见物理幻觉怎么自动筛？&quot;物理仿真出几何动作 + 世界模型补外观&quot;的混合路线什么时候最划算？生成数据加到多少会出现真机成功率拐点？">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/27-world-model-data.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 27 章 · 生成式世界模型数据：仿真之外的第二条合成路线 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="物理仿真之外，视频生成 / 世界模型产出的数据有哪四种形态（外观迁移、神经轨迹 + IDM 伪动作、当交互环境/裁判、自生成自训练）？常见物理幻觉怎么自动筛？&quot;物理仿真出几何动作 + 世界模型补外观&quot;的混合路线什么时候最划算？生成数据加到多少会出现真机成功率拐点？">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/27-world-model-data.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 27 章 · 生成式世界模型数据：仿真之外的第二条合成路线 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 27 章 · 生成式世界模型数据：仿真之外的第二条合成路线 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="物理仿真之外，视频生成 / 世界模型产出的数据有哪四种形态（外观迁移、神经轨迹 + IDM 伪动作、当交互环境/裁判、自生成自训练）？常见物理幻觉怎么自动筛？&quot;物理仿真出几何动作 + 世界模型补外观&quot;的混合路线什么时候最划算？生成数据加到多少会出现真机成功率拐点？">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 27 章 · 生成式世界模型数据：仿真之外的第二条合成路线</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html" class="cur"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="27">第 27 章 · 生成式世界模型数据：仿真之外的第二条合成路线</h1><div class="run"><a class="btn" href="../animations/27-wm-data.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch27_world_model_data.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch27_world_model_data.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch27_world_model_data.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：物理仿真之外，视频生成 / 世界模型产出的数据有哪四种形态（外观迁移、神经轨迹 + IDM 伪动作、当交互环境/裁判、自生成自训练）？常见物理幻觉怎么自动筛？"物理仿真出几何动作 + 世界模型补外观"的混合路线什么时候最划算？生成数据加到多少会出现真机成功率拐点？<br />
+讲解日期：2026-12-15 · 上一章：<a href="../lessons/26-rsi-simulation.html">第 26 章 RSI 里的仿真</a> · 下一章：<a href="../lessons/28-sim-data-decision.html">第 28 章 真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><br />
+对应原文：<code>generative-world-models/materials/</code>（Cosmos 世界基础模型、Dreamer 4、LingBot-World）；<code>nvidia-cosmos3/materials/</code>（Cosmos 3 技术报告）；<code>gr00t2/materials/</code>（GR00T 2 白皮书）；<code>self-improving-robots/materials/</code>（EVO-WAM / WAV）；<code>gemini-robotics/materials/</code>（Veo 世界模拟器评测报告）。<br />
+用到前面哪几章的算法：第 10 章（视觉差距）、第 22 章（sim2real）、第 24 章（场景重建）、第 25 章（评测可信度）。<br />
+本章缩写：WM = World Model（世界 / 模型）；WAM = World Action Model（世界 / 动作 / 模型）；IDM = Inverse Dynamics Model（逆 / 动力学 / 模型）；VLM = Vision-Language Model（视觉 / 语言 / 模型）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>生成式世界模型数据的四种形态：外观迁移、神经轨迹、交互环境、自生成自训练</td>
+</tr>
+<tr>
+<td>2</td>
+<td>物理幻觉从哪来，以及 IDM 一致性 + VLM 判官 + 仿真回放三重筛选</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"物理仿真出动作 + 世界模型补画质"的混合路线（Cosmos-Transfer 范式）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>生成数据占比拐点实测：为什么加到 90% 反而会把真机成功率拉低？</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-15">第一步：生成式世界模型数据的四种形态（2026-12-15）</h3>
+<p><strong>类比：把拍电影的特效组请进机器人训练室。</strong> 物理仿真强在力学准确但画面假、造资产贵；视频生成 / 世界模型刚好反过来——直接从海量互联网与真实视频学出逼真外观与长尾场景，但没有显式物理方程。拿它造机器人数据有四种形态：</p>
+<table>
+<thead>
+<tr>
+<th>形态</th>
+<th>怎么做</th>
+<th>动作标签从哪来</th>
+<th>核心风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 外观迁移（Sim-to-Real Visual Transfer）</strong></td>
+<td>物理仿真（或真机）出几何、深度、分割和精确动作，世界模型（如 <strong>Cosmos-Transfer</strong>）只把画面重绘成不同光照、材质、背景</td>
+<td><strong>精确真值</strong>（来自仿真或真机本身）</td>
+<td>重绘可能微改物体边缘或凭空加杂物</td>
+</tr>
+<tr>
+<td><strong>② 神经轨迹（Neural Trajectories）</strong></td>
+<td>给首帧 + 语言指令，视频模型（如 <strong>DreamGen</strong> 一类）生成全新操作视频，再用 <strong>IDM</strong> 或潜在动作反推每帧动作</td>
+<td><strong>伪标签</strong>（IDM 反推，带误差）</td>
+<td><strong>物理幻觉</strong>：物体瞬移、穿模、手没碰物体自己动</td>
+</tr>
+<tr>
+<td><strong>③ 当交互环境 / 评测裁判</strong></td>
+<td>把可实时交互世界模型（如 <strong>Veo</strong>、<strong>Dreamer 4</strong>、<strong>LingBot-World</strong>）当在线环境在想象里练，或给策略排名</td>
+<td>策略自己输出动作喂给 WM</td>
+<td>长程漂移、分布外胡编、单步推理贵（比 MuJoCo 慢千倍）</td>
+</tr>
+<tr>
+<td><strong>④ 自生成自训练</strong></td>
+<td>WAM（如 <strong>EVO-WAM</strong>）生成视频-动作对，经验证器（<strong>WAV</strong>）过滤后反哺训练自己</td>
+<td>模型联合生成</td>
+<td>若筛选不严会触发模型坍塌</td>
+</tr>
+</tbody>
+</table>
+<p><strong>补基础</strong>：世界模型怎么造（tokenizer、动作注入、Self Forcing、记忆）与"画质和物理是两回事"见<a href="https://wikieden.github.io/generative-world-models/lessons/01-video-vs-world.html">《生成式世界模型》第 1、6、11 章</a>；人类视频跨源合成见<a href="https://wikieden.github.io/embodied-data-pipeline/lessons/19-mining-synthesis-and-diagnostic-loop.html">《具身数据采集与管线》第 19 章</a>；在想象里练与自生成自训练见<a href="https://wikieden.github.io/self-improving-robots/lessons/11-imagination-rl.html">《从工具到自我进化》第 11、12 章</a>；Veo 当评测裁判见<a href="https://wikieden.github.io/reading-gemini-robotics/lessons/11-evaluation-ab-and-veo.html">《读懂 Gemini Robotics》第 11 章</a>。</p>
+<p><strong>一句话</strong>：四种形态里，<strong>① 外观迁移最稳最先落地</strong>（不丢精确动作），<strong>② 神经轨迹扩语义泛化最猛</strong>，但必须配严苛的幻觉过滤器。</p>
+<h3 id="2026-12-15_1">第二步：物理幻觉与三重自动筛选（2026-12-15）</h3>
+<p>生成式视频最致命的毛病是"第一眼以假乱真，细看违反牛顿定律"：杯子突然变色、夹爪穿过瓶身、物体凭空消失。工业管线绝不把原始生成视频直接塞进训练集，而是过<strong>三道自动筛子</strong>：
+1. <strong>IDM 动作回放一致性</strong>（最硬）：用 IDM 从生成视频反推出动作 <span class="arithmatex">\(\hat{u}\)</span>，再把 <span class="arithmatex">\(\hat{u}\)</span> 放回物理仿真或前向模型重跑一遍，和生成轨迹偏差大的直接扔掉；
+2. <strong>VLM 判官打分</strong>：检查任务到底完没完成、有没有明显穿模/多出手指/物体消失；
+3. <strong>运动学可行性检查</strong>：剔除超出机械臂关节速度上限或 IK 无解的伪动作。</p>
+<p><img alt="生成式世界模型数据筛选与占比拐点曲线" src="../figures/27-wm-data-filter.png" /></p>
+<p><em>图 27-1 · 左：IDM 补动作 + 物理回放筛选把平均回放误差从 <code>0.082</code> 砍半到 <code>0.036</code>；右：生成数据占比从 0% 提到 50%–70% 真机成功率上升，拉到 90% 因分布偏移与残余幻觉回落。</em></p>
+<p><strong>例子</strong>（代码对照 <code>ch27_world_model_data.py</code> 实跑，30% 合成轨迹混入物理幻觉）：
+- <strong>筛选前</strong>平均物理回放误差 <code>0.082</code>；经回放一致性门槛 <code>&lt; 0.12</code> 过滤后，误差直接砍半到 <strong><code>0.036</code></strong>（保留 <code>84.5%</code> 干净样本）。</p>
+<p><strong>一句话</strong>：生成式数据的瓶颈从来不是"生成多少条"，而是"能不能低成本筛出物理真的那一批"。</p>
+<h3 id="2026-12-15_2">第三步："物理仿真 + 世界模型"混合路线什么时候最划算（2026-12-15）</h3>
+<p>把物理仿真（第 1–26 章）和生成式世界模型放在同一条流水线上：<strong>Isaac Lab / MuJoCo 负责算绝对准确的接触、多体动力学和动作标签，输出深度/分割/边沿控制图；Cosmos-Transfer 等视频世界模型只负责把画面渲染成千变万化的真实光照、纹理和杂物背景！</strong>
+- 既解决了物理仿真"渲染贵、视觉假"的老毛病（第 10 章）；
+- 又避开了纯视频生成"动作标签靠猜、物理会幻觉"的死穴。</p>
+<p><strong>场景代码</strong>（Isaac Lab + Cosmos 外观迁移混合管线示意）<code>[GPU]</code>：</p>
+<pre><code class="language-python"># 1. Isaac Lab 跑物理仿真，导出精确动作 + 语义分割 / 深度控制条件（零视觉随机化负担）
+# 2. 送入 Cosmos-Transfer 生成 5 种不同真实厨房光照/材质风格的逼真视频
+# 3. 精确动作标签原样复用，经 VLM 边缘一致性检查后直接入 VLA 训练集（见数据管线第 21 章）
+</code></pre>
+<p><strong>一句话</strong>：物理仿真管"骨头和力"，世界模型管"皮囊和长尾"，两者合体是目前性价比最高的合成数据方案。</p>
+<h3 id="2026-12-15_3">第四步：生成数据占比的拐点（2026-12-15）</h3>
+<p><strong>例子</strong>（代码对照 <code>ch27_world_model_data.py</code> 实跑，少量真机数据 + 筛选后的生成数据，占比从 <code>0%</code> 扫到 <code>90%</code>）：
+- <code>0%</code>（纯少量真机）：覆盖面太窄，真机成功率 <code>22.5%</code>；
+- <code>50%–70%</code>（真机 + 筛选后的生成数据互补）：真机成功率爬升到峰值 <strong><code>25.0%</code></strong>；
+- <code>90%</code>（生成数据彻底淹没真机）：世界模型的微小系统偏差主导策略，成功率反而<strong>回落到 <code>22.5%</code></strong>！</p>
+<p><strong>一句话</strong>：生成式世界模型数据是极佳的"泛化放大器"，但绝不能淹没真机锚点数据——占比过高一定会出现性能拐点。</p>
+<h3 id="idm">动画演示：IDM 筛选物理幻觉与生成数据占比拐点</h3>
+<p><img alt="世界模型数据筛选与拐点动画" src="../animations/27-wm-data.gif" /></p>
+<p>可交互版：<a href="../animations/27-wm-data.html">animations/27-wm-data.html</a>（切换"关闭/开启物理回放筛选"，拖动生成数据占比 0%→90%，看散点里的红点幻觉被滤掉以及成功率曲线先升后降）</p>
+<p><strong>怎么看</strong>：
+1. 打开物理筛选后，偏离真实动力学曲线的红点幻觉被自动剔除（对应第二步）。
+2. 把生成占比拖过 <code>70%</code> 到 <code>90%</code>，右图成功率曲线越过峰值开始掉头向下（对应第四步）。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 · 形态对比）：比较「外观迁移（Cosmos-Transfer）」和「神经轨迹 + IDM（DreamGen）」两种造数据路线：哪一种的动作标签更准？哪一种更能突破现有动作技能库、造出全新的任务行为？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 · 幻觉过滤）：一段视频模型生成的机器人倒水视频画面极其逼真，但仔细看杯子还没倾斜水就凭空流了出来。为什么单靠传统视频画质指标（FVD / PSNR）拦不住这条废数据？应该用哪两道筛子拦住它？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第四步 · 拐点）：为什么哪怕经过严格筛选，把生成式世界模型数据的占比推到 90%–95% 以上，真机成功率往往不升反降？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>仿真之外看世界，外观迁移最先稳；<br />
+神经轨迹扩新招，IDM 反推防幻觉；<br />
+仿真出骨模型换皮，占比过线必拐弯。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>SP81、SP82、SP83（必须记住的四种 WM 数据形态、三重筛选与占比拐点，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ <a href="https://wikieden.github.io/embodied-data-pipeline/lessons/21-nvidia-groot2-data-pipeline.html">《具身数据采集与管线》第 21 章</a></td>
+<td>全文</td>
+<td>看 NVIDIA GR00T 2 如何把 Isaac Lab + Mimic + Cosmos 串成工业级合成管线</td>
+</tr>
+<tr>
+<td>★ <a href="https://wikieden.github.io/generative-world-models/lessons/11-evaluation.html">《生成式世界模型》第 11 章</a></td>
+<td>全文</td>
+<td>彻底搞懂为什么"画质和物理是两回事"</td>
+</tr>
+<tr>
+<td>★ <a href="https://wikieden.github.io/self-improving-robots/lessons/12-self-improving-wm.html">《从工具到自我进化》第 12 章</a></td>
+<td>全文</td>
+<td>EVO-WAM 与 WAV 验证器如何筛自生成数据</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>逆动力学一致性残差</strong>：给定生成帧对 <span class="arithmatex">\((x_t, \hat{x}_{t+1})\)</span>，先求 <span class="arithmatex">\(\hat{u}_t = f_{\text{IDM}}(x_t, \hat{x}_{t+1})\)</span>，再经可信物理前向模型 <span class="arithmatex">\(f_{\text{phys}}\)</span> 回放得 <span class="arithmatex">\(\tilde{x}_{t+1} = f_{\text{phys}}(x_t, \hat{u}_t)\)</span>，残差 <span class="arithmatex">\(\|\tilde{x}_{t+1} - \hat{x}_{t+1}\|\)</span> 超过阈值即判为物理幻觉。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(e_{\text{cons}} = \|f_{\text{phys}}(x_t, f_{\text{IDM}}(x_t, \hat{x}_{t+1})) - \hat{x}_{t+1}\|\)</span></td>
+<td>世界模型生成轨迹的物理回放一致性误差</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy 玩具世界模型 + IDM + 物理回放筛选闭环（SP-M25）。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch27_world_model_data.py</code>，配套测试 <code>tests/test_ch27.py</code>，notebook <code>notebooks/ch27_world_model_data.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd sim-platforms/solutions/chapter-code  
+uv run python ch27_world_model_data.py  
+uv run pytest tests/test_ch27.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>实验</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 物理回放筛选</td>
+<td>筛 30% 幻觉</td>
+<td><code>run_wm_data_experiment()</code></td>
+<td>误差 <code>0.082 → 0.036</code>，保留 <code>84.5%</code></td>
+</tr>
+<tr>
+<td>第四步 占比拐点</td>
+<td><code>0% → 90%</code> 扫描</td>
+<td><code>ratio_curve</code></td>
+<td><code>0%: 22.5% → 50–70%: 25.0% → 90%: 22.5%</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">u_idm = np.column_stack([x_syn, x_next_syn]) @ w_idm                        # 1. IDM 反推伪动作
+replay_err = np.array([abs(true_step(x, u) - xn) for x, u, xn in ...])      # 2. 物理回放验一致性
+kept = replay_err &lt; 0.12                                                    # 3. 滤掉物理幻觉
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li>当 <code>k_syn</code> 超过干净筛选池大小时，强行拉高到 <code>90%</code> 不得不把未通过筛选的脏数据也混进来，真机成功率立刻回落——现实里"为了凑数据量放松质检门槛"正是拐点出现的常见原因。</li>
+<li>线性世界模型在非线性饱和区（<code>tanh(u)</code> 两端）本身就有系统偏差，哪怕不加额外随机幻觉，占比过高仍会带偏策略。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把筛选门槛 <code>0.12</code> 收紧到 <code>0.05</code> 或放宽到 <code>0.50</code>，观察 <code>kept_pct</code> 和真机成功率峰值怎么变化。</li>
+</ul><nav class="pager"><a href="26-rsi-simulation.html">← 第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="28-sim-data-decision.html">第 28 章 · 真机 / 仿真 / 世界模型数据各占多少（总监视角） →</a></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:27-world-model-data">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

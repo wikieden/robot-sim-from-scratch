@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sim-platforms · 复习卡片 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="sim-platforms · 复习卡片 · 《机器人仿真：从基本算法到应用》：从业内主流仿真产品全景（MuJoCo、Isaac Sim / Lab、Newton、Genesis、Gazebo、Drake……）讲起，前半本把仿真器一步里算的基本算法逐块拆开（积分器、多体动力学 RNEA/CRBA/ABA、碰撞检测 GJK/EPA/CCD、接触摩擦、求解器 PGS/TGS/Newton、约束">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/review.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="sim-platforms · 复习卡片 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="sim-platforms · 复习卡片 · 《机器人仿真：从基本算法到应用》：从业内主流仿真产品全景（MuJoCo、Isaac Sim / Lab、Newton、Genesis、Gazebo、Drake……）讲起，前半本把仿真器一步里算的基本算法逐块拆开（积分器、多体动力学 RNEA/CRBA/ABA、碰撞检测 GJK/EPA/CCD、接触摩擦、求解器 PGS/TGS/Newton、约束">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/review.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="sim-platforms · 复习卡片 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="sim-platforms · 复习卡片 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="sim-platforms · 复习卡片 · 《机器人仿真：从基本算法到应用》：从业内主流仿真产品全景（MuJoCo、Isaac Sim / Lab、Newton、Genesis、Gazebo、Drake……）讲起，前半本把仿真器一步里算的基本算法逐块拆开（积分器、多体动力学 RNEA/CRBA/ABA、碰撞检测 GJK/EPA/CCD、接触摩擦、求解器 PGS/TGS/Newton、约束">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>sim-platforms · 复习卡片</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<a class="brand" href="index.html">机器人仿真：从基本算法到应用</a>
+<a href="lessons/index.html">讲义目录</a>
+<a href="animations/index.html">动画</a>
+<a href="review.html">复习卡片</a>
+<a href="lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<main>
+<h1 id="sim-platforms">sim-platforms · 复习卡片</h1>
+<p>必须记住的概念、事实和公式，以及之后讲解中卡住、追问、答错的地方，都追加到这里。每张卡片的"来源"链接到 <a href="lessons/index.html">lessons/</a> 里对应的章节，忘了就回去重读。编号前缀 SP。</p>
+<h2 id="_1">怎么用</h2>
+<ol>
+<li>先只看<strong>问题</strong>，自己说出或写出答案；</li>
+<li>再点开"答案"核对；</li>
+<li>答对了，在"复习记录"里补一个日期；答错了就当天再看一遍。</li>
+</ol>
+<p><strong>复习间隔</strong>（按答对的次数）：第 1 次 → 隔 1 天 → 隔 3 天 → 隔 7 天 → 隔 14 天 → 隔 30 天。连续答对 5 次的卡片移到文末"已掌握"。</p>
+<p>想复习时说一声"复习"，会挑到期的卡片来考你。</p>
+<blockquote>
+<p>产品事实类卡片写了核对日期；版本和维护状态会变，复习时如果隔了很久，先看一眼官方仓库。各章练习题还没作答的，答案不写进卡片。</p>
+</blockquote>
+<hr />
+<h2 id="1">产品与分层（第 1 章）</h2>
+<h3 id="sp01">SP01 · 仿真产品分哪四层？每层管什么？各举一个例子。</h3>
+<p>来源：<a href="lessons/01-simulator-landscape.html#第一步四层地图引擎平台框架基准2026-12-14">第 1 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>管什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>物理引擎</td>
+<td>给状态和力，算下一步：动力学、碰撞、接触</td>
+<td>MuJoCo、PhysX、Newton</td>
+</tr>
+<tr>
+<td>仿真平台</td>
+<td>场景、渲染、传感器、资产导入、界面、ROS 2 桥</td>
+<td>Isaac Sim、Gazebo Sim</td>
+</tr>
+<tr>
+<td>学习框架</td>
+<td>并行环境、观测 / 动作 / 奖励接口、训练示例</td>
+<td>Isaac Lab、MuJoCo Playground</td>
+</tr>
+<tr>
+<td>任务与基准</td>
+<td>固定任务集、数据、评测协议</td>
+<td>RoboCasa</td>
+</tr>
+</tbody>
+</table>
+<p>比较之前先问"它在第几层"：同层才比性能，跨层看能不能接上。</p>
+<p>口诀：引擎、平台、框架、基准，先分层再比较。</p>
+</details>
+<h3 id="sp02-mujoco">SP02 · MuJoCo 的来历（两个日期）和官方列出的三种批量跑法各在什么硬件上跑？</h3>
+<p>来源：<a href="lessons/01-simulator-landscape.html#第二步mujoco-家族一个引擎三种批量跑法2026-12-14">第 1 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>最初由 Roboti LLC 开发；<strong>2021 年 10 月</strong> Google DeepMind 收购并免费开放，<strong>2022 年 5 月</strong>开源（<code>overview.rst</code> L7–L12）；Apache-2.0。</li>
+<li><code>mujoco.rollout</code>：CPU 多线程；<code>mjx.step</code>（MJX，JAX）：CPU / GPU / TPU；<code>mujoco_warp.step</code>（MJWarp，NVIDIA 与 Google DeepMind 共同维护）：NVIDIA GPU（<code>mjwarp/index.rst</code> L37–L46）。</li>
+</ul>
+<p>口诀：一套菜谱三厨房。</p>
+</details>
+<h3 id="sp03-newton">SP03 · Newton 是什么、谁发起的？它的求解器里，布料 / 软体、沙子雪、可微关节刚体各用哪个？</h3>
+<p>来源：<a href="lessons/01-simulator-landscape.html#第四步多物理的新一代newton-的求解器表和-genesis-world2026-12-14">第 1 章 第三、四步</a> · 加入 2026-12-14（核对 2026-12-14） · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>建在 NVIDIA Warp 上的开源 GPU 物理引擎，"伞形项目"：多个求解器共用一套场景描述；Linux Foundation 项目，由 Disney Research、Google DeepMind、NVIDIA 发起；Apache-2.0（<code>newton/README.md</code> L14–L20）。</li>
+<li>布料 / 软体（和刚体一起）：VBD（Vertex Block Descent）；Style3D 也做布料。沙子雪等颗粒、弹塑性：Implicit MPM。可微的广义坐标关节刚体：Featherstone。另有 MuJoCo（GPU 走 MJWarp）、Kamino、Steel、XPBD。</li>
+</ul>
+<p>口诀：Newton 是把伞，求解器都在伞下。</p>
+</details>
+<h3 id="sp04-2026-12-14-readme">SP04 · 截至 2026-12-14，哪两个常见仿真产品的 README 写明不再维护？各该换成什么或怎么处理？</h3>
+<p>来源：<a href="lessons/01-simulator-landscape.html#第七步导航和自动驾驶habitat-simcarla2026-12-14">第 1 章 第二、七步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>Brax</strong>：README 警告不再维护；RL 环境看 MuJoCo Playground，继任者是 MuJoCo Warp。</li>
+<li><strong>Habitat-Sim</strong>：v0.3.4 之后 Meta 内部团队不再官方开发和维护（README L2），仓库已归档；继续用就锁版本、自己修，或另找导航仿真。</li>
+<li>顺带记：Gazebo 当前 LTS 是 Jetty（2025-09 → 2031-05）和 Harmonic（2023-09 → 2029-05），Ionic 2026-12 EOL。</li>
+</ul>
+<p>口诀：Brax 退场 Warp 接棒，Habitat 归档要锁版。</p>
+</details>
+<h3 id="sp05-robotwin-20-robodojo">SP05 · RoboTwin 2.0 和 RoboDojo 各建在哪个仿真器上？各自的看点是什么？</h3>
+<p>来源：<a href="lessons/01-simulator-landscape.html#第五步操作向的框架与基准sapien--maniskill-3robosuite--robocasarobotwinrobodojo2026-12-14">第 1 章 第五步</a> · 加入 2026-12-14（核对 2026-12-14） · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>RoboTwin 2.0</strong>：SAPIEN（<code>scripts/requirements.txt</code> 固定 <code>sapien==3.0.0b1</code>；1.0 版用 ManiSkill）。50 个双臂任务、五个方向的结构化域随机化（杂物、光照、背景、桌高、语言指令）、10 万条以上专家轨迹；MIT。</li>
+<li><strong>RoboDojo</strong>：Isaac Sim + Isaac Lab 向量化接口，异构并行（不同任务、场景同时跑）。42 个仿真任务 + 18 个真机任务、五个能力维度；只做评测，策略接入走 XPolicyLab（两者共用）；MIT。</li>
+<li>共同教训：基准也有 bug（少一帧观测、RGB 通道顺序），引用分数要带版本。</li>
+</ul>
+<p>口诀：双臂 Twin 坐 SAPIEN，Dojo 真仿一起评。</p>
+</details>
+<hr />
+<h2 id="2">运动方程与时间积分（第 2 章）</h2>
+<h3 id="sp06-rk4">SP06 · 显式欧拉、半隐式（辛）欧拉、隐式欧拉、RK4 在无阻尼单摆上的能量表现各是什么？</h3>
+<p>来源：<a href="lessons/02-equations-and-integration.html">第 2 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>显式欧拉</strong>：持续注入假能量，能量单调飙升直至爆炸（<code>dt=0.05 s</code> 跑 10 s 从 <code>4.51 J</code> 炸到 <code>28.11 J</code>）。</li>
+<li><strong>半隐式（辛）欧拉</strong>：先更新速度再用新速度更新位置，能量在真值附近有界振荡（不单调飘走）；MuJoCo 默认 <code>Euler</code> 实际就是它。</li>
+<li><strong>隐式欧拉</strong>：自带数值阻尼吃掉能量，单调衰减（10 s 掉到 <code>0.04 J</code>），但对刚性弹簧无条件稳定。</li>
+<li><strong>RK4</strong>：步内 4 次采样，<span class="arithmatex">\(O(h^4)\)</span> 极准（漂移仅 <code>-0.0001 J</code>），但遇到硬接触会掉阶。</li>
+</ul>
+<p>口诀：显式注能会爆炸，隐式刹车吃能量，半隐有界是日常。</p>
+</details>
+<h3 id="sp07-rl-decimation">SP07 · 刚性弹簧显式积分的稳定性条件是什么？为什么运控 RL 要设 <code>decimation</code>？</h3>
+<p>来源：<a href="lessons/02-equations-and-integration.html">第 2 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>固有频率 <span class="arithmatex">\(\omega_n = \sqrt{k/m}\)</span>，显式积分需满足 <span class="arithmatex">\(h \lesssim 2/\omega_n\)</span>，否则立即发散（如 <span class="arithmatex">\(k=5000, h=0.02\)</span> 显式发散到 <code>1.76e6</code>，隐式稳稳收敛）。</li>
+<li>物理引擎需要高频小步长（如 <code>200–500 Hz</code>）保稳定，而策略只需 <code>50 Hz</code> 输出动作，每 1 次策略决策跑 <code>decimation</code> 个物理子步（如 <code>500 / 50 = 10</code>）。</li>
+</ul>
+<p>口诀：刚性弹簧隐式稳，物理子步配降采。</p>
+</details>
+<h3 id="sp08-mujoco-isaac-sim-isaac-lab">SP08 · MuJoCo 和 Isaac Sim / Isaac Lab 在代码里各怎么配步长与积分器？</h3>
+<p>来源：<a href="lessons/02-equations-and-integration.html">第 2 章 第四步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>MuJoCo</strong>：<code>&lt;option timestep="0.002" integrator="implicitfast"/&gt;</code>，可选 <code>Euler</code>（默认半隐式）、<code>implicitfast</code>（速度隐式）、<code>implicit</code>、<code>RK4</code>、<code>discrete</code>（位置速度全隐式）。</li>
+<li><strong>Isaac Lab（PhysX）</strong>：<code>SimulationCfg(dt=1/120, render_interval=decimation, physics=PhysxCfg(solver_type=1))</code>，靠小 <code>dt</code> + TGS 子步式迭代保稳定。</li>
+</ul>
+<p>口诀：定好 dt、积分器与 decimation，再谈调参。</p>
+</details>
+<h2 id="3">刚体与多体动力学（第 3 章）</h2>
+<h3 id="sp09">SP09 · 约化坐标和最大坐标的区别与取舍是什么？</h3>
+<p>来源：<a href="lessons/03-rigid-multibody-dynamics.html">第 3 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>约化坐标（广义坐标）</strong>：只记关节角（7 轴臂 7 变量、0 约束），绝不会拉脱节；MuJoCo、PhysX <code>Articulation</code>、Newton Featherstone 用它。</li>
+<li><strong>最大坐标</strong>：每节刚体记 6 维位姿 + 每铰链加 5 条约束（7 轴臂 42 变量、35 约束），天然支持闭链，但迭代不够会漂移；Newton Kamino / XPBD 用它。</li>
+</ul>
+<p>口诀：约化不脱节，最大好闭链。</p>
+</details>
+<h3 id="sp10-rneacrbaaba">SP10 · RNEA、CRBA、ABA 三个算法各算什么、复杂度如何？</h3>
+<p>来源：<a href="lessons/03-rigid-multibody-dynamics.html">第 3 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>RNEA</strong>（<span class="arithmatex">\(O(n)\)</span>）：逆动力学 <span class="arithmatex">\((q,\dot{q},\ddot{q}) \to \tau\)</span>，根→叶传速度加速度、叶→根传力；令 <span class="arithmatex">\(\ddot{q}=0\)</span> 算偏置力 <span class="arithmatex">\(C+g\)</span>。</li>
+<li><strong>CRBA</strong>（组装 <span class="arithmatex">\(O(n^2)\)</span>，树稀疏分解近似线性）：拼质量矩阵 <span class="arithmatex">\(M(q)\)</span> 再解 <span class="arithmatex">\(M\ddot{q}=\tau-C-g\)</span>；有接触时因后续要用 <span class="arithmatex">\(M^{-1}\)</span>，MuJoCo 默认选它。</li>
+<li><strong>ABA</strong>（<span class="arithmatex">\(O(n)\)</span>）：三遍扫描直接算正动力学，不显式拼 <span class="arithmatex">\(M\)</span>。</li>
+</ul>
+<p>口诀：RNEA 外速内传力，CRBA 拼矩阵，ABA 三遍直出加速度。</p>
+</details>
+<h3 id="sp11-mujoco-41-isaac-lab-mq">SP11 · 在 MuJoCo 4.1 和 Isaac Lab 里如何读取质量矩阵 <span class="arithmatex">\(M(q)\)</span> 与偏置力？</h3>
+<p>来源：<a href="lessons/03-rigid-multibody-dynamics.html">第 3 章 第四步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>MuJoCo 4.1</strong>：<code>mujoco.mj_fullM(m, d, M)</code>（注意签名已改为 <code>(m, d, dst)</code>）读稠密 <span class="arithmatex">\(M(q)\)</span>，<code>d.qfrc_bias</code> 读 <span class="arithmatex">\(C+g\)</span>。</li>
+<li><strong>Isaac Lab</strong>：<code>robot.root_physx_view.get_generalized_mass_matrices()</code>、<code>get_coriolis_and_centrifugal_forces()</code>、<code>get_gravity_compensation_forces()</code>。</li>
+</ul>
+<p>口诀：先开约化 Articulation，再读 M、C、g 与 J。</p>
+</details>
+<h2 id="4">碰撞检测（第 4 章）</h2>
+<h3 id="sp12">SP12 · 碰撞检测为什么分宽相和窄相？常见算法各有哪些？</h3>
+<p>来源：<a href="lessons/04-collision-detection.html">第 4 章 第一、二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>宽相（Broad Phase）</strong>：用廉价 AABB 包围盒 + 扫掠剪枝（SAP）或 BVH 树，从 <span class="arithmatex">\(O(N^2)\)</span> 砍掉 99% 以上远距离配对（200 物体 19,900 对筛到 143 对），宁可假阳性绝不漏检。</li>
+<li><strong>窄相（Narrow Phase）</strong>：精确算接触点、法向、穿透深度；凸体用 <strong>GJK + EPA</strong>（或盒子用 <strong>SAT</strong>），非凸静态网格用 <strong>SDF</strong>。</li>
+</ul>
+<p>口诀：宽相纸箱筛九九，窄相 GJK 配 EPA。</p>
+</details>
+<h3 id="sp13-gjk-epa">SP13 · GJK 怎么判断两个凸体相交？为什么相交后还要跑 EPA？</h3>
+<p>来源：<a href="lessons/04-collision-detection.html">第 4 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>GJK 利用等价条件 <span class="arithmatex">\(A \cap B \ne \emptyset \iff 0 \in A \ominus B\)</span>（闵可夫斯基差包含原点），只靠支撑函数 <code>support(A, d) - support(B, -d)</code> 迭代逼近，不用显式构造 <span class="arithmatex">\(A \ominus B\)</span>。</li>
+<li>GJK 只回答"碰没碰"（以及未碰时的最近距离）；一旦穿透，需由 <strong>EPA</strong> 向外扩张单纯形找到离原点最近的面，才能给出穿透深度和接触法向。</li>
+</ul>
+<p>口诀：GJK 判原点在内，EPA 扩面求穿透。</p>
+</details>
+<h3 id="sp14">SP14 · 非凸网格为什么要凸分解？高速物体穿模怎么防？</h3>
+<p>来源：<a href="lessons/04-collision-detection.html">第 4 章 第三、四步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>咖啡杯等凹物体直接取凸包会封死杯口，必须用 <strong>CoACD / V-HACD 凸分解</strong>拆成多个小凸块。</li>
+<li>当 <span class="arithmatex">\(v \cdot h &gt; t_{\text{wall}}\)</span> 时离散碰撞会穿模，对策是开启 <strong>CCD（连续碰撞检测）</strong>（PhysX <code>enable_ccd=True</code>）或设 <strong>推测接触裕度</strong>（MuJoCo <code>margin</code> / PhysX <code>contact_offset</code>）。</li>
+</ul>
+<p>口诀：凹槽网格凸分解，高速薄板靠 CCD 加裕度。</p>
+</details>
+<h2 id="5">接触与摩擦模型（第 5 章）</h2>
+<h3 id="sp15">SP15 · 法向接触的互补条件是什么？</h3>
+<p>来源：<a href="lessons/05-contact-and-friction.html">第 5 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><span class="arithmatex">\(0 \le g \perp \lambda_n \ge 0\)</span>，即：① 不穿透 <span class="arithmatex">\(g \ge 0\)</span>；② 只能推不能拉 <span class="arithmatex">\(\lambda_n \ge 0\)</span>；③ 离开时力必为零 <span class="arithmatex">\(g \cdot \lambda_n = 0\)</span>。</p>
+<p>口诀：不穿不粘非贴即零。</p>
+</details>
+<h3 id="sp16-condim3-condim4">SP16 · 库仑摩擦圆锥与四棱锥金字塔近似差在哪？<code>condim=3</code> 和 <code>condim=4</code> 差在哪？</h3>
+<p>来源：<a href="lessons/05-contact-and-friction.html">第 5 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>真实圆锥 <span class="arithmatex">\(\sqrt{f_x^2+f_y^2}\le\mu\lambda_n\)</span> 各向同性；四棱锥 <span class="arithmatex">\(|f_x|,|f_y|\le\mu\lambda_n\)</span> 在 <span class="arithmatex">\(45^\circ\)</span> 对角线最大摩擦力虚高 <strong><span class="arithmatex">\(\sqrt{2} \approx 1.414\)</span> 倍</strong>。</li>
+<li><code>condim=3</code> 只有法向 + 2 维切向滑动，单点接触没有抗旋转力矩（球自转不减速）；<code>condim=4</code> 加上<strong>扭转摩擦</strong>（1 s 刹停），灵巧手拧物体必备。</li>
+</ul>
+<p>口诀：圆锥各向同、金字塔角虚高；拧转要开四维摩。</p>
+</details>
+<h3 id="sp17-mujoco-solreftimeconst-dampratio-hydroelastic">SP17 · MuJoCo 的 <code>solref=(timeconst, dampratio)</code> 如何影响接触？面接触（Hydroelastic）解决什么问题？</h3>
+<p>来源：<a href="lessons/05-contact-and-friction.html">第 5 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><code>timeconst</code> 越小越硬（太大则穿透严重，如 <code>0.08</code> 穿透 79 mm）；<code>dampratio=1.0</code> 临界阻尼不回弹，<code>&lt; 1</code>（如 <code>0.2</code>）会剧烈弹跳（136 mm）。</li>
+<li><strong>Hydroelastic（面接触）</strong> 用压力场算连续接触面片，消除刚体孤立点接触在曲面抓持时的接触点跳变与抖动（Drake / Newton 支持）。</li>
+</ul>
+<p>口诀：软接触用时间常数和阻尼调，曲面抓持面接触更稳。</p>
+</details>
+<h2 id="6">接触求解器与接触失真（第 6 章）</h2>
+<h3 id="sp18-delassus-pgs">SP18 · 什么是 Delassus 矩阵？为什么 PGS 迭代不够会导致堆叠方块下沉？</h3>
+<p>来源：<a href="lessons/06-contact-solvers.html">第 6 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><span class="arithmatex">\(A = J M^{-1} J^\top\)</span> 是约束空间的有效逆惯量矩阵。</li>
+<li>PGS 每轮只把支撑力信息向相邻接触传一格，叠得越高、质量比越大，条件数越大；迭代不够时底层支撑力远低于总重（如 3 层块 1 次迭代只算出 <code>9.81 N</code> 而非 <code>29.43 N</code>），导致严重下沉穿透。</li>
+</ul>
+<p>口诀：叠得越高传越慢，PGS 少步必下陷。</p>
+</details>
+<h3 id="sp19-pgstgscgnewton">SP19 · PGS、TGS、CG、Newton 四种接触求解器各适合什么场景？</h3>
+<p>来源：<a href="lessons/06-contact-solvers.html">第 6 章 第二、四步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>PGS</strong>：一阶对偶扫描，每步便宜但收敛慢。</li>
+<li><strong>TGS</strong>：<strong>Isaac Sim / PhysX 默认</strong>（<code>solver_type=1</code>），步内微子步推进，大质量比和关节链远稳于 PGS。</li>
+<li><strong>CG</strong>：原问题共轭梯度，大场景省算力。</li>
+<li><strong>Newton</strong>：<strong>MuJoCo 默认</strong>，二阶海森矩阵二次收敛，10 步内即可把堆叠抖动压到 <code>0.0000 m/s</code>。</li>
+</ul>
+<p>口诀：牛顿二阶十步稳，PhysX 默认 TGS 强。</p>
+</details>
+<h3 id="sp20-5">SP20 · 仿真接触失真的 5 种常见现象与对策是什么？</h3>
+<p>来源：<a href="lessons/06-contact-solvers.html">第 6 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li><strong>穿透/下沉</strong> → 加迭代、换 Newton/TGS、缩步长或调硬 <code>solref</code>；</li>
+<li><strong>静置打滑（蠕变）</strong> → 开 <code>noslip_iterations</code>、用 <code>cone="elliptic"</code>；</li>
+<li><strong>抖动</strong> → 缩步长、设 <code>dampratio=1.0</code>、<code>bounce_threshold_velocity</code>；</li>
+<li><strong>夹持空转</strong> → 开扭转摩擦（<code>condim=4</code> / <code>torsional_patch_radius</code>）；</li>
+<li><strong>炸飞 NaN</strong> → 检查初始穿模、开 CCD、降步长。</li>
+</ol>
+<p>口诀：穿看迭代滑看锥，抖降步长拧加维。</p>
+</details>
+<h2 id="7">约束与关节（第 7 章）</h2>
+<h3 id="sp21-baumgarte">SP21 · 什么是约束漂移？Baumgarte 稳定化怎么拉回漂移？</h3>
+<p>来源：<a href="lessons/07-constraints-and-joints.html">第 7 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>只在加速度层强制 <span class="arithmatex">\(\ddot{C}=0\)</span> 时，数值积分误差会不断累积到位置层，导致刚性杆越甩越长（5 s 漂移 182 mm）。</li>
+<li><strong>Baumgarte</strong> 改解 <span class="arithmatex">\(\ddot{C} + 2\alpha\dot{C} + \beta^2 C = 0\)</span>，相当于给约束加虚拟 PD 弹簧拉回位置误差（漂移压到 20 mm 内）。</li>
+</ul>
+<p>口诀：只限加速必漂移，Baumgarte 弹簧往回拉。</p>
+</details>
+<h3 id="sp22-xpbd-pbd">SP22 · XPBD 相比原始 PBD 解决了什么核心问题？</h3>
+<p>来源：<a href="lessons/07-constraints-and-joints.html">第 7 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>原始 PBD 的材料软硬和迭代次数、步长强绑定；XPBD 引入柔度 <span class="arithmatex">\(\tilde{\alpha} = \alpha / h^2\)</span> 进入 <span class="arithmatex">\(\Delta\lambda = (-C - \tilde{\alpha}\lambda)/(\sum w_i\|\nabla C\|^2 + \tilde{\alpha})\)</span>，使物理刚度与步长、迭代次数彻底解耦。</p>
+<p>口诀：XPBD 直接修位置，柔度除步长才不假。</p>
+</details>
+<h3 id="sp23-mujoco-isaac-sim">SP23 · MuJoCo 和 Isaac Sim 在树状约化坐标里怎么处理闭链机构？</h3>
+<p>来源：<a href="lessons/07-constraints-and-joints.html">第 7 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>先把闭环剪开成树状结构，再用等式约束焊回：MuJoCo 用 <code>&lt;equality&gt;&lt;connect site1="..." site2="..."/&gt;</code>；Isaac Sim / PhysX 把闭环关节设 <code>physics:excludeFromArticulation = True</code> 交由最大坐标约束求解。</p>
+<p>口诀：树状约化加等式，闭链缝隙压到毫。</p>
+</details>
+<h2 id="8">柔体、布料与颗粒（第 8 章）</h2>
+<h3 id="sp24-femmpmsphvbd">SP24 · 质点弹簧、FEM、MPM、SPH、VBD 五种柔体/流体方法各自最适合什么？</h3>
+<p>来源：<a href="lessons/08-deformables-and-mpm.html">第 8 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>质点弹簧</strong>：简单布料与绳索原型；</li>
+<li><strong>FEM</strong>：海绵、橡胶指尖、软夹爪（精确对应杨氏模量，但怕大变形撕裂）；</li>
+<li><strong>MPM</strong>：沙子、雪、泥巴、面团等大变形弹塑体与颗粒；</li>
+<li><strong>SPH</strong>：倒水等液体；</li>
+<li><strong>VBD</strong>：GPU 并行布料与软体（Newton 主力，比 XPBD 收敛快）。</li>
+</ul>
+<p>口诀：弹簧简单怕刚硬，FEM 准但怕撕破，MPM 颗粒 VBD 布。</p>
+</details>
+<h3 id="sp25-mpm-p2g-g2p">SP25 · MPM 的三步循环（P2G → 网格更新 → G2P）为什么永不网格翻转且免费解决自碰撞？</h3>
+<p>来源：<a href="lessons/08-deformables-and-mpm.html">第 8 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>粒子携带拉格朗日材料历史，每步用二次 B 样条把质量和动量撒到规则欧拉背景网格（P2G），在网格上算受力与碰撞（单值速度场天然防自穿透），再插值回粒子（G2P）后直接丢弃旧网格、下步重建，所以绝不会网格翻转。</p>
+<p>口诀：粒子扛变形，网格扛碰撞，算完就扔永不翻。</p>
+</details>
+<h3 id="sp26-mujoco-isaac-lab">SP26 · MuJoCo 和 Isaac Lab 里配置柔体的主要入口是什么？</h3>
+<p>来源：<a href="lessons/08-deformables-and-mpm.html">第 8 章 第四步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>MuJoCo</strong>：<code>&lt;flexcomp type="grid" .../&gt;</code>（CPU 可跑轻量布料与软块）。</li>
+<li><strong>Isaac Lab</strong>：<code>DeformableObjectCfg</code>（PhysX 四面体 FEM，配 <code>youngs_modulus</code> / <code>poissons_ratio</code>）或切换 Newton 后端用 VBD / MPM。</li>
+</ul>
+<p>口诀：轻量 flexcomp，大规模 GPU 选 FEM / VBD / MPM。</p>
+</details>
+<h2 id="9">执行器建模（第 9 章）</h2>
+<h3 id="sp27-n-armature">SP27 · 为什么减速比 <span class="arithmatex">\(N\)</span> 的反射惯量 <code>armature</code> 对仿真极其关键？公式是什么？</h3>
+<p>来源：<a href="lessons/09-actuators.html">第 9 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><span class="arithmatex">\(I_{\text{ref}} = N^2 I_{\text{rotor}}\)</span>，按减速比的<strong>平方</strong>放大并加到质量矩阵 <span class="arithmatex">\(M(q)\)</span> 对角线上。漏掉 <code>armature</code> 会让关节等效惯量严重偏小、响应过快，导致策略上真机后完全跟不上或振荡。</p>
+<p>口诀：减速比要平方算，忘写 armature 腿太轻。</p>
+</details>
+<h3 id="sp28">SP28 · 隐式执行器和显式执行器的核心区别与适用场景是什么？</h3>
+<p>来源：<a href="lessons/09-actuators.html">第 9 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>隐式执行器</strong>（<code>ImplicitActuatorCfg</code>）：把 <span class="arithmatex">\(k_p, k_d\)</span> 放进物理求解器矩阵左端，高刚度粗步长绝不炸，但无法塞复杂非线性电机模型。</li>
+<li><strong>显式执行器</strong>（<code>DCMotorCfg</code> / <code>ActuatorNetLSTMCfg</code>）：在引擎外算好力矩塞进去，能精确还原力矩-速度包络、延迟和网络拟合，但刚度大步长粗时会发散。</li>
+</ul>
+<p>口诀：显式灵活怕大刚，隐式稳健进矩阵。</p>
+</details>
+<h3 id="sp29-pd-isaac-lab">SP29 · 指令延迟为什么会让原本稳定的 PD 控制器剧烈振荡？Isaac Lab 怎么配延迟？</h3>
+<p>来源：<a href="lessons/09-actuators.html">第 9 章 第一、三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>纯时间延迟 <span class="arithmatex">\(\tau_d\)</span> 引入额外相位滞后 <span class="arithmatex">\(-\omega\tau_d\)</span>，吃掉相位裕度（实测 30 ms 延迟让超调从 <code>32.6%</code> 飙到 <code>67.9%</code>）。Isaac Lab 用 <code>DelayedImplicitActuatorCfg(min_delay=1, max_delay=3)</code> 或 <code>DelayedPDActuatorCfg</code> 模拟并随机化延迟。</p>
+<p>口诀：延迟吃相位，30 毫秒超调翻倍。</p>
+</details>
+<h2 id="10">传感器与渲染（第 10 章）</h2>
+<h3 id="sp30-rl">SP30 · 光栅化和光线追踪的区别是什么？大规模 RL 批量视觉渲染该用什么？</h3>
+<p>来源：<a href="lessons/10-sensors-and-rendering.html">第 10 章 第一、三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>光栅化</strong>把三角形拍扁到像素格，极快但阴影反光靠近似；<strong>光线追踪</strong>逐像素发射光线多次反弹，画质逼真但慢 10–100 倍。</li>
+<li>大规模并行训练在 Isaac Lab 里必须用 <strong><code>TiledCameraCfg</code></strong>（平铺纹理一次渲染），且与 <code>render_interval = decimation</code> 对齐。</li>
+</ul>
+<p>口诀：物理算刚体，渲染算像素，批量相机要平铺。</p>
+</details>
+<h3 id="sp31-imu-sim2real">SP31 · 为什么仿真"太完美"的深度图和 IMU 反而会导致 sim2real 崩盘？</h3>
+<p>来源：<a href="lessons/10-sensors-and-rendering.html">第 10 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>真实双目/结构光深度误差随距离平方放大（<span class="arithmatex">\(\sigma_z \propto z^2\)</span>），且在反光、透明、纯黑物体上出现大量 0 / NaN 空洞；策略依赖完美深度上真机必瞎。</li>
+<li>真实 IMU 有随机游走零偏，经 <span class="arithmatex">\(\Delta p = \frac{1}{2}b T^2\)</span> 两次积分 10 s 就能漂出半米以上。</li>
+</ul>
+<p>口诀：深度怕反光空洞，IMU 怕零偏积分飘。</p>
+</details>
+<h3 id="sp32-mujoco-opengl">SP32 · MuJoCo 无头环境（无 OpenGL 上下文）如何测试深度渲染？读加速度计时要注意什么？</h3>
+<p>来源：<a href="lessons/10-sensors-and-rendering.html">第 10 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>无头环境可用纯 CPU 射线投射 <code>mujoco.mj_ray(m, d, pos, dir, ...)</code> 生成深度或激光雷达读数，零 OpenGL 依赖。</li>
+<li>加速度计测量的是比力（静止在地面读到 <code>+9.81 m/s²</code>、自由落体读到 <code>0</code>），使用前需按姿态减掉重力。</li>
+</ul>
+<p>口诀：无头用 mj_ray，静止加速度计读 +g。</p>
+</details>
+<h2 id="11">可微仿真（第 11 章）</h2>
+<h3 id="sp33-fdreverse-mode-ad">SP33 · 有限差分（FD）和反向自动微分（Reverse-mode AD）在参数量很大时开销差多少？</h3>
+<p>来源：<a href="lessons/11-differentiable-simulation.html">第 11 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><span class="arithmatex">\(p\)</span> 个参数时，有限差分要跑 <span class="arithmatex">\(O(p)\)</span> 次仿真（百万参数策略根本算不起）；反向自动微分（伴随法，如 Warp <code>wp.Tape()</code>、JAX/MJX）只需 <strong><span class="arithmatex">\(O(1)\)</span> 次前向 + 1 次反向</strong>，与参数量无关。</p>
+<p>口诀：反向微分不畏参，一次反传全出导。</p>
+</details>
+<h3 id="sp34">SP34 · 可微仿真为什么怕硬接触和长视野？怎么缓解？</h3>
+<p>来源：<a href="lessons/11-differentiable-simulation.html">第 11 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>硬接触是阶跃不光滑的（未碰时梯度为 0，碰上瞬间梯度尖峰）；长视野连乘数百步雅可比会导致混沌与梯度爆炸。</li>
+<li>缓解：① 用 <code>softplus</code> 等<strong>平滑接触</strong>让梯度连续（代价是物理变软）；② <strong>短视野截断 + Critic</strong>（如 SHAC 只反传 16–32 步）。</li>
+</ul>
+<p>口诀：硬碰尖角梯度炸，软化接触截短视。</p>
+</details>
+<h3 id="sp35-mujoco-nvidia-physx-warp-newton">SP35 · MuJoCo 和 NVIDIA 栈（PhysX / Warp / Newton）各怎么对物理仿真求导？</h3>
+<p>来源：<a href="lessons/11-differentiable-simulation.html">第 11 章 第三步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>MuJoCo</strong>：内置 <code>mujoco.mjd_transitionFD</code> 做中心有限差分线性化（以及 MJX 走 JAX 自动微分）。</li>
+<li><strong>NVIDIA 栈</strong>：PhysX 不可微；可微物理走 <strong>Warp <code>wp.Tape()</code> + Newton</strong>（如 Featherstone 求解器）在 GPU 上自动生成反向 kernel。</li>
+</ul>
+<p>口诀：MuJoCo 差分线性化，NVIDIA 可微走 Warp Tape。</p>
+</details>
+<h2 id="gpu-12">GPU 并行（第 12 章）</h2>
+<h3 id="sp36-gpu-soa-aos">SP36 · GPU 并行仿真的两大加速柱子是什么？SoA 为什么比 AoS 快？</h3>
+<p>来源：<a href="lessons/12-gpu-parallelism.html">第 12 章 第一步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>① 物理与策略共居同一块 GPU 显存，消除 CPU↔GPU PCIe 拷贝（零拷贝）；② <strong>SoA（结构的数组）</strong> 把所有环境的同一字段排成连续数组（<code>pos[0..4095]</code>），让 32 线程实现合并访存（本机实测比 AoS 快 <code>106×</code>）。</li>
+</ul>
+<p>口诀：显存同住零拷贝，SoA 连续喂满卡。</p>
+</details>
+<h3 id="sp37-5-gpu-32">SP37 · 为什么单环境接触率只有 5% 时，GPU 32 线程锁步的有效算力利用率反而跌到最低？</h3>
+<p>来源：<a href="lessons/12-gpu-parallelism.html">第 12 章 第二步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>32 个线程锁步（SIMT），只要任意 1 个触发慢分支，全组都要等：<span class="arithmatex">\(P_{\text{any}} = 1 - (1-0.05)^{32} = 80.6\%\)</span>。当接触耗时是非接触 10 倍时，有效算力利用率跌到 <strong><code>17.6%</code></strong>；反而 80% 都在碰时整齐划一，利用率回升到 <code>82%</code>。</p>
+<p>口诀：三二锁步怕发散，一人碰触全队等。</p>
+</details>
+<h3 id="sp38-gpu-isaac-lab-buffer-overflow">SP38 · GPU 并行仿真的四个真实代价是什么？Isaac Lab 环境数翻倍报 buffer overflow 怎么修？</h3>
+<p>来源：<a href="lessons/12-gpu-parallelism.html">第 12 章 第三、四步</a> · 加入 2026-12-14 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>四个代价：① <strong>FP32 精度</strong>略低于 CPU FP64；② <strong>显存接触缓冲区需预分配</strong>；③ <code>atomicAdd</code> 累加顺序导致<strong>非确定性</strong>；④ <strong>调试与 JIT 重编译难</strong>。</li>
+<li>报 buffer overflow 时，在 <code>PhysxCfg</code> 里调大 <code>gpu_max_rigid_contact_count</code>、<code>gpu_max_rigid_patch_count</code> 和 <code>gpu_found_lost_pairs_capacity</code>。</li>
+</ul>
+<p>口诀：单精显存缓冲区，快到飞起防非确。</p>
+</details>
+<hr />
+<h2 id="1316">应用篇：搭环境与资产（第 13–16 章）</h2>
+<h3 id="sp39-2026">SP39 · 2026 年机器人仿真器选型的"双引擎默认组合"是什么？</h3>
+<p>来源：<a href="lessons/13-simulator-selection.html">第 13 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>Isaac Lab（PhysX / Newton）大规模训练 + MuJoCo 4.1 做 sim2sim 交叉验证</strong>：既吃到 4096 并行与渲染生态，又用独立求解器在上真机前把钻单一引擎空子的策略筛掉。</p>
+<p>口诀：单引擎看吞吐，双引擎保安全。</p>
+</details>
+<h3 id="sp40-ros-2">SP40 · 柔体/布料/颗粒任务与 ROS 2 导航任务目前各首推哪款仿真器？</h3>
+<p>来源：<a href="lessons/13-simulator-selection.html">第 13 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>柔体/布料/颗粒</strong>：有 GPU 选 <strong>Isaac Lab（Newton 后端 VBD/MPM）</strong> 或 <strong>Genesis World</strong>；无 GPU 用 <strong>MuJoCo <code>&lt;flexcomp&gt;</code></strong> 原型。</li>
+<li><strong>ROS 2 导航联调</strong>：无重渲染选 <strong>Gazebo Sim</strong>（原生 <code>ros_gz_bridge</code>），重视觉选 <strong>Isaac Sim</strong>（Habitat-Sim 已停维护）。</li>
+</ul>
+<p>口诀：多物理押 Newton，导航联调 Gazebo。</p>
+</details>
+<h3 id="sp41">SP41 · 选型决策树为什么按"硬约束剪枝"而不是加权打分？</h3>
+<p>来源：<a href="lessons/13-simulator-selection.html">第 13 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>有无 CUDA、是否支持柔体、是否原生接 ROS 2、维护状态和开源许可是不可妥协的硬门槛；先用四道硬约束把候选砍到 1–2 个，再比生态和吞吐，避免被单一跑分指标误导。</p>
+<p>口诀：先看显卡再看活，硬约束剪枝最省事。</p>
+</details>
+<h3 id="sp42-urdf-mjcf-usd">SP42 · URDF 转成 MJCF 或 USD 时，最容易丢失哪几类物理信息？</h3>
+<p>来源：<a href="lessons/14-assets-urdf-mjcf-usd.html">第 14 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>URDF 是机器人骨架最小交集，转换后必补：<strong>闭链约束、接触摩擦与 <code>solref</code>、执行器 PD 与反射惯量 <code>armature</code>、场景光照</strong>，以及 USD 根节点的 <code>ArticulationRootAPI</code>（漏挂会退化成散装刚体）。</p>
+<p>口诀：URDF 骨架最通用，物理全靠 MJCF / USD 补。</p>
+</details>
+<h3 id="sp43">SP43 · 资产入库训练前必须过的五项自动体检是什么？</h3>
+<p>来源：<a href="lessons/14-assets-urdf-mjcf-usd.html">第 14 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① <strong>尺度单位</strong>（防毫米当米）；② <strong>质量下限</strong>（防零质量）；③ <strong>惯量正定与三角不等式</strong>（<span class="arithmatex">\(I_x+I_y\ge I_z\)</span>）；④ <strong>碰撞凸分解与关节限位</strong>；⑤ <strong>执行器与 <code>armature</code> 覆盖</strong>。</p>
+<p>口诀：尺度、质量、惯量、碰撞、执行器。</p>
+</details>
+<h3 id="sp44-isaac-lab-urdffilecfg-fix_base-collider_type">SP44 · Isaac Lab 用 <code>UrdfFileCfg</code> 导入四足机器人时，<code>fix_base</code> 和 <code>collider_type</code> 怎么设？</h3>
+<p>来源：<a href="lessons/14-assets-urdf-mjcf-usd.html">第 14 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>移动/腿足机器人 <code>fix_base=False</code>（固定底座臂才设 <code>True</code>）；非凸网格设 <code>collider_type="convex_decomposition"</code>，并开 <code>merge_fixed_joints=True</code> 减少无用刚体提速。</p>
+<p>口诀：臂定腿放，凹网凸分。</p>
+</details>
+<h3 id="sp45-pcgdr">SP45 · 程序化生成（PCG）和域随机化（DR）的本质区别是什么？</h3>
+<p>来源：<a href="lessons/15-procedural-generation.html">第 15 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>DR</strong> 保持场景拓扑不变，只抖动摩擦、质量、光照等参数；<strong>PCG</strong> 用规则批量造结构完全不同的房间户型、厨房布局和地形课程，提供组合泛化。</p>
+<p>口诀：域随机换皮不换骨，程序化造千变屋。</p>
+</details>
+<h3 id="sp46">SP46 · 程序化生成的桌面场景入库前必须过哪四道物理验收？</h3>
+<p>来源：<a href="lessons/15-procedural-generation.html">第 15 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 几何不穿模（最小中心距 / AABB）；② 物理静置稳定（落稳后漂移 <code>&lt; 2 mm</code>）；③ 机械臂工作空间可达；④ 脚本专家或运动规划至少能解通一条轨迹。</p>
+<p>口诀：不穿、站稳、够得着、解得通。</p>
+</details>
+<h3 id="sp47-isaac-lab-curriculumtrue">SP47 · 为什么 Isaac Lab 地形生成要开 <code>curriculum=True</code>？</h3>
+<p>来源：<a href="lessons/15-procedural-generation.html">第 15 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>让 4096 个环境从平地/低台阶起步，机器人走远后自动升档到高台阶/碎石；一开始全放最高难度会导致探索全失败、梯度信号为零。</p>
+<p>口诀：由浅入深升地形，课程学习不卡死。</p>
+</details>
+<h3 id="sp48-3d">SP48 · 文生/图生 3D 模型到可仿真资产要补哪几步？</h3>
+<p>来源：<a href="lessons/16-ai-asset-generation.html">第 16 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 尺度归一化（VLM 估尺寸）；② CoACD 凸分解保凹槽；③ 按体积×填充率×材料密度算质量惯量；④ 用 Articulate-Anything / URDFormer 自动标出可动铰接轴与限位。</p>
+<p>口诀：3D 生成只给皮，尺度凸分密度补。</p>
+</details>
+<h3 id="sp49-ai">SP49 · AI 资产最常见的"看着对、物理不对"是什么？怎么自动拦？</h3>
+<p>来源：<a href="lessons/16-ai-asset-generation.html">第 16 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>底面不平/质心偏出支撑多边形导致静置倾倒、按实心算质量离谱、铰链轴反向穿模。自动丢进 MuJoCo 静置 1 s，测四元数倾角 <code>&gt; 15°</code> 直接打回。</p>
+<p>口诀：松手不倒才入库。</p>
+</details>
+<h3 id="sp50-16-ai-24-real2sim-26-rsi">SP50 · 第 16 章 AI 资产、第 24 章 real2sim、第 26 章 RSI 的边界是什么？</h3>
+<p>来源：<a href="lessons/16-ai-asset-generation.html">第 16 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>第 16 章求<strong>多样性</strong>（为训练批量造新物体）；第 24 章求<strong>忠实还原</strong>（为评测/孪生复刻特定真工位）；第 26 章求<strong>自改进闭环</strong>（让策略自己出题自练）。</p>
+<p>口诀：训练求多十六章，评测求准二四章。</p>
+</details>
+<h2 id="nvidia-1720">应用篇：NVIDIA 栈、大规模训练与运控（第 17–20 章）</h2>
+<h3 id="sp51-nvidia-osmoosrf-isaac-automator">SP51 · 区分 NVIDIA OSMO、OSRF 和 Isaac Automator 各自是什么。</h3>
+<p>来源：<a href="lessons/17-nvidia-stack-workflows.html">第 17 章 第一、三、四步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>NVIDIA OSMO</strong>：开源云原生机器人工作流编排平台（on Kubernetes），用 YAML DAG 串联 SDG → 多卡训练 → 仿真评测。</li>
+<li><strong>OSRF</strong>：Open Source Robotics Foundation，维护 ROS 2 与 Gazebo 的开源基金会（不是 NVIDIA 工具）。</li>
+<li><strong>Isaac Automator</strong>：把 Isaac Sim / Lab 一键部署到 AWS / GCP / 阿里云的公有云脚本工具。</li>
+</ul>
+<p>口诀：ROS 基金会叫 OSRF，百卡流水 OSMO 编，公有云起机 Automator。</p>
+</details>
+<h3 id="sp52-isaac-lab-manager-based-direct">SP52 · Isaac Lab 的 Manager-based 和 Direct 两种任务写法怎么选？</h3>
+<p>来源：<a href="lessons/17-nvidia-stack-workflows.html">第 17 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>90% 团队协作与消融实验选 <strong>Manager-based</strong>（观测/奖励/随机化模块化，完美配合 Hydra 命令行覆写）；只有自定义多智能体或压榨极致性能时用 <strong>Direct</strong>。</p>
+<p>口诀：标准任务积木搭，Hydra 覆写不改码。</p>
+</details>
+<h3 id="sp53-osmo-dag-gpu-osmo">SP53 · 为什么 OSMO DAG 流水线能大幅提高多机集群 GPU 利用率？什么时候该上 OSMO？</h3>
+<p>来源：<a href="lessons/17-nvidia-stack-workflows.html">第 17 章 第三、四步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>DAG 按阶段动态申领与释放 GPU（4 卡 SDG → 8 卡训练 → 2 卡评测峰值仅 8 卡而非 14 卡），且自动传数据集产物。但只在 <strong>32 卡以上 + 有 K8s 运维团队</strong> 时才上；1–8 卡用 Docker + Hydra / Isaac Automator，高校超算用 SLURM。</p>
+<p>口诀：小队 Automator / SLURM 轻，百卡流水 OSMO 灵。</p>
+</details>
+<h3 id="sp54-isaac-lab-physx-newton-mujoco">SP54 · Isaac Lab 从 PhysX 切到 Newton / MuJoCo 后端时，第一大暗坑是什么？</h3>
+<p>来源：<a href="lessons/18-nvidia-stack-pitfalls.html">第 18 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>关节顺序不同</strong>：PhysX 按 BFS 广度优先排，MuJoCo / Newton 按 DFS 深度优先排。跨后端必须按<strong>关节名称</strong>对观测和动作做双向重排映射。</p>
+<p>口诀：跨端切忌硬下标，BFS 转 DFS 按名排。</p>
+</details>
+<h3 id="sp55-physx-gpu-buffer-overflow-10">SP55 · 遇到 PhysX GPU buffer overflow 或吞吐暴跌 10× 时，第一检查项分别是什么？</h3>
+<p>来源：<a href="lessons/18-nvidia-stack-pitfalls.html">第 18 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>buffer overflow</strong>：调大 <code>PhysxCfg.gpu_max_rigid_contact_count</code> 与 <code>gpu_found_lost_pairs_capacity</code>。</li>
+<li><strong>吞吐暴跌</strong>：检查是否误用逐环境 <code>CameraCfg</code> 而非 <code>TiledCameraCfg</code>、<code>render_interval</code> 是否等于 <code>decimation</code>、以及 <code>use_fabric=True</code>。</li>
+</ul>
+<p>口诀：溢出加槽，掉帧看铺与 Fabric。</p>
+</details>
+<h3 id="sp56-isaac-lab">SP56 · Isaac Lab 性能慢怎么科学定位瓶颈？</h3>
+<p>来源：<a href="lessons/18-nvidia-stack-pitfalls.html">第 18 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>用 <code>nsys profile --trace=cuda,nvtx</code> 录制几十步 CUDA 时间线，一眼看清每步时间花在 PhysX step、TiledCamera 渲染还是 PyTorch PPO 反传。</p>
+<p>口诀：慢了别猜跑 nsys，一眼揪出真元凶。</p>
+</details>
+<h3 id="sp57-env-fps">SP57 · 大规模并行仿真的等效 env FPS 公式是什么？渲染占比高时怎么解？</h3>
+<p>来源：<a href="lessons/19-large-scale-training.html">第 19 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><span class="arithmatex">\(\text{FPS} = N_{\text{env}} / (\text{decimation}\cdot T_{\text{phys}} + T_{\text{render}} + T_{\text{policy}})\)</span>。开 RTX 路径追踪后渲染可占 95% 时间；解法是用低分辨率平铺光栅化或两阶段 Teacher（无渲染）→ Student（少步视觉蒸馏）。</p>
+<p>口诀：四千并发两分走，一开光追九成画。</p>
+</details>
+<h3 id="sp58-gpu">SP58 · 为什么 GPU 并行一夜解决了四足走路，却没直接解决桌面操作？</h3>
+<p>来源：<a href="lessons/19-large-scale-training.html">第 19 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>四足运控是低维本体输入（零渲染）+ 稠密奖励 + 规律足地接触，瓶颈在采样速度；桌面操作是高维视觉 + 极度稀疏奖励 + 精细易失真接触，单纯拉高 FPS 撞不出解，需靠示范增殖 + 模仿/VLA。</p>
+<p>口诀：运控吃量操作吃质，瓶颈不同莫硬搬。</p>
+</details>
+<h3 id="sp59-isaac-lab-ddp">SP59 · Isaac Lab 多卡 DDP 怎么扩展总并发环境数？</h3>
+<p>来源：<a href="lessons/19-large-scale-training.html">第 19 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>用 <code>torch.distributed.run --nproc_per_node=8 ... --distributed --num_envs 4096</code>，每张卡独立跑 4096 环境（共 32,768 并发），梯度经 NCCL 同步。</p>
+<p>口诀：单卡吃满再多卡，环境总数线性乘。</p>
+</details>
+<h3 id="sp60">SP60 · 运控仿真环境的标准六件套是什么？</h3>
+<p>来源：<a href="lessons/20-locomotion-simulation.html">第 20 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 物理 200–500 Hz + 策略 50 Hz（<code>decimation</code>）；② 动作输出关节角偏移 <span class="arithmatex">\(\Delta q\)</span> 走底层 PD；③ 地形课程；④ 真机可测观测 + 噪声；⑤ 摔倒即终止；⑥ 动作跟踪用 RSI 参考状态初始化。</p>
+<p>口诀：物理高频策略五零，动作出角不出力。</p>
+</details>
+<h3 id="sp61">SP61 · 为什么运控仿真必须加观测噪声与动作平滑惩罚？</h3>
+<p>来源：<a href="lessons/20-locomotion-simulation.html">第 20 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>编码器与速度噪声经 PD 微分项放大后会引发剧烈电机力矩抖动（实测 <code>0.03 rad</code> 噪声让力矩抖动飙升 36%），上真机会震坏减速器或过热保护；加噪与罚 <code>action_rate_l2</code> 可提前压死抖动。</p>
+<p>口诀：观测必加真实噪，力矩平滑防震机。</p>
+</details>
+<h3 id="sp62-reward-hacking">SP62 · 举出三种运控仿真常见 Reward Hacking（作弊）及堵法。</h3>
+<p>来源：<a href="lessons/20-locomotion-simulation.html">第 20 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 贴地蹭滑 → 加 <code>feet_air_time</code> 腾空奖励与滑移惩罚；② 开局自杀避负分 → 设正向存活奖或总奖非负；③ 膝盖反折 → 严格设关节限位与限位惩罚。</p>
+<p>口诀：奖高莫喜先看片，腾空限位堵空子。</p>
+</details>
+<h2 id="2128">应用篇：跨越差距与系统决策（第 21–28 章）</h2>
+<h3 id="sp63-sim2sim">SP63 · 为什么上真机前必须先跑 sim2sim？怎么定放行门槛？</h3>
+<p>来源：<a href="lessons/21-sim2sim.html">第 21 章 第一、三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>用独立物理引擎（如 Isaac Lab → MuJoCo）零硬件风险筛掉钻单引擎空子的策略。常见门槛：开环/PD 轨迹 RMSE <code>&lt; 0.05 rad</code>、闭环成功率掉点 <code>&lt; 10 pp</code>、抗外力扰动不摔。</p>
+<p>口诀：轨迹误差控三度，双端稳走才上路。</p>
+</details>
+<h3 id="sp64-sim2sim">SP64 · sim2sim 对不上时按哪五个来源排查？</h3>
+<p>来源：<a href="lessons/21-sim2sim.html">第 21 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 关节索引顺序（BFS vs DFS）；② 执行器公式与隐式/显式差；③ 接触刚度与摩擦锥；④ 步长与 <code>decimation</code>；⑤ 资产转换丢失的 <code>armature</code> / 碰撞体。</p>
+<p>口诀：悬空先对名与驱，落地再查锥与步。</p>
+</details>
+<h3 id="sp65-rmse">SP65 · 跨引擎比对不同物理步长的轨迹时，如何计算 RMSE？</h3>
+<p>来源：<a href="lessons/21-sim2sim.html">第 21 章 代码对照</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>必须把两个引擎的轨迹采样到<strong>统一的控制时间网格</strong>（如 50 Hz）上逐点相减求均方根误差，不能按物理步索引直接相减。</p>
+<p>口诀：同频对齐时间轴，再算轨迹均方根。</p>
+</details>
+<h3 id="sp66-dr">SP66 · 为什么域随机化（DR）范围太宽反而会害死真机表现？最优做法是什么？</h3>
+<p>来源：<a href="lessons/22-sim2real.html">第 22 章 第一、二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>太宽迫使策略兼容不现实的极端值，学成僵硬保守的妥协解。最优闭环是<strong>先做最小系统辨识定准真机中心值（第 23 章），再围绕中心开窄 DR 或用 ADR 自动外扩</strong>。</p>
+<p>口诀：先辨中心再窄扩，ADR 随能自动长。</p>
+</details>
+<h3 id="sp67-90-30">SP67 · 拿到"仿真 90%、真机 30%"的结果，按什么五步顺序诊断？</h3>
+<p>来源：<a href="lessons/22-sim2real.html">第 22 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 接口与通信延迟；② 传感器外参/深度空洞/IMU 符号；③ 执行器 <code>armature</code> 与力矩饱和；④ 接触摩擦与资产几何；⑤ DR 是否过宽致策略保守。</p>
+<p>口诀：接口观测驱触宽。</p>
+</details>
+<h3 id="sp68-adr">SP68 · ADR（自动域随机化）的核心机制是什么？</h3>
+<p>来源：<a href="lessons/22-sim2real.html">第 22 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>从极窄范围起步，定期测边界任务达标率；达标就把该参数上下界往外扩一小格、不达标就缩回，让鲁棒性随策略变强自动生长。</p>
+<p>口诀：边界达标往外扩，不达标就退一格。</p>
+</details>
+<h3 id="sp69-real2sim">SP69 · real2sim 系统辨识应该按什么优先级辨识参数？</h3>
+<p>来源：<a href="lessons/23-real2sim-sysid.html">第 23 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>先直接测量<strong>延迟与质量</strong>，再用空载激励辨识<strong>阻尼 <code>damping</code>、反射惯量 <code>armature</code>、静摩擦 <code>frictionloss</code></strong>，最后才碰接触摩擦与刚度。</p>
+<p>口诀：先量延迟重，阻尼惯量摩擦跟。</p>
+</details>
+<h3 id="sp70-armature">SP70 · 为什么恒速运动辨识不出 <code>armature</code>？激励轨迹怎么设计？</h3>
+<p>来源：<a href="lessons/23-real2sim-sysid.html">第 23 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>恒速时 <span class="arithmatex">\(\ddot{q}=0\)</span>，方程里的惯量项乘以 0 消失；必须用<strong>多频傅里叶正弦叠加</strong>（持续激励 PE），同时激发大位移/大速度（测摩擦阻尼）和大加速度（测惯量）。</p>
+<p>口诀：恒速测不出惯量，多频正弦才激励。</p>
+</details>
+<h3 id="sp71-armature">SP71 · 单关节里连杆惯量与 <code>armature</code> 线性耦合怎么处理？</h3>
+<p>来源：<a href="lessons/23-real2sim-sysid.html">第 23 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>两者在方程里直接相加无法分开辨识；工程上固定 CAD 算出的连杆惯量 <span class="arithmatex">\(I_{\text{link}}\)</span>，把剩余等效惯量全部归入 <code>armature</code> 拟合。</p>
+<p>口诀：耦合参数定一个，残差全归反射惯。</p>
+</details>
+<h3 id="sp72-20252026-real2sim">SP72 · 2025–2026 年 real2sim 场景重建开源工作流分哪三大范式？</h3>
+<p>来源：<a href="lessons/24-real2sim-scene.html">第 24 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① <strong>3DGS 外观替换型</strong>（SimplerEnv、PolaRiS、NuRec，最适合视觉评测/导航）；② <strong>视频→可编辑物理 USD 型</strong>（SimFoundry、Real2Sim-Anything，支持数字表亲增广训练）；③ <strong>Agent 多物理软体型</strong>（RoboSimStudio、PhysTwin）。</p>
+<p>口诀：高斯换皮、视频出 USD、代理多物理。</p>
+</details>
+<h3 id="sp73-real2sim">SP73 · 单工位扫描建好的 real2sim 场景，适合训练还是评测？怎么才能拿来训练？</h3>
+<p>来源：<a href="lessons/24-real2sim-scene.html">第 24 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>单工位孪生极适合做<strong>离线评测裁判</strong>，但直接训练会过拟合该工位；必须叠加<strong>数字表亲（Digital Cousins）</strong>对几何、材质和摆放做增广，才能用于训练。</p>
+<p>口诀：单景建好当裁判，要进训练扩表亲。</p>
+</details>
+<h3 id="sp74-10-cm-real2sim-2-cm-3d-iou">SP74 · 10 cm 物体 real2sim 重建中心偏移 2 cm 时，3D IoU 掉到多少？意味着什么？</h3>
+<p>来源：<a href="lessons/24-real2sim-scene.html">第 24 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>3D IoU 掉到 <strong><code>0.667</code></strong>（跌破 <code>0.70</code> 门槛），夹爪极易撞偏杯沿；精细抓取的 real2sim 几何对齐误差必须控制在毫米级。</p>
+<p>口诀：视觉走高斯，碰撞走简网，中心误差控毫米。</p>
+</details>
+<h3 id="sp75">SP75 · 为什么仿真评测中"排序对"比"绝对值对"重要得多？</h3>
+<p>来源：<a href="lessons/25-eval-credibility.html">第 25 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>评测的核心任务是选模型、做消融和定发布门禁；只要强弱策略单调排序一致，系统性偏高 12% 依然是好裁判；均值准但排反强弱会把团队带进死胡同。</p>
+<p>口诀：偏高十点还能用，强弱排反全白费。</p>
+</details>
+<h3 id="sp76-mmrv">SP76 · 什么是 MMRV？工程上仿真评测裁判的及格线是多少？</h3>
+<p>来源：<a href="lessons/25-eval-credibility.html">第 25 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>Mean Maximum Rank Violation</strong>：对每个策略取所有被仿真排反的对手中真机分差最大者再求平均，越接近 0 越好。一般要求在 6–10 个真机锚点策略上 <strong>Pearson <span class="arithmatex">\(r \ge 0.85\)</span> 且 <span class="arithmatex">\(\text{MMRV} \le 0.08\)</span></strong>。</p>
+<p>口诀：锚点策略先验秤，相关过八五、违背近于零。</p>
+</details>
+<h3 id="sp77-simplerenv-visual-matching-vm-variant-aggregation-va">SP77 · SimplerEnv 的 Visual Matching (VM) 和 Variant Aggregation (VA) 分别做什么？</h3>
+<p>来源：<a href="lessons/25-eval-credibility.html">第 25 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>VM</strong> 把真机背景图贴进仿真并调齐纹理，追求画面贴近特定真机工位；<strong>VA</strong> 在多种光照、背景和干扰物变体上取平均成功率，评估策略的整体相对强弱。</p>
+<p>口诀：VM 贴真景，VA 均变体。</p>
+</details>
+<h3 id="sp78-rsi">SP78 · 仿真在机器人 RSI（递归自改进）闭环里扮演哪四个角色？</h3>
+<p>来源：<a href="lessons/26-rsi-simulation.html">第 26 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 自动出题造环境（RoboGen / GenSim）；② LLM 写奖励与随机化（Eureka / DrEureka）；③ 大规模自练与成功轨迹筛选；④ 离线评测裁判决定晋级。</p>
+<p>口诀：出题、写奖、自练、当裁判。</p>
+</details>
+<h3 id="sp79-rsi-rsi">SP79 · 什么是 RSI 的"真机增益保持率"？为什么未校准仿真里跑多轮 RSI 极易自嗨？</h3>
+<p>来源：<a href="lessons/26-rsi-simulation.html">第 26 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><span class="arithmatex">\(\text{Retention} = \Delta\text{Real} / \Delta\text{Sim}\)</span>。按古德哈特定律，多轮强优化会专门放大仿真相对真机的误差项（实测未校准保持率仅 <code>29.9%</code>，校准后升至 <code>85.7%</code>）。</p>
+<p>口诀：闭环越快越怕偏，古德哈特放大镜。</p>
+</details>
+<h3 id="sp80-rsi">SP80 · 防止 RSI 仿真闭环自嗨的三条工程铁律是什么？</h3>
+<p>来源：<a href="lessons/26-rsi-simulation.html">第 26 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 每 <span class="arithmatex">\(K\)</span> 轮必须做真机锚点核验，保持率 <code>&lt; 40%</code> 自动熔断重校；② 双引擎同时涨分才晋级；③ 微调始终混入真机回流数据做锚定。</p>
+<p>口诀：校准双擎加熔断，真机保持率定输赢。</p>
+</details>
+<h3 id="sp81">SP81 · 生成式世界模型造机器人数据有哪四种形态？哪一种最稳最先落地？</h3>
+<p>来源：<a href="lessons/27-world-model-data.html">第 27 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① <strong>外观迁移</strong>（Cosmos-Transfer，仿真出精确动作、WM 换真实画质——<strong>最稳最先落地</strong>）；② <strong>神经轨迹 + IDM</strong>（DreamGen）；③ <strong>当交互环境 / 裁判</strong>（Veo / Dreamer 4）；④ <strong>自生成自训练</strong>（EVO-WAM）。</p>
+<p>口诀：外观迁移最先稳，神经轨迹扩新招。</p>
+</details>
+<h3 id="sp82">SP82 · 怎么自动筛掉生成式世界模型数据里的物理幻觉？</h3>
+<p>来源：<a href="lessons/27-world-model-data.html">第 27 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>三重筛子：① <strong>IDM 反推伪动作 + 物理前向回放一致性</strong>（误差超阈直接踢掉）；② <strong>VLM 判官</strong>查穿模、物体消失与任务完成；③ <strong>运动学速度与限位可行性</strong>检查。</p>
+<p>口诀：IDM 回放验物理，VLM 判官查穿模。</p>
+</details>
+<h3 id="sp83-90">SP83 · 为什么生成式世界模型数据占比过高（如 90%）反而会出现真机成功率拐点？</h3>
+<p>来源：<a href="lessons/27-world-model-data.html">第 27 章 第四步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>世界模型本身存在系统动力学偏差与残余幻觉；占比适中（如 50%–70%）能扩充长尾视觉与语义覆盖，超过拐点后会淹没真机锚点数据，把策略带偏。</p>
+<p>口诀：仿真出骨模型换皮，占比过线必拐弯。</p>
+</details>
+<h3 id="sp84">SP84 · 决定"真机 / 物理仿真 / 世界模型"三源分工的两个正交维度是什么？</h3>
+<p>来源：<a href="lessons/28-sim-data-decision.html">第 28 章 第一步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p><strong>物理精度需求 × 视觉与场景多样性需求</strong>：物理仿真垄断高动力学精度与廉价试错；世界模型补高视觉多样性与长尾；真机数据锚定精细接触与最终验证。</p>
+<p>口诀：精度多样性两根轴，三源数据各守关。</p>
+</details>
+<h3 id="sp85">SP85 · 腿足运控、刚性抓取、灵巧手、开放导航四类任务的典型三源配比起点是多少？</h3>
+<p>来源：<a href="lessons/28-sim-data-decision.html">第 28 章 第二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>腿足运控</strong>：真机 5% / 物理仿真 95% / 世界模型 0%；</li>
+<li><strong>刚性抓取</strong>：真机 35% / 物理仿真 45% / 世界模型 20%；</li>
+<li><strong>灵巧手</strong>：真机 65% / 物理仿真 25% / 世界模型 10%；</li>
+<li><strong>开放导航</strong>：真机 20% / 物理仿真 40% / 世界模型 40%。</li>
+</ul>
+<p>口诀：运控九五靠物理，灵巧六五真机扛。</p>
+</details>
+<h3 id="sp86-35-90-roi">SP86 · 新建 3–5 人仿真团队，前 90 天按 ROI 最高应该先干哪三件事？</h3>
+<p>来源：<a href="lessons/28-sim-data-decision.html">第 28 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>① 第 1–30 天：把真机资产体检 + 系统辨识 + sim2sim 跑通；② 第 31–60 天：建经真机校准（MMRV <code>&lt; 0.08</code>）的离线 SIL 评测裁判；③ 第 61–90 天：再打通数据增殖（Mimic + 外观迁移）工厂。</p>
+<p>口诀：建队先立真裁判，再开数据大工厂。</p>
+</details>
+<hr />
+<h2 id="_2">已掌握</h2>
+<p>（暂无）</p>
+</main>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

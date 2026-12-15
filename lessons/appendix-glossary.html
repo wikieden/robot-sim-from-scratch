@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>附录 · 缩写与术语表 · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="附录 · 缩写与术语表 · 《机器人仿真：从基本算法到应用》：从业内主流仿真产品全景（MuJoCo、Isaac Sim / Lab、Newton、Genesis、Gazebo、Drake……）讲起，前半本把仿真器一步里算的基本算法逐块拆开（积分器、多体动力学 RNEA/CRBA/ABA、碰撞检测 GJK/EPA/CCD、接触摩擦、求解器 PGS/TGS/Newton、约束 XPBD、柔体">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-glossary.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="附录 · 缩写与术语表 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="附录 · 缩写与术语表 · 《机器人仿真：从基本算法到应用》：从业内主流仿真产品全景（MuJoCo、Isaac Sim / Lab、Newton、Genesis、Gazebo、Drake……）讲起，前半本把仿真器一步里算的基本算法逐块拆开（积分器、多体动力学 RNEA/CRBA/ABA、碰撞检测 GJK/EPA/CCD、接触摩擦、求解器 PGS/TGS/Newton、约束 XPBD、柔体">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-glossary.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="附录 · 缩写与术语表 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="附录 · 缩写与术语表 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="附录 · 缩写与术语表 · 《机器人仿真：从基本算法到应用》：从业内主流仿真产品全景（MuJoCo、Isaac Sim / Lab、Newton、Genesis、Gazebo、Drake……）讲起，前半本把仿真器一步里算的基本算法逐块拆开（积分器、多体动力学 RNEA/CRBA/ABA、碰撞检测 GJK/EPA/CCD、接触摩擦、求解器 PGS/TGS/Newton、约束 XPBD、柔体">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>附录 · 缩写与术语表</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（总监视角）</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
+<h1 id="_1">附录 · 缩写与术语表</h1>
+<blockquote>
+<p>用途：讲义里遇到缩写，先查这一页。整理日期 2026-12-14（大纲阶段，同日按重排后的 27 章更新，后加第 27 章生成式世界模型数据、共 28 章；第 1 章写完后核对了第 1 章出现的条目）。<br />
+写法：缩写 = 英文全称（逐词拆开的中文意思）；"第一次出现"现在按大纲预计的章填，写正文时逐条核对。同一缩写的全称和其他书保持一致。</p>
+</blockquote>
+<h2 id="_2">仿真与迁移</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sim2real</td>
+<td>simulation to reality</td>
+<td>仿真 / 到 / 真机：把仿真里训好的策略搬到真机</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>real2sim</td>
+<td>reality to simulation</td>
+<td>真机 / 到 / 仿真：把真实场景、物体和参数搬进仿真</td>
+<td>第 23 章</td>
+</tr>
+<tr>
+<td>sim2sim</td>
+<td>simulation to simulation</td>
+<td>在另一个仿真器里再跑一遍，检查策略是不是只适应了某个引擎的毛病</td>
+<td>第 21 章</td>
+</tr>
+<tr>
+<td>DR</td>
+<td>Domain Randomization</td>
+<td>域 / 随机化：每局随机换一套物理或视觉参数</td>
+<td>第 15 章</td>
+</tr>
+<tr>
+<td>ADR</td>
+<td>Automatic Domain Randomization</td>
+<td>自动 / 域 / 随机化：按策略表现自动扩大随机化范围</td>
+<td>第 22 章</td>
+</tr>
+<tr>
+<td>sysid</td>
+<td>system identification</td>
+<td>系统 / 辨识：用真机数据反推仿真参数</td>
+<td>第 23 章</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td>Recursive Self-Improvement</td>
+<td>递归 / 自我 / 改进</td>
+<td>第 26 章</td>
+</tr>
+<tr>
+<td>3DGS</td>
+<td>3D Gaussian Splatting</td>
+<td>三维 / 高斯 / 泼溅：用一堆三维高斯球重建场景并快速渲染</td>
+<td>第 24 章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">引擎、产品与格式</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MuJoCo</td>
+<td>Multi-Joint dynamics with Contact</td>
+<td>多关节 / 动力学 / 带接触：Google DeepMind 维护的开源物理引擎</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>MJX</td>
+<td>MuJoCo XLA</td>
+<td>用 JAX 写的 MuJoCo，能在 GPU / TPU 上批量跑；XLA = Accelerated Linear Algebra（加速 / 线性代数）</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>MJCF</td>
+<td>MuJoCo Format</td>
+<td>MuJoCo 的 XML 模型格式</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>URDF</td>
+<td>Unified Robot Description Format</td>
+<td>统一 / 机器人 / 描述 / 格式：ROS 生态的机器人 XML 描述</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>USD</td>
+<td>Universal Scene Description</td>
+<td>通用 / 场景 / 描述：Isaac Sim / Isaac Lab、Newton 用的场景格式</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>SDF（格式）</td>
+<td>Simulation Description Format</td>
+<td>仿真 / 描述 / 格式：Gazebo 的世界与模型格式（和下面的有符号距离场同名，看上下文）</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>PhysX</td>
+<td>（NVIDIA 物理引擎的产品名，不是缩写）</td>
+<td>Isaac Sim / Isaac Lab 默认的物理后端</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>ROS 2</td>
+<td>Robot Operating System 2</td>
+<td>机器人 / 操作 / 系统 第 2 代</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>LTS</td>
+<td>Long-Term Support</td>
+<td>长期 / 支持：有较长维护期的发行版</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Graphics Processing Unit</td>
+<td>图形 / 处理 / 单元</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>MJWarp</td>
+<td>MuJoCo Warp</td>
+<td>用 NVIDIA Warp 写的 MuJoCo，面向 NVIDIA GPU 批量仿真，NVIDIA 与 Google DeepMind 共同维护</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>EOL</td>
+<td>End of Life</td>
+<td>生命 / 终止：发行版不再维护</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>SDG</td>
+<td>Synthetic Data Generation</td>
+<td>合成 / 数据 / 生成：Isaac Sim 里批量造带标注的训练数据</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>TGS</td>
+<td>Temporal Gauss-Seidel</td>
+<td>时间 / 高斯–赛德尔：PhysX 的默认求解器</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>ODE</td>
+<td>Open Dynamics Engine</td>
+<td>开放 / 动力学 / 引擎：Webots 内置（改过）的物理引擎</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>DART</td>
+<td>Dynamic Animation and Robotics Toolkit</td>
+<td>动态 / 动画 / 与机器人 / 工具包：Gazebo Sim 随 gz-physics 发布的物理插件</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>TPE</td>
+<td>Trivial Physics Engine</td>
+<td>简易 / 物理 / 引擎：Gazebo Sim 自带的简化物理插件</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>UE</td>
+<td>Unreal Engine</td>
+<td>虚幻引擎：CARLA 用的游戏引擎（UE5.8 / UE4.26 两条线）</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>VLN</td>
+<td>Vision-and-Language Navigation</td>
+<td>视觉 / 与语言 / 导航</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>OSMO</td>
+<td>NVIDIA OSMO</td>
+<td>NVIDIA 开源的云原生机器人工作流编排与批量调度平台（基于 Kubernetes），用于大规模调度 Isaac Sim / Lab 训练、SDG 与评测</td>
+<td>第 17 章</td>
+</tr>
+<tr>
+<td>OSRF</td>
+<td>Open Source Robotics Foundation</td>
+<td>开源 / 机器人 / 基金会（常称 Open Robotics），维护 ROS / ROS 2 与 Gazebo；注意与 NVIDIA OSMO 区分</td>
+<td>第 17 章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_4">基本算法</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RK4</td>
+<td>4th-order Runge–Kutta</td>
+<td>四阶龙格–库塔积分（两位数学家的姓）</td>
+<td>第 2 章</td>
+</tr>
+<tr>
+<td>RNEA</td>
+<td>Recursive Newton–Euler Algorithm</td>
+<td>递归 / 牛顿–欧拉 / 算法：逆动力学，给运动求力矩</td>
+<td>第 3 章</td>
+</tr>
+<tr>
+<td>ABA</td>
+<td>Articulated Body Algorithm</td>
+<td>关节体 / 算法：正动力学，给力矩求加速度，复杂度随关节数线性增长</td>
+<td>第 3 章</td>
+</tr>
+<tr>
+<td>CRBA</td>
+<td>Composite Rigid Body Algorithm</td>
+<td>组合 / 刚体 / 算法：求关节空间质量矩阵</td>
+<td>第 3 章</td>
+</tr>
+<tr>
+<td>AABB</td>
+<td>Axis-Aligned Bounding Box</td>
+<td>轴对齐 / 包围盒</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>BVH</td>
+<td>Bounding Volume Hierarchy</td>
+<td>包围体 / 层次结构</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>GJK</td>
+<td>Gilbert–Johnson–Keerthi</td>
+<td>三位提出者的姓：算两个凸体距离 / 是否相交</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>EPA</td>
+<td>Expanding Polytope Algorithm</td>
+<td>扩张 / 多面体 / 算法：GJK 判定相交后求穿透深度</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>SAT</td>
+<td>Separating Axis Theorem</td>
+<td>分离轴 / 定理</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>SDF</td>
+<td>Signed Distance Field</td>
+<td>有符号 / 距离 / 场：空间每点到表面的距离，里面为负</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>LCP</td>
+<td>Linear Complementarity Problem</td>
+<td>线性 / 互补 / 问题：硬接触的经典写法，"要么有间隙、要么有压力，二者不同时非零"</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>NCP</td>
+<td>Nonlinear Complementarity Problem</td>
+<td>非线性 / 互补 / 问题：摩擦锥不线性化时的写法</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>PGS</td>
+<td>Projected Gauss–Seidel</td>
+<td>投影 / 高斯–赛德尔：逐个接触迭代求解再投影回可行域（Isaac Lab 文档写作 Projective Gauss-Seidel）</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>CG</td>
+<td>Conjugate Gradient</td>
+<td>共轭 / 梯度</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>PBD / XPBD</td>
+<td>Position Based Dynamics / Extended PBD</td>
+<td>基于位置的动力学 / 扩展版（加了柔度，结果不随迭代次数和步长漂）</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>FEM</td>
+<td>Finite Element Method</td>
+<td>有限 / 元 / 方法</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>MPM</td>
+<td>Material Point Method</td>
+<td>物质 / 点 / 方法：粒子带物理量、背景网格算力</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>SPH</td>
+<td>Smoothed Particle Hydrodynamics</td>
+<td>光滑 / 粒子 / 流体动力学</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>VBD</td>
+<td>Vertex Block Descent</td>
+<td>顶点 / 块 / 下降：Newton 里把布料、柔体、刚体放在一次求解里的求解器（Newton README L31）</td>
+<td>第 1 章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">控制与传感</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PD</td>
+<td>Proportional-Derivative</td>
+<td>比例 / 微分：按位置误差和速度误差出力矩的控制器</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>IMU</td>
+<td>Inertial Measurement Unit</td>
+<td>惯性 / 测量 / 单元：加速度计 + 陀螺仪</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>Reinforcement Learning</td>
+<td>强化 / 学习</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>SR</td>
+<td>Success Rate</td>
+<td>成功率</td>
+<td>第 25 章</td>
+</tr>
+<tr>
+<td>CMA-ES</td>
+<td>Covariance Matrix Adaptation Evolution Strategy</td>
+<td>协方差 / 矩阵 / 自适应 / 进化 / 策略：不用梯度的黑盒优化</td>
+<td>第 23 章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_6">生成式世界模型数据</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WM</td>
+<td>World Model</td>
+<td>世界 / 模型：给定当前观测和动作，预测下一步画面或状态的模型</td>
+<td>第 27 章</td>
+</tr>
+<tr>
+<td>WAM</td>
+<td>World Action Model</td>
+<td>世界 / 动作 / 模型：同时预测未来画面和动作的模型</td>
+<td>第 27 章</td>
+</tr>
+<tr>
+<td>IDM</td>
+<td>Inverse Dynamics Model</td>
+<td>逆 / 动力学 / 模型：看前后两帧，反推中间做了什么动作；给生成视频补动作标签</td>
+<td>第 27 章</td>
+</tr>
+<tr>
+<td>VLM</td>
+<td>Vision-Language Model</td>
+<td>视觉 / 语言 / 模型：这里当判官，筛生成视频是否完成任务、是否违反物理</td>
+<td>第 27 章</td>
+</tr>
+</tbody>
+</table>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_2">仿真与迁移</a><a href="#_3">引擎、产品与格式</a><a href="#_4">基本算法</a><a href="#_5">控制与传感</a><a href="#_6">生成式世界模型数据</a></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>
