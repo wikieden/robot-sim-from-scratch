@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">摩擦锥各向异性与 MuJoCo 软接触参数 solref</text>
+<text x="16.0" y="430.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">左：四棱锥金字塔在对角线 45° 虚高 √2 ≈ 1.414 倍 · 右：solref=(timeconst, dampratio) 控制穿透与回弹</text>
+<rect x="40.0" y="75.0" width="520.0" height="330.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="300.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">俯视切向力平面 (fx, fy)：圆锥 vs 四棱锥</text>
+<rect x="205.0" y="155.0" width="190.0" height="190.0" rx="0" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<circle cx="300.0" cy="250.0" r="95" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+<line x1="300.0" y1="250.0" x2="395.0" y2="250.0" stroke="#2563eb" stroke-width="2"/>
+<line x1="300.0" y1="250.0" x2="395.0" y2="155.0" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="403.0" y="254.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="start" font-weight="bold">0°: 1.00×</text>
+<text x="403.0" y="159.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#dc2626" text-anchor="start" font-weight="bold">45°: √2 = 1.414×</text>
+<text x="300.0" y="385.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">condim=3 无扭转摩擦（球自转不减速）；condim=4 1 s 刹停</text>
+<rect x="600.0" y="75.0" width="560.0" height="330.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="880.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">1 kg 方块从 0.5 m 落下：solref 实测穿透与回弹（mm）</text>
+<rect x="640.0" y="324.0" width="38.0" height="6.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="682.0" y="325.4" width="38.0" height="4.5" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="659.0" y="318.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#2563eb" text-anchor="middle" font-weight="bold">4.3</text>
+<text x="701.0" y="319.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#ea580c" text-anchor="middle" font-weight="bold">3.2</text>
+<text x="680.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">(0.005, 1.0)</text>
+<text x="680.0" y="366.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">硬·临界阻尼</text>
+<rect x="765.0" y="303.1" width="38.0" height="26.9" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="807.0" y="330.0" width="38.0" height="0.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="784.0" y="297.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#2563eb" text-anchor="middle" font-weight="bold">19.2</text>
+<text x="826.0" y="324.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#ea580c" text-anchor="middle" font-weight="bold">0.0</text>
+<text x="805.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">(0.020, 1.0)</text>
+<text x="805.0" y="366.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">默认软接触</text>
+<rect x="890.0" y="218.9" width="38.0" height="111.1" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="932.0" y="330.0" width="38.0" height="0.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="909.0" y="212.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#2563eb" text-anchor="middle" font-weight="bold">79.3</text>
+<text x="951.0" y="324.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#ea580c" text-anchor="middle" font-weight="bold">0.0</text>
+<text x="930.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">(0.080, 1.0)</text>
+<text x="930.0" y="366.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">过软下陷</text>
+<rect x="1015.0" y="318.5" width="38.0" height="11.5" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="1057.0" y="140.0" width="38.0" height="190.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1034.0" y="312.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#2563eb" text-anchor="middle" font-weight="bold">8.2</text>
+<text x="1076.0" y="134.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10" fill="#ea580c" text-anchor="middle" font-weight="bold">136.2</text>
+<text x="1055.0" y="352.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">(0.020, 0.2)</text>
+<text x="1055.0" y="366.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#334155" text-anchor="middle" font-weight="normal">欠阻尼弹跳</text>
+<text x="760.0" y="132.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">■ 蓝 = 最大穿透 (mm)    ■ 橙 = 回弹高度 (mm)</text>
+</svg>

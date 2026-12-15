@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">约束稳定化对比：无稳定化 · Baumgarte · XPBD · MuJoCo 闭链</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">只约束加速度会累积 182 mm 杆长漂移；Baumgarte 与 XPBD 位置修正把误差压低一个数量级</text>
+<rect x="90.0" y="98.9" width="110.0" height="211.1" rx="6" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="145.0" y="88.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">181.94 mm</text>
+<text x="145.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">无稳定化</text>
+<text x="145.0" y="351.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">(最大坐标单摆 5 s)</text>
+<rect x="305.0" y="278.0" width="110.0" height="32.0" rx="6" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="360.0" y="268.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ea580c" text-anchor="middle" font-weight="bold">19.86 mm</text>
+<text x="360.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">Baumgarte</text>
+<text x="360.0" y="351.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">(α=β=10 虚拟弹簧)</text>
+<rect x="520.0" y="251.4" width="110.0" height="58.6" rx="6" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="575.0" y="241.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">43.94 mm</text>
+<text x="575.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">XPBD 弹性</text>
+<text x="575.0" y="351.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">(compliance=1e-4)</text>
+<rect x="735.0" y="295.0" width="110.0" height="15.0" rx="6" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="790.0" y="285.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">4.55 mm</text>
+<text x="790.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">XPBD 刚性</text>
+<text x="790.0" y="351.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">(compliance=0)</text>
+<rect x="950.0" y="297.2" width="110.0" height="12.8" rx="6" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1005.0" y="287.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="middle" font-weight="bold">2.53 mm</text>
+<text x="1005.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">MuJoCo &lt;connect&gt;</text>
+<text x="1005.0" y="351.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#334155" text-anchor="middle" font-weight="normal">(闭链约束 1 s)</text>
+</svg>

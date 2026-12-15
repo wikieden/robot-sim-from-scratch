@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="420" viewBox="0 0 1220 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">碰撞检测流水线：宽相粗筛 → 窄相精确求接触</text>
+<text x="16.0" y="410.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">200 个凸多边形：19,900 总对 → 宽相 SAP 筛剩 143 对（砍 99.3%）→ 窄相 GJK/SAT 检出 104 碰撞</text>
+<rect x="40.0" y="110.0" width="220.0" height="80.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="150.0" y="138.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1. 场景物体 (N=200)</text>
+<text x="150.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">总两两配对 N(N-1)/2</text>
+<text x="150.0" y="170.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">= 19,900 对</text>
+<rect x="320.0" y="110.0" width="240.0" height="80.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="440.0" y="138.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 宽相 Broad Phase</text>
+<text x="440.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">AABB 包围盒 + SAP / BVH</text>
+<text x="440.0" y="170.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">筛剩 143 对（砍 99.3%）</text>
+<rect x="620.0" y="110.0" width="250.0" height="80.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="745.0" y="138.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">3. 窄相 Narrow Phase</text>
+<text x="745.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">GJK + EPA / SAT / SDF</text>
+<text x="745.0" y="170.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">精确输出 104 对接触</text>
+<rect x="930.0" y="110.0" width="240.0" height="80.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1050.0" y="138.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">4. 接触几何输出</text>
+<text x="1050.0" y="155.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">接触点 p · 法向 n · 穿透 d</text>
+<text x="1050.0" y="170.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">送入第 5–6 章接触求解器</text>
+<line x1="260.0" y1="150.0" x2="320.0" y2="150.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="320.0,150.0 312.1,154.2 312.1,145.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="560.0" y1="150.0" x2="620.0" y2="150.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="620.0,150.0 612.1,154.2 612.1,145.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="870.0" y1="150.0" x2="930.0" y2="150.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="930.0,150.0 922.1,154.2 922.1,145.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="40.0" y="250.0" width="520.0" height="120.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="300.0" y="298.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">凹网格怎么办？→ 凸分解（CoACD / V-HACD）</text>
+<text x="300.0" y="315.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">咖啡杯直接取凸包会把杯口封死；拆成多个小凸块后</text>
+<text x="300.0" y="330.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">每块都能走高效 GJK，又保留真实凹槽</text>
+<rect x="620.0" y="250.0" width="550.0" height="120.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<text x="895.0" y="298.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">高速薄板穿模怎么办？→ CCD 与推测接触（margin）</text>
+<text x="895.0" y="315.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">v=20 m/s, dt=0.01 s → 每步飞 0.20 m &gt; 板厚 0.01 m</text>
+<text x="895.0" y="330.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">margin=0 直接穿模；margin=0.08 / PhysX contact_offset 提前拦住</text>
+</svg>

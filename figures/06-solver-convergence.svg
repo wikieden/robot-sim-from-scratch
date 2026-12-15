@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">接触求解器收敛：PGS 迭代次数与三求解器对比</text>
+<text x="16.0" y="410.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">左：三层方块 LCP 随 PGS 迭代互补残差下降 · 右：MuJoCo 4 层方块在 10 次迭代下的残余抖动速度</text>
+<rect x="40.0" y="75.0" width="540.0" height="310.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="310.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">三层方块 LCP：PGS 接触力逼近 [29.43, 19.62, 9.81] N</text>
+<rect x="75.0" y="270.6" width="56.0" height="64.4" rx="5" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="103.0" y="262.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#0f172a" text-anchor="middle" font-weight="bold">9.8 N</text>
+<text x="103.0" y="356.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">1 步</text>
+<rect x="173.0" y="214.3" width="56.0" height="120.7" rx="5" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="201.0" y="206.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#0f172a" text-anchor="middle" font-weight="bold">18.4 N</text>
+<text x="201.0" y="356.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">3 步</text>
+<rect x="271.0" y="151.5" width="56.0" height="183.5" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="299.0" y="143.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#0f172a" text-anchor="middle" font-weight="bold">28.0 N</text>
+<text x="299.0" y="356.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">10 步</text>
+<rect x="369.0" y="141.9" width="56.0" height="193.1" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="397.0" y="133.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#0f172a" text-anchor="middle" font-weight="bold">29.4 N</text>
+<text x="397.0" y="356.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">30 步</text>
+<rect x="467.0" y="141.9" width="56.0" height="193.1" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="495.0" y="133.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#0f172a" text-anchor="middle" font-weight="bold">29.4 N</text>
+<text x="495.0" y="356.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">100 步</text>
+<line x1="65.0" y1="141.9" x2="560.0" y2="141.9" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="555.0" y="133.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#16a34a" text-anchor="end" font-weight="bold">理论底层支撑力 29.43 N</text>
+<rect x="620.0" y="75.0" width="540.0" height="310.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="890.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">MuJoCo 4 层堆叠（同等 iters=10）：残余抖动速度</text>
+<rect x="700.0" y="161.8" width="72.0" height="163.2" rx="5" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="736.0" y="151.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#ea580c" text-anchor="middle" font-weight="bold">0.0073 m/s</text>
+<text x="736.0" y="348.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">PGS</text>
+<text x="736.0" y="362.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">(一阶对偶)</text>
+<rect x="845.0" y="222.2" width="72.0" height="102.8" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="881.0" y="212.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="bold">0.0046 m/s</text>
+<text x="881.0" y="348.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">CG</text>
+<text x="881.0" y="362.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">(共轭梯度)</text>
+<rect x="990.0" y="319.0" width="72.0" height="6.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1026.0" y="309.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#16a34a" text-anchor="middle" font-weight="bold">0.0000 m/s</text>
+<text x="1026.0" y="348.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">Newton</text>
+<text x="1026.0" y="362.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">(二阶海森)</text>
+</svg>
