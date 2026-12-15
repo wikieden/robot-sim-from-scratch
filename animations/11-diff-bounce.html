@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 章 · 可微弹跳球梯度优化</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 11 章 · 可微仿真：梯度穿过物理，一步步命中目标高度</h1>
+<p class="sub">配套讲义：<a href="../lessons/11-differentiable-simulation.html">第 11 章 · 可微仿真：让梯度穿过物理引擎和接触</a>。看梯度下降如何利用平滑物理导数 ∂h/∂v₀，从初始猜测 v₀=1.2 收敛到精准命中目标高度 0.80 m。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 300"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">优化步</div><div class="v" id="sk">0</div></div>
+<div class="stat"><div class="l">初速度 v₀</div><div class="v" id="sv0">1.20 m/s</div></div>
+<div class="stat"><div class="l">0.5 s 后高度 h</div><div class="v" id="sh">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">左：光滑的 h(v₀) 曲线与红点顺切线爬坡；右：小球 0.5 s 抛物/弹跳轨迹精准落到虚线目标 0.80 m。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv'),TARGET=0.8;let v0,k;
+function simH(v){
+  let z=0.5,vel=v,dt=0.002;const traj=[z];
+  for(let i=0;i<250;i++){
+    const pen=-z,bp=Math.min(50,200*pen),sp=bp<50?Math.log1p(Math.exp(bp))/200:pen;
+    const sig=1/(1+Math.exp(-clamp(200*pen,-50,50)));
+    vel+=dt*(-9.81+2000*sp-15*vel*sig);z+=dt*vel;if(i%5===0)traj.push(z);
+  }
+  return{h:z,traj};
+}
+function draw(){
+  clear(sv);const cur=simH(v0);
+  el('rect',{x:10,y:10,width:320,height:280,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:350,y:10,width:320,height:280,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  txt('平滑目标曲线 h(v₀)',{x:170,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  txt('当前初速度下的轨迹 z(t)',{x:510,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  const pts=[];for(let v=0.5;v<=4.0;v+=0.15){const h=simH(v).h;pts.push(`${(40+(v-0.5)/3.5*260).toFixed(1)},${(260-clamp(h,0,1.4)/1.4*200).toFixed(1)}`)}
+  el('polyline',{points:pts.join(' '),fill:'none',stroke:'#2563eb','stroke-width':2.2},sv);
+  const ty=260-TARGET/1.4*200;
+  el('line',{x1:35,y1:ty,x2:310,y2:ty,stroke:'#16a34a','stroke-dasharray':'4 3'},sv);
+  el('line',{x1:375,y1:ty,x2:650,y2:ty,stroke:'#16a34a','stroke-dasharray':'4 3'},sv);
+  el('circle',{cx:40+(v0-0.5)/3.5*260,cy:260-clamp(cur.h,0,1.4)/1.4*200,r:6.5,fill:'#dc2626'},sv);
+  const tpts=cur.traj.map((z,i)=>`${(375+i/(cur.traj.length-1)*275).toFixed(1)},${(260-clamp(z,0,1.4)/1.4*200).toFixed(1)}`).join(' ');
+  el('polyline',{points:tpts,fill:'none',stroke:'#dc2626','stroke-width':2.4},sv);
+  $('sk').textContent=k;$('sv0').textContent=v0.toFixed(3)+' m/s';$('sh').textContent=cur.h.toFixed(4)+' m';
+}
+function reset(){k=0;v0=1.2;draw()}
+function next(){
+  if(k>=16)return false;
+  const eps=1e-3,g=(simH(v0+eps).h-simH(v0-eps).h)/(2*eps),h=simH(v0).h;
+  v0=clamp(v0-0.6*2*(h-TARGET)*g,0.5,4.0);k++;draw();return true;
+}
+setupPlayer({captureSeed:1,reset,next},350);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

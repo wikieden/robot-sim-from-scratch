@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 13 章 · 仿真器选型决策树</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 13 章 · 按任务与硬约束选主引擎 + 校验引擎</h1>
+<p class="sub">配套讲义：<a href="../lessons/13-simulator-selection.html">第 13 章 · 选型：对比表与按任务决策树</a>。依次走过六类典型具身任务，看决策树如何选定主引擎与 sim2sim 校验引擎。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">绿框=推荐主引擎，蓝框=sim2sim 交叉验证引擎。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+      ["腿足运控 (有 GPU)","Isaac Lab (PhysX/Newton)","MuJoCo 4.1","4096 并行 + 双引擎校验",0],
+      ["桌面视觉抓取 (RTX)","Isaac Lab (Isaac Sim)","MuJoCo 4.1","平铺光追 + Mimic 增殖",1],
+      ["叠衣服 / 铲沙子 (柔体)","Isaac Lab (Newton VBD/MPM)","Genesis World","原生多物理刚柔耦合",2],
+      ["移动导航 + ROS 2","Gazebo Sim","—","原生 ros_gz_bridge 联调",3],
+      ["Mac 本机算法原型","MuJoCo 4.1","—","无 CUDA 极速验证",4],
+      ["自动驾驶","CARLA (UE5)","—","城市交通与多传感",5]
+    ];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const nodes=["Isaac Lab\nPhysX/Newton","Isaac Lab\nRTX 视觉","Newton /\nGenesis","Gazebo Sim\nROS 2","MuJoCo 4.1\n本机 CPU","CARLA\n自动驾驶"];
+    nodes.forEach((n,i)=>{const x=16+i*109,hit=i===s[4];
+      el('rect',{x,y:135,width:100,height:88,rx:8,fill:hit?'#16a34a':'#e2e8f0',opacity:hit?1:.45},sv);
+      n.split('\n').forEach((ln,j)=>txt(ln,{x:x+50,y:172+j*18,'text-anchor':'middle',fill:hit?'#fff':'#475569','font-size':11,'font-weight':'bold'},sv));
+      el('line',{x1:340,y1:72,x2:x+50,y2:135,stroke:hit?'#16a34a':'#cbd5e1','stroke-width':hit?3:1.2},sv);
+    });
+    el('rect',{x:190,y:22,width:300,height:50,rx:8,fill:'#2563eb'},sv);
+    txt('当前需求：'+s[0],{x:340,y:52,'text-anchor':'middle',fill:'#fff','font-weight':'bold'},sv);
+    $('v1').textContent=s[0];$('v2').textContent=s[1];$('v3').textContent='校验: '+s[2];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

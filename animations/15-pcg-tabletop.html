@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 15 章 · 程序化桌面生成与验收</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 15 章 · 桌面随机摆放 + 碰撞与静置验收</h1>
+<p class="sub">配套讲义：<a href="../lessons/15-procedural-generation.html">第 15 章 · 程序化生成：批量造场景、地形、物体与任务</a>。逐步采样物体位置：越界或穿模（红）直接重采，安全且静置稳定（绿）入库。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">虚线大圆为机械臂可达工作空间（R=0.65 m）。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+      [1,[[280,150,1]],"已放 1/5","✓ 可达且不穿模"],
+      [2,[[280,150,1],[310,160,0]],"冲突重采","✗ 与物体 1 穿模"],
+      [3,[[280,150,1],[390,120,1]],"已放 2/5","✓ 安全间距通过"],
+      [4,[[280,150,1],[390,120,1],[560,80,0]],"越界重采","✗ 超出可达半径"],
+      [5,[[280,150,1],[390,120,1],[260,215,1],[380,210,1],[445,165,1]],"5/5 静置漂移 0.001 mm","✓ 全部验收通过"]
+    ];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  el('circle',{cx:340,cy:155,r:135,fill:'none',stroke:'#2563eb','stroke-dasharray':'5 4','stroke-width':2},sv);
+    txt('可达工作空间 R=0.65 m',{x:340,y:36,'text-anchor':'middle',class:'m',fill:'#2563eb'},sv);
+    s[1].forEach(([x,y,ok],i)=>{
+      el('rect',{x:x-18,y:y-18,width:36,height:36,rx:5,fill:ok?'#16a34a':'#dc2626',opacity:.85},sv);
+      txt(ok?'✓':'✗',{x,y:y+5,'text-anchor':'middle',fill:'#fff','font-weight':'bold'},sv);
+    });
+    $('v1').textContent='采样步 '+s[0];$('v2').textContent=s[2];$('v3').textContent=s[3];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

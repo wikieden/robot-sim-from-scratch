@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 · GPU 32 线程分支发散</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 12 章 · GPU 锁步执行：一人触发接触，全组 32 线程等</h1>
+<p class="sub">配套讲义：<a href="../lessons/12-gpu-parallelism.html">第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑</a>。拖动单环境接触率 p，看 32 个线程格子里只要出现 1 个红格，其余蓝格被迫变成灰格空等。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">单环境接触率 p</div><div class="v" id="sp">5%</div></div>
+<div class="stat"><div class="l">整 warp 触发慢分支</div><div class="v" id="sa">—</div></div>
+<div class="stat"><div class="l">有效算力利用率</div><div class="v" id="se">—</div></div>
+</div>
+<div class="row ctl"><label>单环境接触率 p (%) <input type="range" id="prob" min="0" max="90" step="5" value="5"></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">红=正在算接触（10×耗时）；蓝=全组无接触（1×耗时）；灰=无接触但被迫原地空等红格算完。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function draw(){
+  clear(sv);const p=+$('prob').value/100;seed(12+Math.round(p*100));
+  const hit=[];for(let i=0;i<32;i++)hit.push(rnd()<p);
+  const anyHit=hit.some(Boolean);
+  txt('1 个 GPU Warp = 32 个锁步执行的并行环境',{x:340,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  for(let i=0;i<32;i++){
+    const r=Math.floor(i/16),c=i%16,x=28+c*39,y=52+r*52;
+    const col=hit[i]?'#dc2626':(anyHit?'#cbd5e1':'#2563eb');
+    el('rect',{x,y,width:33,height:38,rx:5,fill:col},sv);
+    txt(String(i),{x:x+16.5,y:y+24,'text-anchor':'middle',fill:hit[i]||!anyHit?'#fff':'#475569','font-size':11,'font-weight':'bold'},sv);
+  }
+  const pAny=1-Math.pow(1-p,32),avg=(1-p)*1+p*10,wt=(1-pAny)*1+pAny*10,eff=avg/wt;
+  // 利用率进度条
+  el('rect',{x:28,y:185,width:624,height:26,rx:6,fill:'#e2e8f0'},sv);
+  el('rect',{x:28,y:185,width:624*eff,height:26,rx:6,fill:eff<0.3?'#dc2626':eff<0.6?'#f97316':'#16a34a'},sv);
+  txt(`有效算力利用率 ${(eff*100).toFixed(1)}%`,{x:340,y:235,'text-anchor':'middle','font-weight':'bold',fill:'#0f172a'},sv);
+  $('sp').textContent=Math.round(p*100)+'%';$('sa').textContent=(pAny*100).toFixed(1)+'%';$('se').textContent=(eff*100).toFixed(1)+'%';
+}
+const SEQ=[0,5,10,20,40,60,80];let k=0;
+function reset(){k=0;$('prob').value=SEQ[0];draw()}
+function next(){if(k>=SEQ.length-1)return false;k++;$('prob').value=SEQ[k];draw();return true}
+$('prob').oninput=()=>draw();
+setupPlayer({captureSeed:1,reset,next},850);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

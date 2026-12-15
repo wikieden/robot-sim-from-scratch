@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14 章 · 资产五道自动体检</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 14 章 · 资产入库五道自动体检闸门</h1>
+<p class="sub">配套讲义：<a href="../lessons/14-assets-urdf-mjcf-usd.html">第 14 章 · 场景与资产：URDF / MJCF / USD 与资产入库体检</a>。切换健康双连杆与埋雷坏资产，观察五道闸门逐项亮绿灯放行或红灯拦截。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">任何一项不通过即自动拦截，防止带毒 URDF 混进训练。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+      ["健康双连杆",[1,1,1,1,1],"0.98 m / 2 关节","✓ 全部通过"],
+      ["毫米当米资产",[0,1,1,1,1],"extent = 580 m","✗ 尺度拦截"],
+      ["零质量极小惯量",[1,0,0,1,1],"m=1e-6, I=1e-9","✗ 质量/惯量拦截"],
+      ["缺关节限位与执行器",[1,1,1,0,0],"nu=0 < njnt=1","✗ 限位/执行器拦截"],
+      ["五雷俱全坏资产",[0,0,0,0,0],"检出 5 项错误","✗ 全部红灯拦截"]
+    ];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const names=["1.尺度","2.质量","3.惯量","4.限位","5.执行器"];
+    names.forEach((nm,i)=>{const ok=s[1][i],x=24+i*130;
+      el('rect',{x,y:70,width:112,height:130,rx:10,fill:ok?'#16a34a':'#dc2626',opacity:.88},sv);
+      txt(nm,{x:x+56,y:120,'text-anchor':'middle',fill:'#fff','font-size':15,'font-weight':'bold'},sv);
+      txt(ok?'✓ PASS':'✗ FAIL',{x:x+56,y:160,'text-anchor':'middle',fill:'#fff','font-size':14,'font-weight':'bold'},sv);
+    });
+    $('v1').textContent=s[0];$('v2').textContent=s[2];$('v3').textContent=s[3];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

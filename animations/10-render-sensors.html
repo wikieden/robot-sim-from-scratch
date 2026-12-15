@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 章 · 渲染开销与深度伪影</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 10 章 · 渲染耗时 vs 深度相机反光空洞</h1>
+<p class="sub">配套讲义：<a href="../lessons/10-sensors-and-rendering.html">第 10 章 · 传感器与渲染：画面为什么比物理还贵，传感器各假在哪</a>。左边看开渲染后吞吐暴跌，右边拖动空洞率看理想深度图如何退化成真机深度图。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 300"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">渲染模式</div><div class="v" id="sm">—</div></div>
+<div class="stat"><div class="l">空洞比例</div><div class="v" id="sp">5%</div></div>
+<div class="stat"><div class="l">1.5 m 处噪声</div><div class="v" id="sn">11.3 mm</div></div>
+</div>
+<div class="row ctl"><label>反光空洞率 (%) <input type="range" id="drop" min="0" max="25" step="5" value="0"></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">黑格=透明/反光物体导致的深度失效空洞（NaN/0）；纯物理、光栅化、光追的相对速度差数量级。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv'),MODES=[['纯物理（无渲染）',100,'#16a34a'],['光栅化（OpenGL）',18,'#2563eb'],['路径追踪（RTX）',2,'#dc2626']];
+let mi=0;
+function draw(){
+  clear(sv);const dp=+$('drop').value;seed(42);
+  el('rect',{x:10,y:10,width:320,height:280,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:350,y:10,width:320,height:280,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  txt('相对训练吞吐（对数直觉）',{x:170,y:30,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  txt(`模拟深度图（空洞 ${dp}%）`,{x:510,y:30,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  MODES.forEach(([name,val,col],i)=>{
+    const y=70+i*70,w=val*2.3+12;
+    el('rect',{x:30,y,width:w,height:34,rx:6,fill:col,opacity:i===mi?1:.35},sv);
+    txt(name,{x:30,y:y-6,class:'m','font-weight':i===mi?'bold':'normal'},sv);
+  });
+  const N=12,cs=17,ox=408,oy=58;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const isObj=(r>=3&&r<=8&&c>=3&&c<=8);
+    const hole=rnd()*100<dp;
+    const base=isObj?110:215;const jitter=Math.round((rnd()-.5)*dp*2.2);
+    const v=clamp(base+jitter,30,245);
+    el('rect',{x:ox+c*cs,y:oy+r*cs,width:cs-1,height:cs-1,fill:hole?'#0f172a':`rgb(${v},${v},${Math.min(255,v+20)})`},sv);
+  }
+  $('sm').textContent=MODES[mi][0];$('sp').textContent=dp+'%';$('sn').textContent=(dp?11.3*(dp/5):0).toFixed(1)+' mm';
+}
+const SEQ=[[0,0],[1,5],[2,10],[2,20],[1,15],[0,5]];let k=0;
+function reset(){k=0;mi=0;$('drop').value=0;draw()}
+function next(){if(k>=SEQ.length-1)return false;k++;mi=SEQ[k][0];$('drop').value=SEQ[k][1];draw();return true}
+$('drop').oninput=()=>draw();
+setupPlayer({captureSeed:1,reset,next},850);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
