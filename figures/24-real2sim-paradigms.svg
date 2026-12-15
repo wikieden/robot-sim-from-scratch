@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">real2sim 场景重建三大开源范式与 3D IoU 几何对齐门槛</text>
+<text x="16.0" y="410.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">按范式归类 9 个前沿开源项目；10 cm 物体只要重建偏移 2 cm，3D IoU 就跌破 0.70 红线</text>
+<rect x="40.0" y="95.0" width="350.0" height="150.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="215.0" y="158.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">范式 ① · 3DGS 外观替换型</text>
+<text x="215.0" y="174.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">SimplerEnv · PolaRiS · Isaac Lab NuRec</text>
+<text x="215.0" y="190.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">画面逼真、最适合离线视觉评测与导航</text>
+<rect x="425.0" y="95.0" width="350.0" height="150.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="600.0" y="158.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">范式 ② · 视频→物理 USD 资产型</text>
+<text x="600.0" y="174.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">NVIDIA SimFoundry · Real2Sim-Anything</text>
+<text x="600.0" y="190.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">可编辑几何 + 数字表亲增广训练</text>
+<rect x="810.0" y="95.0" width="350.0" height="150.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="985.0" y="158.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">范式 ③ · Agent 多物理软体型</text>
+<text x="985.0" y="174.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">RoboSimStudio · real2sim-eval (PhysTwin)</text>
+<text x="985.0" y="190.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">攻克绳索、布料、颗粒等非刚体孪生</text>
+<rect x="140.0" y="285.0" width="920.0" height="90.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="600.0" y="326.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">3D IoU 重建精度实测（10×10×12 cm 物体）</text>
+<text x="600.0" y="342.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">中心偏移 0.5 cm → IoU = 0.905（✓ 通过）   |   偏移 2.0 cm → IoU = 0.667（✗ 易撞杯沿）   |   偏移 5.0 cm → IoU = 0.333（✗ 严重错位）</text>
+</svg>
