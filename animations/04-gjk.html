@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 · GJK 闵可夫斯基差</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 4 章 · 2D GJK：在闵可夫斯基差里找原点</h1>
+<p class="sub">配套讲义：<a href="../lessons/04-collision-detection.html">第 4 章 · 碰撞检测：几千个物体怎么快速找出谁碰了谁</a>。拖动两多边形间距，看右侧 A ⊖ B 是否把原点（红叉）包在里面。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 310"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">中心距</div><div class="v" id="sd">—</div></div>
+<div class="stat"><div class="l">GJK 判定</div><div class="v" id="sh">—</div></div>
+<div class="stat"><div class="l">原点是否在 A ⊖ B 内</div><div class="v" id="so">—</div></div>
+</div>
+<div class="row ctl"><label>中心水平间距 <input type="range" id="dx" min="30" max="150" step="5" value="130"></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">左：两个多边形 A 与 B；右：闵可夫斯基差 A ⊖ B 的凸包与原点（红叉）。只要红叉落入阴影内，即发生碰撞。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const A=[[-35,-28],[35,-28],[42,20],[-20,34]],B=[[-28,-25],[30,-20],[22,30],[-32,22]];
+function hull(pts){
+  pts=[...pts].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],hi=[];
+  for(const p of pts){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>=2&&cross(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
+  lo.pop();hi.pop();return lo.concat(hi);
+}
+function inside(poly,p){
+  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<0)return false}
+  return true;
+}
+function draw(){
+  clear(sv);const dx=+$('dx').value;
+  el('rect',{x:10,y:10,width:320,height:290,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:350,y:10,width:320,height:290,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  txt('原空间：多边形 A 与 B',{x:170,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  txt('闵可夫斯基差 A ⊖ B（原点=红叉）',{x:510,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  const pa=A.map(([x,y])=>[x-dx/2,y]),pb=B.map(([x,y])=>[x+dx/2,y]);
+  const diff=[];pa.forEach(a=>pb.forEach(b=>diff.push([a[0]-b[0],a[1]-b[1]])));
+  const h=hull(diff),hit=inside(h,[0,0]);
+  el('polygon',{points:pa.map(([x,y])=>`${170+x},${160+y}`).join(' '),fill:'#2563eb',opacity:.28,stroke:'#2563eb','stroke-width':2},sv);
+  el('polygon',{points:pb.map(([x,y])=>`${170+x},${160+y}`).join(' '),fill:'#16a34a',opacity:.28,stroke:'#16a34a','stroke-width':2},sv);
+  el('polygon',{points:h.map(([x,y])=>`${510+x*.7},${160+y*.7}`).join(' '),fill:hit?'#dc2626':'#64748b',opacity:.22,stroke:hit?'#dc2626':'#475569','stroke-width':2},sv);
+  el('line',{x1:503,y1:153,x2:517,y2:167,stroke:'#dc2626','stroke-width':2.5},sv);
+  el('line',{x1:517,y1:153,x2:503,y2:167,stroke:'#dc2626','stroke-width':2.5},sv);
+  $('sd').textContent=dx+' px';$('sh').textContent=hit?'✓ 相交':'✗ 分离';$('so').textContent=hit?'在内部':'在外部';
+}
+const SEQ=[140,120,100,85,70,55,40,65,95,125];let k=0;
+function reset(){k=0;$('dx').value=SEQ[0];draw()}
+function next(){if(k>=SEQ.length-1)return false;k++;$('dx').value=SEQ[k];draw();return true}
+$('dx').oninput=()=>draw();
+setupPlayer({captureSeed:1,reset,next},600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

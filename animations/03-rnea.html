@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 章 · 双连杆 RNEA 两遍扫描</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 3 章 · 双连杆 RNEA：向外传速度，向内传力</h1>
+<p class="sub">配套讲义：<a href="../lessons/03-rigid-multibody-dynamics.html">第 3 章 · 刚体与多体动力学：机械臂的力和加速度怎么递推算出来</a>。拖动肘角 q₂ 观察质量矩阵 M₁₁ 的变化，点单步看 RNEA 两遍扫描。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 320"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">当前阶段</div><div class="v" id="sp">—</div></div>
+<div class="stat"><div class="l">肩部惯量 M₁₁</div><div class="v" id="sm11">—</div></div>
+<div class="stat"><div class="l">耦合项 M₁₂</div><div class="v" id="sm12">—</div></div>
+</div>
+<div class="row ctl"><label>肘角 q₂ <input type="range" id="q2" min="0" max="180" step="10" value="0"></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">伸直（0°）时 M₁₁=5.0 最大；折回（180°）时 M₁₁=1.0 最小，非对角耦合 M₁₂ 归零。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');let phase=0;
+const PH=['第 1 遍：基座 → 连杆 1 传速度','第 1 遍：连杆 1 → 连杆 2 传速度','第 2 遍：连杆 2 回传力 → 得 τ₂','第 2 遍：连杆 1 累加力 → 得 τ₁'];
+function draw(){
+  clear(sv);const deg=+$('q2').value,q2=deg*Math.PI/180,q1=0.45;
+  const x0=210,y0=130,L=110;
+  const x1=x0+L*Math.sin(q1),y1=y0+L*Math.cos(q1);
+  const x2=x1+L*Math.sin(q1+q2),y2=y1+L*Math.cos(q1+q2);
+  el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:phase===0?'#2563eb':phase===3?'#dc2626':'#475569','stroke-width':7,'stroke-linecap':'round'},sv);
+  el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:phase===1?'#2563eb':phase===2?'#dc2626':'#475569','stroke-width':7,'stroke-linecap':'round'},sv);
+  [[x0,y0,'基座'],[x1,y1,'m₁'],[x2,y2,'m₂']].forEach(([x,y,t],i)=>{
+    el('circle',{cx:x,cy:y,r:i?11:8,fill:i?'#2563eb':'#0f172a'},sv);
+    txt(t,{x:x+16,y:y+4,class:'m','font-weight':'bold'},sv);
+  });
+  const m11=3+2*Math.cos(q2),m12=1+Math.cos(q2);
+  el('rect',{x:420,y:40,width:230,height:220,rx:10,fill:'none',stroke:'var(--line)'},sv);
+  txt('M(q) 质量矩阵',{x:535,y:68,'text-anchor':'middle','font-weight':'bold'},sv);
+  txt(`[ ${m11.toFixed(2)}   ${m12.toFixed(2)} ]`,{x:535,y:120,'text-anchor':'middle','font-size':16,'font-weight':'bold',fill:'#2563eb'},sv);
+  txt(`[ ${m12.toFixed(2)}   1.00 ]`,{x:535,y:152,'text-anchor':'middle','font-size':16,'font-weight':'bold',fill:'#2563eb'},sv);
+  txt(`q₂ = ${deg}°`,{x:535,y:200,'text-anchor':'middle',class:'m'},sv);
+  txt(phase<2?'蓝色：前向传速度/加速度':'红色：反向累加关节力矩',{x:535,y:232,'text-anchor':'middle',class:'m',fill:phase<2?'#2563eb':'#dc2626'},sv);
+  $('sp').textContent=PH[phase];$('sm11').textContent=m11.toFixed(2);$('sm12').textContent=m12.toFixed(2);
+}
+const SEQ=[[0,0],[0,1],[0,2],[0,3],[60,0],[90,2],[140,3],[180,3]];let idx=0;
+function reset(){idx=0;phase=0;$('q2').value=0;draw()}
+function next(){if(idx>=SEQ.length-1)return false;idx++;$('q2').value=SEQ[idx][0];phase=SEQ[idx][1];draw();return true}
+$('q2').oninput=()=>draw();
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

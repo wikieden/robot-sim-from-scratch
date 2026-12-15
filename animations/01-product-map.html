@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仿真产品筛选动画</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 1 章 · 仿真产品地图：先按任务和硬约束缩小候选</h1>
+<p class="sub">配套讲义：<a href="../lessons/01-simulator-landscape.html">第 1 章 · 业内仿真产品全景：先认清谁建在谁上面</a>。18 个产品按"物理引擎 / 仿真平台 / 学习框架 / 任务与基准"四层摆放；规则和代码对照 <code>ch01_product_landscape.shortlist()</code> 完全一样。产品事实核对日期 2026-12-14。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 430"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">场景</div><div class="v" id="sc">—</div></div>
+<div class="stat"><div class="l">剩下的候选</div><div class="v" id="sn">—</div></div>
+<div class="stat"><div class="l">被哪条规则筛掉最多</div><div class="v" id="sr">—</div></div>
+</div>
+<div class="row ctl"><label>任务
+<select id="task">
+<option value="locomotion">运控</option><option value="manipulation">操作</option><option value="deformable">柔体 / 布料 / 颗粒</option>
+<option value="navigation">导航</option><option value="driving">自动驾驶</option><option value="ros_integration">ROS 2 系统集成</option>
+</select></label>
+<label><input type="checkbox" id="gpu"> 要 GPU 并行（文档写明）</label>
+<label><input type="checkbox" id="ros"> 要接 ROS 2（文档写明）</label>
+<label><input type="checkbox" id="old"> 保留已停维护的</label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">看点：亮的是留下的候选，灰的标着被哪条规则筛掉（任务 / GPU / ROS 2 / 停维护）。"文档没写"不等于"不支持"，这里按"没写就不算"处理，所以 MuJoCo 在"要 GPU"时会被筛掉——它的 GPU 版本是 MuJoCo Warp 和 MJX。筛完只是缩小范围，真正选型看第 13 章。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+// 与 solutions/chapter-code/ch01_product_landscape.py 的 PRODUCTS 一一对应
+// [名称, 层, GPU 并行(1/0=文档没写), ROS 2(1/0), 仍在维护(1/0), 任务]
+const P=[
+['MuJoCo','engine',0,0,1,'locomotion manipulation'],['MuJoCo Warp','engine',1,0,1,'locomotion manipulation'],
+['MuJoCo Playground','framework',1,0,1,'locomotion manipulation'],['Brax','engine',1,0,0,'locomotion'],
+['Isaac Sim','platform',1,1,1,'manipulation navigation ros_integration'],['Isaac Lab','framework',1,0,1,'locomotion manipulation deformable navigation'],
+['Newton','engine',1,0,1,'locomotion manipulation deformable'],['Genesis World','platform',1,0,1,'locomotion manipulation deformable'],
+['SAPIEN','engine',0,0,1,'manipulation'],['ManiSkill 3','framework',1,0,1,'manipulation'],
+['robosuite','framework',0,0,1,'manipulation'],['RoboCasa','benchmark',0,0,1,'manipulation'],
+['RoboTwin 2.0','benchmark',0,0,1,'manipulation'],['RoboDojo','benchmark',1,0,1,'manipulation'],
+['PyBullet','engine',0,0,1,'locomotion manipulation'],['Gazebo Sim','platform',0,1,1,'navigation ros_integration'],
+['Habitat-Sim','platform',0,0,0,'navigation'],['CARLA','platform',0,0,1,'driving']];
+const LAY=[['benchmark','任务与基准','#ca8a04'],['framework','学习框架','#7c3aed'],['platform','仿真平台','#16a34a'],['engine','物理引擎','#2563eb']];
+const SCEN=[['locomotion',1,0,0,'腿足运控 + GPU'],['manipulation',1,0,0,'操作 + GPU'],['deformable',0,0,0,'柔体 / 布料'],
+  ['navigation',0,1,0,'导航 + ROS 2'],['navigation',0,0,1,'导航（含停维护）'],['driving',0,0,0,'自动驾驶']];
+const sv=$('sv');const cards={};
+LAY.forEach(([k,zh,col],i)=>{const y=10+i*104;el('rect',{x:0,y,width:680,height:96,rx:8,fill:col,opacity:.07},sv);
+  txt(zh,{x:8,y:y+16,class:'m',fill:col,'font-weight':'bold'},sv);
+  const row=P.filter(p=>p[1]===k);row.forEach((p,j)=>{const w=104,x=8+j*(w+8),cy=y+28;
+    const g=el('g',{},sv);const r=el('rect',{x,y:cy,width:w,height:56,rx:7,fill:'var(--bg)',stroke:col,'stroke-width':1.5,'stroke-dasharray':p[4]?'':'4 3'},g);
+    const t=txt(p[0],{x:x+w/2,y:cy+24,'text-anchor':'middle','font-size':p[0].length>15?9.5:p[0].length>12?10.5:12,'font-weight':'bold'},g);
+    const why=txt('',{x:x+w/2,y:cy+44,'text-anchor':'middle','font-size':10,fill:'var(--bad)'},g);cards[p[0]]={g,r,why,col}})});
+function judge(p,task,gpu,ros,old){if(!p[5].split(' ').includes(task))return'任务不符';if(gpu&&!p[2])return'GPU 未写明';
+  if(ros&&!p[3])return'ROS 2 未写明';if(!old&&!p[4])return'已停维护';return''}
+function draw(){const task=$('task').value,gpu=$('gpu').checked,ros=$('ros').checked,old=$('old').checked;let n=0;const cnt={};
+  P.forEach(p=>{const w=judge(p,task,gpu,ros,old),c=cards[p[0]];c.why.textContent=w||'✓ 候选';
+    c.why.setAttribute('fill',w?'var(--bad)':'var(--good)');c.g.setAttribute('opacity',w?.35:1);c.r.setAttribute('stroke-width',w?1:3);
+    if(w)cnt[w]=(cnt[w]||0)+1;else n++});
+  $('sn').textContent=n+' 个';const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];$('sr').textContent=top?top[0]+'（'+top[1]+'）':'—'}
+['task','gpu','ros','old'].forEach(id=>$(id).oninput=()=>{$('sc').textContent='手动';draw()});
+let k;
+function apply(s){$('task').value=s[0];$('gpu').checked=!!s[1];$('ros').checked=!!s[2];$('old').checked=!!s[3];$('sc').textContent=s[4];draw()}
+function reset(){k=0;apply(SCEN[0])}
+function next(){if(k>=SCEN.length-1)return false;k++;apply(SCEN[k]);return true}
+setupPlayer({captureSeed:1,reset:s=>reset(),next},1800);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

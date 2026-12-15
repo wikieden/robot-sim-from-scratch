@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章 · 四种积分器对比</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 2 章 · 无阻尼单摆：四种积分器的相图与能量</h1>
+<p class="sub">配套讲义：<a href="../lessons/02-equations-and-integration.html">第 2 章 · 运动方程与时间积分：仿真器怎样把世界往前推一步</a>。拖步长看显式欧拉爆炸、隐式欧拉衰减、半隐式有界振荡、RK4 守恒。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 340"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">步长 dt</div><div class="v" id="sdt">0.050 s</div></div>
+<div class="stat"><div class="l">显式欧拉能量</div><div class="v" id="se">—</div></div>
+<div class="stat"><div class="l">半隐式 / RK4</div><div class="v" id="ss">—</div></div>
+</div>
+<div class="row ctl"><label>步长 dt <input type="range" id="dt" min="0.01" max="0.08" step="0.005" value="0.05"></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">左图是相平面 (θ, ω)，右图是机械能 E(t)。红=显式，紫=隐式，蓝=半隐式，绿=RK4。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv'),g=9.81,COLS={exp:'#dc2626',imp:'#7c3aed',semi:'#2563eb',rk4:'#16a34a'};
+let st,hist,k;
+function stepOne(m,th,om,dt){
+  if(m==='exp'){const a=-g*Math.sin(th);return[th+dt*om,om+dt*a]}
+  if(m==='semi'){const o2=om-dt*g*Math.sin(th);return[th+dt*o2,o2]}
+  if(m==='imp'){let t2=th;for(let i=0;i<6;i++)t2-=(t2-th-dt*om+dt*dt*g*Math.sin(t2))/(1+dt*dt*g*Math.cos(t2));return[t2,om-dt*g*Math.sin(t2)]}
+  const f=(a,b)=>[b,-g*Math.sin(a)];const k1=f(th,om),k2=f(th+.5*dt*k1[0],om+.5*dt*k1[1]),k3=f(th+.5*dt*k2[0],om+.5*dt*k2[1]),k4=f(th+dt*k3[0],om+dt*k3[1]);
+  return[th+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),om+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+}
+const en=(th,om)=>0.5*om*om+g*(1-Math.cos(th));
+function draw(){
+  clear(sv);const dt=+$('dt').value;$('sdt').textContent=dt.toFixed(3)+' s';
+  el('rect',{x:10,y:10,width:310,height:320,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:340,y:10,width:330,height:320,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  txt('相空间 (θ, ω)',{x:165,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  txt('机械能 E(t)（理论 4.51 J）',{x:505,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  el('line',{x1:20,y1:175,x2:310,y2:175,stroke:'var(--line)'},sv);
+  el('line',{x1:165,y1:40,x2:165,y2:320,stroke:'var(--line)'},sv);
+  el('line',{x1:355,y1:295-4.51/12*230,x2:655,y2:295-4.51/12*230,stroke:'#94a3b8','stroke-dasharray':'4 3'},sv);
+  ['exp','imp','semi','rk4'].forEach(m=>{
+    const pts=hist[m];
+    const p1=pts.map(([a,b])=>`${(165+clamp(a,-2.5,2.5)*56).toFixed(1)},${(175-clamp(b,-6,6)*21).toFixed(1)}`).join(' ');
+    el('polyline',{points:p1,fill:'none',stroke:COLS[m],'stroke-width':2},sv);
+    const p2=pts.map(([a,b],i)=>`${(355+i/40*300).toFixed(1)},${(295-Math.min(12,en(a,b))/12*230).toFixed(1)}`).join(' ');
+    el('polyline',{points:p2,fill:'none',stroke:COLS[m],'stroke-width':2.2},sv);
+  });
+  $('se').textContent=en(...st.exp).toFixed(2)+' J';
+  $('ss').textContent=en(...st.semi).toFixed(2)+' / '+en(...st.rk4).toFixed(2)+' J';
+}
+function reset(){k=0;st={exp:[1,0],imp:[1,0],semi:[1,0],rk4:[1,0]};hist={exp:[[1,0]],imp:[[1,0]],semi:[[1,0]],rk4:[[1,0]]};draw()}
+function next(){if(k>=40)return false;const dt=+$('dt').value;for(let s=0;s<3;s++)['exp','imp','semi','rk4'].forEach(m=>{st[m]=stepOne(m,st[m][0],st[m][1],dt)});['exp','imp','semi','rk4'].forEach(m=>hist[m].push([...st[m]]));k++;draw();return true}
+$('dt').oninput=()=>reset();
+setupPlayer({captureSeed:1,reset,next},180);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

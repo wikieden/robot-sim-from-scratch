@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章 · 斜面摩擦锥与临界角</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 5 章 · 斜面上的摩擦锥：临界角 tan θ = μ</h1>
+<p class="sub">配套讲义：<a href="../lessons/05-contact-and-friction.html">第 5 章 · 接触与摩擦模型：互补问题、摩擦锥与软接触</a>。拖动摩擦系数 μ 与斜面倾角 θ，观察方块在倾角超过 arctan(μ) 时冲出摩擦锥开始下滑。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 310"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">临界角 arctan(μ)</div><div class="v" id="sc">—</div></div>
+<div class="stat"><div class="l">当前倾角 θ</div><div class="v" id="st">—</div></div>
+<div class="stat"><div class="l">状态</div><div class="v" id="ss">—</div></div>
+</div>
+<div class="row ctl">
+<label>摩擦系数 μ <input type="range" id="mu" min="0.2" max="0.9" step="0.05" value="0.5"></label>
+<label>倾角 θ (°) <input type="range" id="th" min="5" max="45" step="1" value="15"></label>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">倾角小于临界角时重力落在摩擦锥（蓝扇形）内、静摩擦稳稳托住；超过临界角后切向力冲出边界（红），方块下滑。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');let slide=0;
+function draw(){
+  clear(sv);const mu=+$('mu').value,deg=+$('th').value,rad=deg*Math.PI/180,crit=Math.atan(mu)*180/Math.PI;
+  const sliding=deg>crit;
+  const cx=340,cy=210,len=220;
+  const x1=cx-len*Math.cos(rad),y1=cy-len*Math.sin(rad),x2=cx+len*Math.cos(rad),y2=cy+len*Math.sin(rad);
+  el('line',{x1,y1,x2,y2,stroke:'#334155','stroke-width':4},sv);
+  const bx=cx+(sliding?slide:0)*Math.cos(rad),by=cy+(sliding?slide:0)*Math.sin(rad);
+  const g=el('g',{transform:`translate(${bx},${by}) rotate(${deg})`},sv);
+  // 摩擦锥
+  const cr=Math.atan(mu),cl=110;
+  const px1=-cl*Math.sin(cr),py1=-cl*Math.cos(cr),px2=cl*Math.sin(cr),py2=-cl*Math.cos(cr);
+  el('polygon',{points:`0,0 ${px1},${py1} ${px2},${py2}`,fill:sliding?'#dc2626':'#2563eb',opacity:.18,stroke:sliding?'#dc2626':'#2563eb'},g);
+  el('rect',{x:-28,y:-56,width:56,height:56,rx:6,fill:sliding?'#ef4444':'#3b82f6',opacity:.85},g);
+  // 重力反方向向量
+  el('line',{x1:bx,y1:by,x2:bx,y2:by-95,stroke:sliding?'#dc2626':'#16a34a','stroke-width':3},sv);
+  $('sc').textContent=crit.toFixed(2)+'°';$('st').textContent=deg+'°';$('ss').textContent=sliding?'滑动（出锥！）':'静止（锥内）';
+}
+const SEQ=[12,18,24,26,28,31,35,38];let k=0;
+function reset(){k=0;slide=0;$('mu').value=0.5;$('th').value=SEQ[0];draw()}
+function next(){if(k>=SEQ.length-1)return false;k++;$('th').value=SEQ[k];slide=SEQ[k]>26.6?(SEQ[k]-26)*7:0;draw();return true}
+['mu','th'].forEach(id=>$(id).oninput=()=>{slide=0;draw()});
+setupPlayer({captureSeed:1,reset,next},750);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
