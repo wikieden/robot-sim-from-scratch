@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第 29 章 · Astribot S1 双臂二指夹爪叠毛巾状态机与错误恢复</title>
+<style>
+  :root { --bg:#ffffff; --fg:#0f172a; --muted:#64748b; --card:#f8fafc; --border:#e2e8f0; --blue:#2563eb; --orange:#ea580c; --green:#16a34a; --red:#dc2626; --purple:#7c3aed; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif; background:var(--bg); color:var(--fg); padding:16px; max-width:920px; margin:0 auto; }
+  h1 { font-size:18px; margin-bottom:4px; }
+  .sub { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:var(--card); padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13px; }
+  button { padding:5px 12px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:13px; color:var(--fg); }
+  button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  input[type=range] { flex:1; min-width:160px; }
+  canvas { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .m { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .m .k { font-size:11px; color:var(--muted); }
+  .m .v { font-size:16px; font-weight:700; margin-top:2px; }
+</style>
+</head>
+<body>
+<h1>Astribot S1（二指夹爪）叠毛巾状态机：微压滑铲 · 弧线抛折 · 错恢注入</h1>
+<div class="sub">对比「正常流程」与「20% 抓空错误恢复注入」，观察二指夹爪轨迹弧高 h = 0.25L 及展平度 / 2D IoU 变化</div>
+<div class="controls">
+  <button id="btnPlay">播放 / 暂停</button>
+  <button id="btnNormal" class="active">正常流程</button>
+  <button id="btnRecover">注入抓空恢复（20%）</button>
+  <input id="slider" type="range" min="0" max="100" value="0">
+  <span id="phaseLabel">t = 0%</span>
+</div>
+<canvas id="cv" width="880" height="400"></canvas>
+<div class="metrics">
+  <div class="m"><div class="k">当前状态</div><div class="v" id="mState">展平初态</div></div>
+  <div class="m"><div class="k">展平度 Coverage</div><div class="v" id="mCov">72%</div></div>
+  <div class="m"><div class="k">折叠对齐 2D IoU</div><div class="v" id="mIou">0.50</div></div>
+  <div class="m"><div class="k">夹爪弧高 z (cm)</div><div class="v" id="mZ">0.2 cm</div></div>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const slider = document.getElementById('slider');
+const btnPlay = document.getElementById('btnPlay');
+const btnNormal = document.getElementById('btnNormal');
+const btnRecover = document.getElementById('btnRecover');
+const phaseLabel = document.getElementById('phaseLabel');
+const mState = document.getElementById('mState');
+const mCov = document.getElementById('mCov');
+const mIou = document.getElementById('mIou');
+const mZ = document.getElementById('mZ');
+
+let mode = 'recover';
+let t = 0; // 0..1
+let playing = true;
+
+function setMode(m) {
+  mode = m;
+  btnNormal.classList.toggle('active', m === 'normal');
+  btnRecover.classList.toggle('active', m === 'recover');
+  draw();
+}
+btnNormal.onclick = () => setMode('normal');
+btnRecover.onclick = () => setMode('recover');
+btnPlay.onclick = () => { playing = !playing; };
+slider.oninput = () => { playing = false; t = Number(slider.value) / 100; draw(); };
+
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // Left: side view of Pinch-and-Slide + Arc Fold; Right: top-down cloth view
+  // Panel titles
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('侧视图：二指夹爪微压滑铲 + 弧线抛折（h = 0.25L）', 24, 28);
+  ctx.fillText('俯视图：毛巾轮廓与目标折线（2D IoU ≥ 0.80 验收）', 480, 28);
+
+  // Divider
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(455, 16); ctx.lineTo(455, 384); ctx.stroke();
+
+  // Table in side view
+  const ty = 320;
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(24, ty, 405, 16);
+  ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(24, ty, 405, 16);
+
+  // Compute state along t in [0, 1]
+  // Normal: 0-0.25 pinch-slide, 0.25-0.75 arc fold, 0.75-1.0 flatten
+  // Recover: 0-0.18 miss grasp (+8mm offset), 0.18-0.36 retry pinch-slide, 0.36-0.80 arc fold, 0.80-1.0 flatten
+  let stateText = '', cov = 88, iou = 0.50, zCm = 0.2;
+  let foldFrac = 0; // 0 = flat, 1 = folded in half
+  let gripX = 95, gripY = ty - 20, gripClosed = false, missAlert = false;
+
+  if (mode === 'normal') {
+    if (t < 0.25) {
+      const p = t / 0.25;
+      stateText = 'S2 微压滑铲捏角';
+      gripX = 80 + p * 22;
+      gripY = ty - 14 + Math.sin(p * Math.PI) * 4;
+      gripClosed = p > 0.75;
+      cov = 92; iou = 0.50; zCm = 0.2;
+    } else if (t < 0.78) {
+      const p = (t - 0.25) / 0.53;
+      stateText = 'S3 双臂弧线抛折';
+      foldFrac = p;
+      const span = 260;
+      const arcH = 0.25 * span * 1.4;
+      gripX = 102 + p * span;
+      gripY = ty - 12 - 4 * arcH * p * (1 - p);
+      gripClosed = true;
+      cov = 92; iou = 0.50 + 0.36 * p; zCm = (4 * 10.0 * p * (1 - p)).toFixed(1);
+    } else {
+      const p = (t - 0.78) / 0.22;
+      stateText = 'S4 压平验收通过';
+      foldFrac = 1;
+      gripX = 362 - p * 40;
+      gripY = ty - 28 - p * 25;
+      gripClosed = false;
+      cov = 94; iou = 0.86 + 0.05 * p; zCm = (2.5 + p * 4).toFixed(1);
+    }
+  } else {
+    if (t < 0.18) {
+      const p = t / 0.18;
+      stateText = 'S2e 偏移 8mm 抓空!';
+      gripX = 72 + p * 12;
+      gripY = ty - 16 - (p > 0.65 ? (p - 0.65) * 70 : 0);
+      gripClosed = p > 0.55;
+      missAlert = p > 0.65;
+      cov = 90; iou = 0.50; zCm = p > 0.65 ? 2.8 : 0.2;
+    } else if (t < 0.38) {
+      const p = (t - 0.18) / 0.20;
+      stateText = 'S2r 错恢回撤重滑铲';
+      gripX = 84 + p * 18;
+      gripY = ty - 14 + Math.sin(p * Math.PI) * 4;
+      gripClosed = p > 0.75;
+      cov = 91; iou = 0.50; zCm = 0.2;
+    } else if (t < 0.82) {
+      const p = (t - 0.38) / 0.44;
+      stateText = 'S3 双臂弧线抛折';
+      foldFrac = p;
+      const span = 260;
+      const arcH = 0.25 * span * 1.4;
+      gripX = 102 + p * span;
+      gripY = ty - 12 - 4 * arcH * p * (1 - p);
+      gripClosed = true;
+      cov = 92; iou = 0.50 + 0.37 * p; zCm = (4 * 10.0 * p * (1 - p)).toFixed(1);
+    } else {
+      const p = (t - 0.82) / 0.18;
+      stateText = 'S4 恢复成功 · 压平';
+      foldFrac = 1;
+      gripX = 362 - p * 40;
+      gripY = ty - 28 - p * 25;
+      gripClosed = false;
+      cov = 93; iou = 0.87 + 0.04 * p; zCm = (2.5 + p * 4).toFixed(1);
+    }
+  }
+
+  // Draw dashed arc guide in side view
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const p = i / 40;
+    const x = 102 + p * 260;
+    const y = ty - 12 - 4 * (0.25 * 260 * 1.4) * p * (1 - p);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw cloth profile in side view
+  const midX = 232;
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath();
+  // Right half stays on table from midX to 362
+  ctx.moveTo(362, ty - 4);
+  ctx.lineTo(midX, ty - 4);
+  // Left half moves with foldFrac
+  const endX = 102 + foldFrac * 260;
+  const endY = ty - 4 - (foldFrac < 1 ? Math.sin(foldFrac * Math.PI) * 90 : 7);
+  const ctrlX = midX - (1 - foldFrac) * 65 + foldFrac * 45;
+  const ctrlY = ty - 8 - Math.sin(foldFrac * Math.PI) * 75 - (foldFrac === 1 ? 6 : 0);
+  ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+  ctx.stroke();
+
+  // Draw parallel two-finger gripper in side view
+  ctx.save();
+  ctx.translate(gripX, gripY);
+  ctx.fillStyle = missAlert ? '#dc2626' : '#334155';
+  ctx.fillRect(-14, -34, 28, 16); // wrist block
+  const gap = gripClosed ? 4 : 11;
+  ctx.fillStyle = missAlert ? '#ef4444' : '#0f172a';
+  ctx.fillRect(-gap - 5, -18, 5, 22);
+  ctx.fillRect(gap, -18, 5, 22);
+  // Silicone pad tips
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(-gap - 5, -2, 5, 6);
+  ctx.fillRect(gap, -2, 5, 6);
+  ctx.restore();
+
+  if (missAlert) {
+    ctx.fillStyle = '#dc2626'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('抓空检测: 爪宽=0mm → 触发回撤重捏!', 40, 120);
+  }
+
+  // Right panel: Top-down towel view
+  const tx0 = 515, ty0 = 90, tw = 300, th = 220;
+  // Target half-folded dashed box (right half)
+  ctx.save();
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
+  ctx.strokeRect(tx0 + tw / 2, ty0, tw / 2, th);
+  ctx.fillStyle = '#16a34a'; ctx.font = '12px sans-serif';
+  ctx.fillText('目标对折区', tx0 + tw * 0.62, ty0 - 8);
+  ctx.restore();
+
+  // Stationary right half of towel
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+  ctx.fillRect(tx0 + tw / 2, ty0, tw / 2, th);
+  ctx.strokeRect(tx0 + tw / 2, ty0, tw / 2, th);
+
+  // Moving left half of towel folding onto right half
+  const leftEdgeX = tx0 + foldFrac * tw;
+  const xMin = Math.min(tx0 + tw / 2, leftEdgeX);
+  const wCur = Math.abs(leftEdgeX - (tx0 + tw / 2));
+  ctx.fillStyle = foldFrac > 0.5 ? 'rgba(37, 99, 235, 0.42)' : 'rgba(37, 99, 235, 0.22)';
+  ctx.fillRect(xMin, ty0, wCur, th);
+  ctx.strokeRect(xMin, ty0, wCur, th);
+
+  // Two-finger gripper markers at top & bottom corners in top view
+  const gxTop = leftEdgeX;
+  for (const gy of [ty0 + 18, ty0 + th - 18]) {
+    ctx.beginPath(); ctx.arc(gxTop, gy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = missAlert ? '#dc2626' : '#ea580c';
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // Update telemetry
+  phaseLabel.textContent = `t = ${Math.round(t * 100)}%`;
+  slider.value = Math.round(t * 100);
+  mState.textContent = stateText;
+  mState.style.color = missAlert ? '#dc2626' : (foldFrac >= 1 ? '#16a34a' : '#0f172a');
+  mCov.textContent = `${cov}%`;
+  mIou.textContent = Number(iou).toFixed(2);
+  mIou.style.color = iou >= 0.80 ? '#16a34a' : '#0f172a';
+  mZ.textContent = `${zCm} cm`;
+}
+
+// Support ?capture&frame=K for automated GIF rendering
+const qs = new URLSearchParams(location.search);
+if (qs.has('capture')) {
+  playing = false;
+  const f = Number(qs.get('frame') || 0);
+  const total = Number(qs.get('total') || 36);
+  mode = 'recover';
+  btnNormal.classList.remove('active');
+  btnRecover.classList.add('active');
+  t = (f % total) / (total - 1);
+  draw();
+} else {
+  function loop() {
+    if (playing) {
+      t = (t + 0.005) % 1;
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+</script>
+<a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body>
+</html>

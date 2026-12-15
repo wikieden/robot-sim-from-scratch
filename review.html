@@ -908,6 +908,37 @@ details{border-radius:4px}
 <p>① 第 1–30 天：把真机资产体检 + 系统辨识 + sim2sim 跑通；② 第 31–60 天：建经真机校准（MMRV <code>&lt; 0.08</code>）的离线 SIL 评测裁判；③ 第 61–90 天：再打通数据增殖（Mimic + 外观迁移）工厂。</p>
 <p>口诀：建队先立真裁判，再开数据大工厂。</p>
 </details>
+<h3 id="sp87-astribot-s1">SP87 · 用 Astribot S1 原配平行二指夹爪做叠毛巾/叠衣服仿真时，指尖与布料建模最容易踩哪两个坑？怎么解？</h3>
+<p>来源：<a href="lessons/29-case-study-cloth-folding.html">第 29 章 第一、二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li><strong>指尖粗包围盒导致"隔空穿模捏住"（假成功）或垂直硬夹打滑</strong>：指尖硅胶垫必须用高密度 CoACD 凸分解（精度 <code>0.5 mm</code>）、高摩擦（<span class="arithmatex">\(\mu \in [0.95, 1.40]\)</span>），并采用 <code>25°–35°</code> 倾角 + 水平微滑 <code>1.5–2.5 cm</code> 的<strong>微压滑铲（Pinch-and-Slide）</strong>动作原语。</li>
+<li><strong>多层折叠穿模与刚度失真</strong>：物理求解用 Newton VBD + <code>480 Hz</code> 等效子步（<code>120 Hz × 4</code>）+ 自碰撞厚度（毛巾 <code>2–4 mm</code>，T 恤 <code>1–2 mm</code>），并以<strong>弯曲刚度（Bending Stiffness）</strong>区分毛巾与薄 T 恤。</li>
+</ol>
+<p>口诀：硅胶凸分加子步，微压滑铲弧线折。</p>
+</details>
+<h3 id="sp88-vla-wam-20-vla-wam">SP88 · 叠衣 VLA + WAM 联合训练里，特权专家为什么要刻意注入 20% 错误恢复轨迹？VLA 与 WAM 推理期如何分工？</h3>
+<p>来源：<a href="lessons/29-case-study-cloth-folding.html">第 29 章 第三、四步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>20% 错恢注入</strong>（抓空重对准、抓双层轻抖松手、折歪 IoU <code>&lt; 0.72</code> 重展）：防止策略上真机后"抓空一次就卡死"，让模型学会闭环自救；同时夹爪用连续宽度 <code>[0, 1]</code> + 滞回阈值，避免 0/1 开关抽搐松手。</li>
+<li><strong>推理分工</strong>：<strong>VLA</strong> 负责 25–30 Hz 低延迟高频闭环执行；<strong>WAM</strong> 在捏角前、抛折前等关键节点对 VLA 采样的 <code>K = 4</code> 条候选动作做 1.5 s 想象推演并按预测 IoU 重排（Reranking）。</li>
+</ul>
+<p>口诀：专家批产带错恢，VLA 执 WAM 预演。</p>
+</details>
+<h3 id="sp89-rsi">SP89 · 叠衣 RSI 闭环的三条防自嗨熔断铁律及硬阈值分别是什么？</h3>
+<p>来源：<a href="lessons/29-case-study-cloth-folding.html">第 29 章 第五步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ol>
+<li><strong>裁判失真熔断</strong>：6–10 个真机锚点校验 <strong>Pearson <span class="arithmatex">\(r &lt; 0.85\)</span></strong> 或 <strong><span class="arithmatex">\(\text{MMRV} &gt; 0.08\)</span></strong> → 停用自动选模并重校布料参数；</li>
+<li><strong>真机增益保持率熔断</strong>：<span class="arithmatex">\(\text{Retention} = \Delta \text{SR}_{\text{real}} / \Delta \text{SR}_{\text{sim}} &lt; 40\%\)</span> → 立刻回滚并排查策略是否钻穿模空子；</li>
+<li><strong>物理作弊拦截</strong>：布料自穿透 <code>&gt; 2%</code>、夹爪穿桌 <code>&gt; 3 mm</code> 或末端加速度尖峰 <code>&gt; 8 m/s²</code> → 直接丢弃轨迹不入库。</li>
+</ol>
+<p>口诀：VLA 执 WAM 预演，真机保持四成线。</p>
+</details>
 <hr />
 <h2 id="_2">已掌握</h2>
 <p>（暂无）</p>

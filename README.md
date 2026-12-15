@@ -2,7 +2,7 @@
 
 **在线阅读：<https://wikieden.github.io/robot-sim-from-scratch/>** · [讲义目录](https://wikieden.github.io/robot-sim-from-scratch/lessons/index.html) · [全部动画](https://wikieden.github.io/robot-sim-from-scratch/animations/index.html) · [复习卡片](https://wikieden.github.io/robot-sim-from-scratch/review.html) · [全部讲义书](https://wikieden.github.io/ai-books/)
 
-> 28 章（全书 28 章正文全部写完）· 28 个动画 · 86 张复习卡片 · 前半本讲仿真器里的基本算法（第 1–12 章），后半本讲应用（第 13–28 章，含 OSMO 流水线与生成式世界模型数据）；材料见 materials/SOURCES.md（19 个产品 / 项目的官方文档 + 34 篇论文）
+> 30 章（含卷首专题与第 29 章综合案例，全书正文全部写完）· 29 个动画 · 89 张复习卡片 · 前半本讲仿真器里的基本算法（第 1–12 章），后半本讲应用（第 13–28 章，含 OSMO 流水线与生成式世界模型数据），最后用第 29 章综合案例（Astribot S1 叠毛巾/叠衣服）把全书串成完整闭环；材料见 materials/SOURCES.md（19 个产品 / 项目的官方文档 + 34 篇论文）
 > 大纲 2026-12-14 初稿，同日按"从基本算法讲到应用"重排，并补进 real2sim / sim2real / sim2sim、大规模仿真、可微与微观物理、运控仿真、RSI 里的仿真、程序化与 AI 资产构建、业内产品介绍、NVIDIA 产品用法与经验。学习计划和动手里程碑见 study-plan.md。
 > 本页缩写：sim2real = simulation to reality（仿真 / 到 / 真机）；real2sim = reality to simulation（真机 / 到 / 仿真）；sim2sim = simulation to simulation（从一个仿真器换到另一个仿真器）；RSI = Recursive Self-Improvement（递归 / 自我 / 改进）；MuJoCo = Multi-Joint dynamics with Contact（多关节 / 动力学 / 带接触）；MJX = MuJoCo XLA（XLA = Accelerated Linear Algebra：加速 / 线性代数）；MJCF = MuJoCo Format（MuJoCo 的 XML 模型格式）；URDF = Unified Robot Description Format（统一 / 机器人 / 描述 / 格式）；USD = Universal Scene Description（通用 / 场景 / 描述）；GPU = Graphics Processing Unit（图形 / 处理 / 单元）；RK4 = 4th-order Runge–Kutta（四阶 / 龙格–库塔，两位数学家的姓）；RNEA = Recursive Newton–Euler Algorithm（递归 / 牛顿–欧拉 / 算法）；ABA = Articulated Body Algorithm（关节体 / 算法）；CRBA = Composite Rigid Body Algorithm（组合 / 刚体 / 算法）；AABB = Axis-Aligned Bounding Box（轴对齐 / 包围盒）；BVH = Bounding Volume Hierarchy（包围体 / 层次结构）；GJK = Gilbert–Johnson–Keerthi（三位提出者的姓：凸体距离算法）；EPA = Expanding Polytope Algorithm（扩张 / 多面体 / 算法）；SAT = Separating Axis Theorem（分离轴 / 定理）；SDF = Signed Distance Field（有符号 / 距离 / 场）；LCP = Linear Complementarity Problem（线性 / 互补 / 问题）；NCP = Nonlinear Complementarity Problem（非线性 / 互补 / 问题）；PGS = Projected Gauss–Seidel（投影 / 高斯–赛德尔）；CG = Conjugate Gradient（共轭 / 梯度）；PBD = Position Based Dynamics（基于位置的 / 动力学）；XPBD = Extended PBD（扩展的 PBD）；FEM = Finite Element Method（有限 / 元 / 方法）；MPM = Material Point Method（物质 / 点 / 方法）；SPH = Smoothed Particle Hydrodynamics（光滑 / 粒子 / 流体动力学）；PD = Proportional-Derivative（比例 / 微分）；IMU = Inertial Measurement Unit（惯性 / 测量 / 单元）；DR = Domain Randomization（域 / 随机化）；ADR = Automatic Domain Randomization（自动 / 域 / 随机化）；ROS 2 = Robot Operating System 2（机器人 / 操作 / 系统 第 2 代）。全部缩写见 [附录 · 缩写与术语表](https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-glossary.html)。
 
@@ -24,7 +24,7 @@
 
 ## 目录
 
-状态：全书 28 章正文 ✅（2026-12-15），每章均含 MuJoCo + Isaac Sim / Lab 代码对照、静态图、交互动画 GIF、notebook 与测试（59 个测试全过）；练习待作答。
+状态：全书 30 章正文 ✅（2026-12-15，含卷首专题与第 29 章叠衣综合案例），1–29 章均含代码对照、静态图、交互动画 GIF、notebook 与测试（62 个测试全过）；练习待作答。
 
 ### 第零部分 · 认识产品
 
@@ -69,6 +69,12 @@
 | 26 | [RSI 里的仿真](https://wikieden.github.io/robot-sim-from-scratch/lessons/26-rsi-simulation.html) | 仿真在 RSI 闭环里的四个角色？怎么用"真机增益保持率"防古德哈特自嗨？三条防自嗨熔断铁律？ | 12、15、16、25 | [从工具到自我进化 第 1、2、6、9 章](https://wikieden.github.io/self-improving-robots/lessons/01-rsi-levels.html) | RoboGen、GenSim、Eureka、DrEureka | SP-M23；动画 [26-rsi-loop](https://wikieden.github.io/robot-sim-from-scratch/animations/26-rsi-loop.html)；代码 `ch26_rsi_simulation.py` | ✅ 2026-12-15 |
 | 27 | [生成式世界模型数据（WM / WAM）：仿真之外的第二条合成路线](https://wikieden.github.io/robot-sim-from-scratch/lessons/27-world-model-data.html) | 生成式世界模型数据的四种形态（外观迁移、神经轨迹 + IDM、交互环境/裁判、自生成自训练）？三重物理幻觉筛选？混合路线与占比拐点？ | 10、22、24、25 | [生成式世界模型 第 1、6、11 章](https://wikieden.github.io/generative-world-models/lessons/01-video-vs-world.html)；[数据管线 第 19、21 章](https://wikieden.github.io/embodied-data-pipeline/lessons/19-mining-synthesis-and-diagnostic-loop.html)；[从工具到自我进化 第 11、12 章](https://wikieden.github.io/self-improving-robots/lessons/11-imagination-rl.html) | Cosmos 3、Dreamer 4、GR00T 2、EVO-WAM / WAV、Veo 评测报告 | SP-M25；动画 [27-wm-data](https://wikieden.github.io/robot-sim-from-scratch/animations/27-wm-data.html)；代码 `ch27_world_model_data.py` | ✅ 2026-12-15 |
 | 28 | [真机 / 仿真 / 世界模型数据各占多少（ROI / 总监视角）](https://wikieden.github.io/robot-sim-from-scratch/lessons/28-sim-data-decision.html) | 物理精度 × 视觉多样性二维分工、五类任务三源数据配比决策表、建仿真团队的时机与前 90 天 ROI 最高的三件事？ | 全书 | [数据管线 第 10、11、22 章](https://wikieden.github.io/embodied-data-pipeline/lessons/10-industry-recipes-and-data-model-tiers.html)；[GR00T 2 第 4 章](https://wikieden.github.io/reading-gr00t2/lessons/04-data-mixture.html)；[机器人架构 第 9 章](https://wikieden.github.io/robot-architecture/lessons/09-sim-data-deploy.html) | 本书第 1–27 章结论 | SP-M24；动画 [28-data-mix](https://wikieden.github.io/robot-sim-from-scratch/animations/28-data-mix.html)；代码 `ch28_data_ratio_decision.py` | ✅ 2026-12-15 |
+
+### 第三部分 · 综合工程案例
+
+| 章 | 主题 | 本章回答的问题 | 用到的算法章 | 链接已有章节（不重讲） | 主要材料 | 动手 | 状态 |
+|---|---|---|---|---|---|---|---|
+| 29 | [综合案例（Astribot S1 / VLA / WAM / RSI）：双臂二指夹爪叠毛巾与叠衣服](https://wikieden.github.io/robot-sim-from-scratch/lessons/29-case-study-cloth-folding.html) | 以 Astribot S1 + 原配平行二指夹爪为本体，如何把 Newton VBD 布料建模、微压滑铲特权专家 + 20% 错恢注入、Cosmos-Transfer 外观迁移、VLA/WAM 两阶段 Co-training 与真机增益保持率熔断（RSI）串成完整 Sim-to-Real 工程方案？ | 0、8、14、17、23、25–28 | [从工具到自我进化 第 1、9 章](https://wikieden.github.io/self-improving-robots/lessons/01-rsi-levels.html) | 全书综合实战（Isaac Lab + Newton VBD + OSMO + Cosmos-Transfer） | 动画 [29-cloth-folding-fsm](https://wikieden.github.io/robot-sim-from-scratch/animations/29-cloth-folding-fsm.html)；代码 `ch29_cloth_folding_case.py` | ✅ 2026-12-15 |
 
 ## 联系与合作
 

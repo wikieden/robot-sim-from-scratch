@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="490" viewBox="0 0 1220 490">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">综合案例：Astribot S1（二指夹爪）叠毛巾 / 叠衣服 Sim2Real + VLA / WAM + RSI 闭环</text>
+<text x="16.0" y="480.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">仿真广覆盖（Newton VBD + 20% 错恢）+ Cosmos-Transfer 抹视觉差 + 真机 35% 对齐微调 + 保持率 ≥ 40% 防自嗨熔断</text>
+<rect x="40.0" y="88.0" width="250.0" height="145.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="165.0" y="135.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">1. 仿真与特权专家</text>
+<text x="165.0" y="151.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Isaac Lab + Newton VBD</text>
+<text x="165.0" y="165.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">480 Hz 子步 + 硅胶凸分</text>
+<text x="165.0" y="180.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">微压滑铲 + 弧线抛折</text>
+<text x="165.0" y="195.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">50k–100k 轨迹(含20%错恢)</text>
+<rect x="335.0" y="88.0" width="240.0" height="145.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="455.0" y="135.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 外观迁移与三筛</text>
+<text x="455.0" y="151.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Cosmos-Transfer</text>
+<text x="455.0" y="165.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Depth + Mask 锁几何</text>
+<text x="455.0" y="180.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">转真机桌面与毛巾绒面</text>
+<text x="455.0" y="195.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">轮廓 IoU ≥ 0.92 过滤</text>
+<rect x="620.0" y="88.0" width="260.0" height="145.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="750.0" y="135.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">3. VLA + WAM 联合训练</text>
+<text x="750.0" y="151.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">16D Delta-EEF + 连续爪宽</text>
+<text x="750.0" y="165.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Sim 65% + Real 35% 微调</text>
+<text x="750.0" y="180.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">VLA 30 Hz 闭环执行</text>
+<text x="750.0" y="195.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">WAM 关键节点 K=4 重排</text>
+<rect x="925.0" y="88.0" width="255.0" height="145.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1052.5" y="135.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">4. Astribot S1 真机实测</text>
+<text x="1052.5" y="151.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">末端限速 ≤ 0.35 m/s</text>
+<text x="1052.5" y="165.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">展平度 ≥ 85% · IoU ≥ 0.80</text>
+<text x="1052.5" y="180.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">收集失败揉团 RGB-D</text>
+<text x="1052.5" y="195.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">回流 Real2Sim 复现</text>
+<line x1="290.0" y1="160.5" x2="335.0" y2="160.5" stroke="#6b7280" stroke-width="2"/>
+<polygon points="335.0,160.5 327.1,164.7 327.1,156.3" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="298.5" y="144.0" width="28.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="312.5" y="156.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">SDG</text>
+<line x1="575.0" y1="160.5" x2="620.0" y2="160.5" stroke="#6b7280" stroke-width="2"/>
+<polygon points="620.0,160.5 612.1,164.7 612.1,156.3" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="568.7" y="144.0" width="57.7" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="597.5" y="156.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">1:1 混合</text>
+<line x1="880.0" y1="160.5" x2="925.0" y2="160.5" stroke="#6b7280" stroke-width="2"/>
+<polygon points="925.0,160.5 917.1,164.7 917.1,156.3" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="875.5" y="144.0" width="54.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="902.5" y="156.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">上线部署</text>
+<polyline points="1052.5,233.0 1052.5,268.0 165.0,268.0 165.0,233.0" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="165.0,233.0 169.2,240.9 160.8,240.9" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="370.1" y="245.5" width="479.7" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="610.0" y="257.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="normal">RSI 飞轮：真机失败揉团 → 重建 2000 个数字表亲 → 专家定向生成恢复轨迹 → 增量微调</text>
+<text x="40.0" y="306.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#0f172a" text-anchor="start" font-weight="bold">写入 OSMO / CI 流水线的三条防自嗨熔断铁律（第 25–26 章）</text>
+<rect x="40.0" y="322.0" width="360.0" height="118.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="220.0" y="362.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">铁律 1 · 仿真裁判失真熔断</text>
+<text x="220.0" y="378.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">6–10 个真机锚点策略验排序</text>
+<text x="220.0" y="393.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">Pearson r &lt; 0.85 或 MMRV &gt; 0.08</text>
+<text x="220.0" y="408.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">→ 停用自动选模，重校布料刚度与摩擦</text>
+<rect x="430.0" y="322.0" width="360.0" height="118.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<text x="610.0" y="362.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">铁律 2 · 真机增益保持率熔断</text>
+<text x="610.0" y="378.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">Retention = ΔSR_real / ΔSR_sim &lt; 40%</text>
+<text x="610.0" y="393.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（仿真猛涨但真机不动甚至掉点）</text>
+<text x="610.0" y="408.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">→ 立刻回滚，查是否钻穿模空子</text>
+<rect x="820.0" y="322.0" width="360.0" height="118.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="1000.0" y="362.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">铁律 3 · 物理作弊数据拦截</text>
+<text x="1000.0" y="378.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">布料自穿透 &gt; 2% 或夹爪穿桌 &gt; 3 mm</text>
+<text x="1000.0" y="393.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">或末端加速度尖峰 &gt; 8 m/s²</text>
+<text x="1000.0" y="408.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">→ 直接丢弃轨迹，禁止入库训练</text>
+</svg>
