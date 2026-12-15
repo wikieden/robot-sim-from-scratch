@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">sim2sim 交叉验证：上真机前的零成本防摔保险</text>
+<text x="16.0" y="380.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">把 Isaac Lab 导出的 ONNX 策略放进 MuJoCo 跑一遍，按五步排查差异，轨迹 RMSE &lt; 0.05 rad 且掉点 &lt; 10 pp 才放行</text>
+<rect x="40.0" y="110.0" width="240.0" height="110.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="160.0" y="145.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1. 主引擎训练</text>
+<text x="160.0" y="162.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">Isaac Lab (PhysX)</text>
+<text x="160.0" y="178.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">4096 并行训出策略</text>
+<text x="160.0" y="193.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">导出 ONNX</text>
+<rect x="340.0" y="110.0" width="260.0" height="110.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="470.0" y="153.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 跨端对齐五项</text>
+<text x="470.0" y="170.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">关节名 BFS→DFS · 频率 50 Hz</text>
+<text x="470.0" y="185.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">执行器 · 接触刚度 · 碰撞体</text>
+<rect x="660.0" y="110.0" width="240.0" height="110.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="780.0" y="153.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">3. 校验引擎复测</text>
+<text x="780.0" y="170.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">MuJoCo 4.1 独立求解器</text>
+<text x="780.0" y="185.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">未对齐 0.0083 → 对齐 0.0000</text>
+<rect x="960.0" y="110.0" width="200.0" height="110.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1060.0" y="153.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">4. 准入闸门</text>
+<text x="1060.0" y="170.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">RMSE &lt; 0.05 rad</text>
+<text x="1060.0" y="185.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">掉点 &lt; 10 pp → 上真机</text>
+<line x1="280.0" y1="165.0" x2="340.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="340.0,165.0 332.1,169.2 332.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="600.0" y1="165.0" x2="660.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="660.0,165.0 652.1,169.2 652.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="900.0" y1="165.0" x2="960.0" y2="165.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="960.0,165.0 952.1,169.2 952.1,160.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

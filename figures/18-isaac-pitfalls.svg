@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Isaac Lab 五大高频坑一线排障速查</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">排障铁律：先缩到 num_envs=1 + 关随机化 + 肉眼看画面，再用 nsys 抓物理 / 渲染 / 策略时间线</text>
+<rect x="36.0" y="120.0" width="210.0" height="210.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="141.0" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1. GPU 缓冲溢出</text>
+<text x="141.0" y="222.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">调大 PhysxCfg</text>
+<text x="141.0" y="238.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">gpu_max_rigid_contact_count</text>
+<text x="141.0" y="253.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">(4096 环境 ≥ 2²⁰–2²³)</text>
+<rect x="36.0" y="120.0" width="210.0" height="9.0" rx="4" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="268.0" y="120.0" width="210.0" height="210.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="373.0" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 换后端原地劈叉</text>
+<text x="373.0" y="222.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">PhysX=BFS, MuJoCo=DFS</text>
+<text x="373.0" y="238.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">永远按关节名称重排</text>
+<text x="373.0" y="253.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">观测与动作双向映射</text>
+<rect x="268.0" y="120.0" width="210.0" height="9.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="500.0" y="120.0" width="210.0" height="210.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="605.0" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">3. 吞吐暴跌 10×</text>
+<text x="605.0" y="222.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">换 TiledCameraCfg</text>
+<text x="605.0" y="238.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">render_interval=decimation</text>
+<text x="605.0" y="253.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">确认 use_fabric=True</text>
+<rect x="500.0" y="120.0" width="210.0" height="9.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="732.0" y="120.0" width="210.0" height="210.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="837.0" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">4. 跑几步 NaN 炸飞</text>
+<text x="837.0" y="222.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">查单环境初始穿模</text>
+<text x="837.0" y="238.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">查极小惯量与粗步长 PD</text>
+<text x="837.0" y="253.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">开 solver_type=1 (TGS)</text>
+<rect x="732.0" y="120.0" width="210.0" height="9.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="964.0" y="120.0" width="210.0" height="210.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="1069.0" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">5. 性能慢找不到因</text>
+<text x="1069.0" y="222.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">跑 nsys profile</text>
+<text x="1069.0" y="238.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">一眼区分物理、渲染</text>
+<text x="1069.0" y="253.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">与 PPO 反传耗时占比</text>
+<rect x="964.0" y="120.0" width="210.0" height="9.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+</svg>

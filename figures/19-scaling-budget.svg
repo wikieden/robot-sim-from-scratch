@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">大规模训练算力账：跑满 1 亿环境步（1e8）耗时与渲染占比</text>
+<text x="16.0" y="410.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">纯本体 GPU 4096 并发仅需 2.3 分钟；一旦开 RTX 路径追踪，95% 时间耗在画图，耗时打回 222.7 分钟</text>
+<rect x="95.0" y="118.1" width="120.0" height="196.9" rx="6" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="155.0" y="108.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="bold">234.4 分钟</text>
+<text x="155.0" y="89.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">渲染占比 0.0%</text>
+<text x="155.0" y="340.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">CPU 32 环境</text>
+<text x="155.0" y="356.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">(无渲染)</text>
+<rect x="360.0" y="301.0" width="120.0" height="14.0" rx="6" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="420.0" y="291.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#16a34a" text-anchor="middle" font-weight="bold">2.3 分钟</text>
+<text x="420.0" y="272.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">渲染占比 0.0%</text>
+<text x="420.0" y="340.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">GPU 4096</text>
+<text x="420.0" y="356.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">(纯本体运控)</text>
+<rect x="625.0" y="301.0" width="120.0" height="14.0" rx="6" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="685.0" y="291.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">9.9 分钟</text>
+<text x="685.0" y="272.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">渲染占比 74.1%</text>
+<text x="685.0" y="340.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">GPU 4096</text>
+<text x="685.0" y="356.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">(光栅化视觉)</text>
+<rect x="890.0" y="127.9" width="120.0" height="187.1" rx="6" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="950.0" y="117.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#dc2626" text-anchor="middle" font-weight="bold">222.7 分钟</text>
+<text x="950.0" y="98.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">渲染占比 95.0%</text>
+<text x="950.0" y="340.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">GPU 512</text>
+<text x="950.0" y="356.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#334155" text-anchor="middle" font-weight="normal">(RTX 光追)</text>
+</svg>
