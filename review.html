@@ -981,6 +981,33 @@ details{border-radius:4px}
 <p>放大插孔间隙会让策略在仿真里直接直插就能进、完全学不到螺旋寻孔和柔顺贴边，上真机必卡死；应保持 CAD 真实公差（<code>±0.1 mm</code>），只随机化初始位姿（<code>±3 mm / ±3°</code>）、摩擦和 F/T 零偏，且数据配比以<strong>真机 55%–65% 主导 + 高精度仿真 25%–35% + 视觉 10%</strong>。</p>
 <p>口诀：精密接触真机重，窄域公差不硬怼。</p>
 </details>
+<h3 id="sp96-nvidia-warp-newton">SP96 · 面向未来的神经物理仿真工作流由哪四层组成？NVIDIA Warp 与 Newton 分别扮演什么角色？</h3>
+<p>来源：<a href="lessons/32-future-neural-sim-workflow.html">第 32 章 第一、二步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>四层：<strong>① 神经场景重建（NuRec / 3DGS → OpenUSD）→ ② 可微多物理算子底座（Warp + Newton）→ ③ 视觉裂变双引擎（在线 DLSS-NR + 离线世界模型 1→N）→ ④ 具身策略与真机回流闭环</strong>。其中 <strong>Warp</strong> 是 Python→CUDA 的可微空间计算算子库（<code>wp.Tape</code> 自动微分），<strong>Newton</strong> 基于 Warp 统一调度 MuJoCo Warp / VBD / MPM / Style3D 多求解器。</p>
+<p>口诀：神经重建抓现实，算子可微守定律。</p>
+</details>
+<h3 id="sp97-dlss-nr-cosmos-transfer-wam">SP97 · 同为"神经视觉"，在线实时 DLSS-NR 与离线世界模型（Cosmos-Transfer / WAM）在仿真里如何分工？</h3>
+<p>来源：<a href="lessons/32-future-neural-sim-workflow.html">第 32 章 第三步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>在线实时闭环（RL / 遥操 / 实时 SIL 评测）→ NuRec + DLSS-NR</strong>：毫秒级延迟、60+ FPS，严守几何一致并打破"开光追掉帧九成"瓶颈；</li>
+<li><strong>离线数据工厂（VLA / WAM 预训练增广）→ 世界模型 1→N 多风格裂变</strong>：Newton 只算 1 遍物理（输出 <code>Depth + Mask + Edge</code> 几何锁），世界模型离线裂变 100 种光照/材质/场景风格，物理成本恒定为 1×，须过轮廓 IoU <code>≥ 0.92</code> 三筛。</li>
+</ul>
+<p>口诀：在线实时靠超分，离线百变世界生。</p>
+</details>
+<h3 id="sp98-2026-l1-l3">SP98 · 2026 年机器人仿真团队落地神经物理工作流，L1（立刻上产线）和 L3（前沿跟踪）的分界线在哪？</h3>
+<p>来源：<a href="lessons/32-future-neural-sim-workflow.html">第 32 章 第五步</a> · 加入 2026-12-15 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>L1 立刻上产线</strong>：NuRec 静态 3DGS 重建 + Isaac Lab / Newton / MuJoCo Warp 物理 + Cosmos-Transfer 离线 1→N 多风格裂变 + OSMO 编排 + 锚点 MMRV 校验；</li>
+<li><strong>L3 前沿跟踪（暂勿全押）</strong>：端到端实时可微神经渲染反传、30 Hz 零幻觉交互式 WAM 完全替代传统渲染器——保持统一 LeRobot / OpenUSD 数据接口等待成熟。</li>
+</ul>
+<p>口诀：今天先落一配多，留好接口迎未来。</p>
+</details>
 <hr />
 <h2 id="_2">已掌握</h2>
 <p>（暂无）</p>

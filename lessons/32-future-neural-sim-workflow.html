@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型） · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="传统仿真器为什么卡在&quot;物理与视觉两张皮、手调慢且光追贵&quot;？面向未来（2026–2030）的下一代仿真工作流，如何把 NVIDIA Warp 可微算子库、Newton 多物理求解器、Omniverse NuRec（3DGS 重建）、DLSS-NR（实时神经渲染） 与 生成式世界模型（Cosmos-Transfer /">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/32-future-neural-sim-workflow.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型） · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="传统仿真器为什么卡在&quot;物理与视觉两张皮、手调慢且光追贵&quot;？面向未来（2026–2030）的下一代仿真工作流，如何把 NVIDIA Warp 可微算子库、Newton 多物理求解器、Omniverse NuRec（3DGS 重建）、DLSS-NR（实时神经渲染） 与 生成式世界模型（Cosmos-Transfer /">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/32-future-neural-sim-workflow.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型） · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型） · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="传统仿真器为什么卡在&quot;物理与视觉两张皮、手调慢且光追贵&quot;？面向未来（2026–2030）的下一代仿真工作流，如何把 NVIDIA Warp 可微算子库、Newton 多物理求解器、Omniverse NuRec（3DGS 重建）、DLSS-NR（实时神经渲染） 与 生成式世界模型（Cosmos-Transfer /">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型）</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="00-sim-gap-troubleshooting.html"><span class="n">0</span>卷首专题：sim2sim、sim2real 与 real2sim 的 Gap 全景与排查手册</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分（EOM / RK4）：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学（RNEA / ABA / CRBA）：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测（BVH / GJK / EPA / CCD）：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型（LCP / NCP）：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真（PGS / TGS）：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节（PBD / XPBD）：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（FEM / MPM / SPH / VBD）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模（PD）：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染（RGB-D / IMU）：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真（DiffSim / AD / SHAC）：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行（SoA / SIMD）：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成（PCG）：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建（Gen3D / VLM）：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与 nsys 剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练（RL / DDP）：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真（Locomotion RL）：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识（SysID）——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生（3DGS / DT）</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度（MMRV）：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据（WM / WAM）：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（ROI / 总监视角）</a><a href="29-case-study-cloth-folding.html"><span class="n">29</span>综合案例（Astribot S1 / VLA / WAM / RSI）：双臂二指夹爪叠毛巾与叠衣服</a><a href="30-case-study-humanoid-locomotion.html"><span class="n">30</span>综合案例（Unitree G1 / Isaac Lab / MuJoCo）：人形全身运控的 Sim-to-Real 全流程</a><a href="31-case-study-precision-assembly.html"><span class="n">31</span>综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real</a><a href="32-future-neural-sim-workflow.html" class="cur"><span class="n">32</span>终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型）</a><a href="appendix-cheatsheet.html">附录 · 全书一页速查表（Cheatsheet）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="32-warp-newton-dlss-nr">第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型）</h1><div class="run"><a class="btn" href="../animations/32-neural-sim-pipeline.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch32_future_neural_sim.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch32_future_neural_sim.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch32_future_neural_sim.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：传统仿真器为什么卡在"物理与视觉两张皮、手调慢且光追贵"？面向未来（2026–2030）的下一代仿真工作流，如何把 <strong>NVIDIA Warp 可微算子库</strong>、<strong>Newton 多物理求解器</strong>、<strong>Omniverse NuRec（3DGS 重建）</strong>、<strong>DLSS-NR（实时神经渲染）</strong> 与 <strong>生成式世界模型（Cosmos-Transfer / WAM）</strong> 焊成一条端到端闭环？今天哪些已经能上生产线，哪些还在演进中？<br />
+讲解日期：2026-12-15 · 上一章：<a href="../lessons/31-case-study-precision-assembly.html">第 31 章 综合案例：刚性精密装配与拧瓶盖</a> · 下一章：无（全书完）<br />
+用到前面哪几章的算法与工程：<a href="../lessons/08-deformables-and-mpm.html">第 8 章 柔体与 VBD</a> · <a href="../lessons/10-sensors-and-rendering.html">第 10 章 渲染与传感器</a> · <a href="../lessons/11-differentiable-simulation.html">第 11 章 可微仿真</a> · <a href="../lessons/12-gpu-parallelism.html">第 12 章 GPU 并行</a> · <a href="../lessons/17-nvidia-stack-workflows.html">第 17 章 NVIDIA 栈与 OSMO</a> · <a href="../lessons/24-real2sim-scene.html">第 23–24 章 Real2Sim</a> · <a href="../lessons/27-world-model-data.html">第 27 章 世界模型数据</a>。<br />
+本章缩写：DLSS-NR = Deep Learning Super Sampling – Neural Rendering（深度学习超采样 / 神经渲染）；NuRec = Neural Reconstruction（神经 / 重建）；3DGS = 3D Gaussian Splatting（三维 / 高斯 / 泼溅）；PBR = Physically Based Rendering（基于物理的 / 渲染）；WAM = World Action Model（世界 / 动作 / 模型）；VBD = Vertex Block Descent（顶点 / 块 / 下降）；MPM = Material Point Method（物质 / 点 / 方法）；SDG = Synthetic Data Generation（合成 / 数据 / 生成）；SysID = System Identification（系统 / 辨识）；IoU = Intersection over Union（交并比）；OSMO = NVIDIA OSMO（云原生机器人工作流编排平台）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 5 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>为什么传统仿真撞墙了：物理与视觉"两张皮"，下一代神经-物理合体架构总览</td>
+</tr>
+<tr>
+<td>2</td>
+<td>物理骨架层：NVIDIA Warp 可微算子库 + Newton 多求解器统一底座</td>
+</tr>
+<tr>
+<td>3</td>
+<td>视觉裂变双引擎：在线实时 <strong>DLSS-NR</strong> + NuRec vs 离线 <strong>世界模型</strong> 1→N 多风格生成</td>
+</tr>
+<tr>
+<td>4</td>
+<td>神经与物理双向闭环：可微物理给世界模型纠错，世界模型给仿真补开放语义</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2026 生产落地 vs 未来演进路线图：今天能上什么、别过早踩哪些坑</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="-2026-12-15">第一步：为什么传统仿真撞墙了——从"手工拼装"走向"神经-物理合体"（2026-12-15）</h3>
+<p><strong>类比：传统电影特效靠美术师手工刷材质、逐帧打光渲染；下一代流水线是物理引擎管好力学骨架，神经网络实时把像素、材质和百种环境光影长出来。</strong></p>
+<p>走完前面 31 章你会发现，传统机器人仿真正在撞上三堵硬墙：
+1. <strong>资产与参数手工成本高</strong>：建一个带真实 PBR 材质、碰撞体和物理参数的厨房/工厂工位动辄数周，换个场景又要重来；
+2. <strong>画质与吞吐不可兼得（第 10 章）</strong>：光栅化够快但光照假、视觉 sim2real 掉点重；开路径追踪（Path Tracing）画面真了，吞吐瞬间掉九成，大规模 RL / SDG 算不起；
+3. <strong>物理和视觉割裂（两张皮）</strong>：真实世界的海量视频没法反哺物理引擎的参数，物理引擎也管不住视频生成模型的"穿模幻觉"。</p>
+<p>面向未来的解法不是"用纯视频世界模型消灭物理引擎"，而是把四层能力焊成一条 <strong>神经-物理混合仿真工作流</strong>：
+- <strong>抓现实</strong>：<strong>NuRec（3DGS 神经重建）</strong> 把真机多视角视频/LiDAR 直接变成可交互 OpenUSD 场景；
+- <strong>守定律</strong>：<strong>NVIDIA Warp + Newton</strong> 用 GPU 原生可微多物理算子库跑出绝不违反牛顿定律的硬物理骨架；
+- <strong>造画面</strong>：在线闭环走 <strong>DLSS-NR 实时神经渲染</strong>，离线数据工厂走 <strong>世界模型（Cosmos-Transfer / WAM）1→N 多风格裂变</strong>；
+- <strong>成闭环</strong>：真机误差通过可微物理反向更新参数，世界模型在物理约束下补齐长尾开放场景。</p>
+<p><img alt="面向未来的神经物理仿真工作流全景图" src="../figures/32-future-neural-sim-workflow.png" /></p>
+<p><em>图 32-1 · 四层神经-物理合体架构：NuRec 抓真实场景 → Warp + Newton 守物理定律并支持梯度反演 → 在线 DLSS-NR（毫秒实时）与离线世界模型（1→N 多风格裂变）双视觉引擎协同。</em></p>
+<p><strong>一句话</strong>：未来仿真器不再是"纯手工物理 + 纯手工渲染"，而是「神经重建入场 + GPU 可微物理守底 + 神经渲染与世界模型裂变视觉」的混合流水线。</p>
+<h3 id="nvidia-warp-newton-2026-12-15">第二步：物理骨架层——NVIDIA Warp 算子库 + Newton 多求解器底座（2026-12-15）</h3>
+<p>为什么行业正在从"各家写死一套 C++ 黑盒引擎"转向 <strong>Warp + Newton</strong> 这种算子库模式？</p>
+<ol>
+<li><strong>NVIDIA Warp（GPU 空间计算与可微算子底座）</strong>：
+   - 直接用 Python 写物理核函数（<code>@wp.kernel</code>），自动编译成高性能 CUDA kernel，且通过 <code>wp.Tape()</code> 原生支持<strong>端到端反向自动微分</strong>（<a href="../lessons/11-differentiable-simulation.html">第 11 章</a>）；
+   - 研究者和工程团队可以在不改底层 C++ 引擎源码的前提下，像搭 PyTorch 算子一样自定义接触力模型、柔性传感模型或执行器动力学。</li>
+<li><strong>Newton（统一 OpenUSD 数据层 + 多求解器热插拔）</strong>：
+   - 由 NVIDIA、Google DeepMind、Disney Research 联合推进，基于 Warp 构建，同一套场景描述可以无缝切换或双向耦合 <strong>MuJoCo Warp</strong>（精密刚体关节链）、<strong>VBD</strong>（布料/线缆高并发）、<strong>Implicit MPM</strong>（颗粒/沙土/软体）和 <strong>Style3D</strong>（高保真成衣织物）；
+   - 过去"刚体一个引擎、布料一个引擎、沙子再换一个引擎"的割裂局面被打破。</li>
+<li><strong>可微物理的黄金落点</strong>：
+   - 在新工作流里，可微物理（<code>wp.Tape</code>）不再硬扛几百步长程硬接触，而是专打两块高回报战场：<strong>① Real2Sim 梯度自动辨识</strong>（直接拿真机轨迹/视频重建误差，几十步梯度下降反推出摩擦、阻尼、<code>armature</code> 与布料弯曲刚度）；<strong>② 短视野轨迹精修与 SHAC 运控微调</strong>。</li>
+</ol>
+<p><strong>场景代码 1 · Warp + Newton 可微物理反演真实摩擦/刚度参数（Real2Sim SysID）</strong><code>[GPU]</code>：</p>
+<pre><code class="language-python">import warp as wp
+import newton
+
+# 用 Warp 磁带记录 32 步短视野 Newton 仿真，直接反传真机轨迹误差修正物理参数
+tape = wp.Tape()
+with tape:
+    for step in range(32):
+        solver.step(states[step], states[step + 1], control, contacts, dt=1.0 / 120.0)
+    wp.launch(traj_mse_kernel, dim=num_bodies, inputs=[states[-1].body_q, real_q_ref, loss])
+
+tape.backward(loss=loss)
+# 直接沿梯度更新摩擦系数与布料弯曲刚度，告别盲目黑盒网格搜索
+model.shape_material_mu -= lr * model.shape_material_mu.grad
+tape.zero()
+</code></pre>
+<p><strong>一句话</strong>：Warp 把物理引擎变成了可求导的 GPU 算子库，Newton 把刚体、布料、颗粒统一到了同一套场景与求解接口下。</p>
+<h3 id="dlss-nr-vs-2026-12-15">第三步：视觉裂变双引擎——在线实时 DLSS-NR vs 离线世界模型多风格生成（2026-12-15）</h3>
+<p>很多团队做视觉 Sim-to-Real 时会把"神经渲染"和"视频世界模型"混为一谈。实际上，<strong>实时交互闭环</strong>和<strong>离线多风格数据工厂</strong>对延迟与多样性的要求截然不同，必须拆成两条互补支路：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>支路 A · <strong>在线实时神经渲染（DLSS-NR + NuRec）</strong></th>
+<th>支路 B · <strong>离线世界模型多风格生成（Cosmos-Transfer / WAM）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>典型场景</strong></td>
+<td>在线视觉 RL、真机遥操数字孪生、实时交互式 SIL 评测</td>
+<td>离线数据工厂（VLA / WAM 预训练与中训练大批量增广）</td>
+</tr>
+<tr>
+<td><strong>核心技术</strong></td>
+<td>低采样光追 / 3DGS（NuRec）+ <strong>DLSS-NR</strong>（神经光线重建、神经材质、多帧生成）</td>
+<td>多条件视频扩散 / 世界模型（以 <code>Depth + Mask + Normal + 光流</code> 为几何锁）</td>
+</tr>
+<tr>
+<td><strong>延迟与帧率</strong></td>
+<td><strong>毫秒级、60+ FPS 实时闭环</strong></td>
+<td>秒级生成一段视频（非实时，靠 OSMO 多卡集群离线批跑）</td>
+</tr>
+<tr>
+<td><strong>核心优势</strong></td>
+<td>彻底打破"开光追掉帧九成"魔咒，保证<strong>几何严格一致且实时可交互</strong></td>
+<td><strong>1 条物理轨迹 → 裂变出 100 种真实风格</strong>（白天/夜景/木桌/不锈钢/雨雾/不同布料纹理）</td>
+</tr>
+<tr>
+<td><strong>必须防的坑</strong></td>
+<td>神经超分在细小物体边缘可能抹平高频纹理（需实测小物体抓取）</td>
+<td>存在物理幻觉风险，必须过<strong>轮廓 IoU <code>≥ 0.92</code> + 光流平滑 + VLM 判官</strong>三道筛</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么"Newton 物理骨架 + 世界模型多风格裂变"是性价比爆表的数据工厂？</strong>
+传统做法要 100 种房间风格，得让美术做 100 套资产、物理重跑 100 遍；新工作流里，<strong>Newton 只需算 1 遍精确物理轨迹</strong>（导出动作标签 + Depth / Mask / Edge 条件视频），再交给世界模型离线批量渲染出 100 种真实光影、材质与背景干扰——<strong>物理成本恒定为 1×，视觉多样性放大 100×</strong>！</p>
+<p><strong>一句话</strong>：在线要快且严守几何，走 <strong>NuRec + DLSS-NR</strong>；离线要百变多风格抹平视觉域差，走 <strong>Newton 几何条件 + 世界模型 1→N 裂变</strong>。</p>
+<h3 id="physics-in-the-loop2026-12-15">第四步：神经与物理双向闭环——Physics-in-the-Loop（2026-12-15）</h3>
+<p>把前面三层连起来后，可微物理引擎和世界模型不再各自为战，而是形成双向纠偏：</p>
+<ol>
+<li><strong>物理 → 世界模型（消除物理幻觉）</strong>：
+   - 纯像素训练的 WAM / 视频模型容易把遮挡后的杯子变没、让夹爪穿透桌面或违背动量守恒；
+   - 将 Warp/Newton 的动力学预测与接触残差作为 <strong>Physics-in-the-Loop 约束</strong>（训练期当正则损失，推理期做轨迹精修），确保世界模型生成的视频和动作永远贴合 <span class="arithmatex">\(F = ma\)</span>。</li>
+<li><strong>世界模型 → 物理仿真（补齐开放世界与长程语义）</strong>：
+   - 物理引擎算不出透明玻璃杯的复杂折射、液体表面微光，也懂不了"先拧开瓶盖再倒水"的开放世界常识；
+   - 由世界模型 / VLM 负责 <strong>System 2 开放场景理解、长程想象规划与视觉补全</strong>，由 Newton / Warp 负责 <strong>System 1 精确接触力学与动作真值校验</strong>。</li>
+</ol>
+<p><strong>一句话</strong>：物理引擎给世界模型上"牛顿定律紧箍咒"，世界模型给物理引擎装"开放世界想象力"，两者合体才是通用具身智能的终极训练场。</p>
+<h3 id="2026-vs-2026-12-15">第五步：2026 生产落地 vs 未来演进路线图（不交智商税）（2026-12-15）</h3>
+<p>新技术概念满天飞，团队最怕把"2028 年的论文 Demo"当成"今天能扛生产线的工具"。下面这张分界表帮你稳健演进：</p>
+<table>
+<thead>
+<tr>
+<th>成熟度阶段</th>
+<th>技术组合</th>
+<th>今天能做什么 / 工程建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1 · 2026 今天可直接上生产线</strong></td>
+<td><strong>Isaac Lab + Newton / MuJoCo Warp + NuRec（静态 3DGS）+ Cosmos-Transfer 离线多风格 + OSMO</strong></td>
+<td>立刻落地！先拿这套跑通「真实工位重建 → 物理批量产轨迹 → 1→20 风格裂变 → 锚点 MMRV 校验」，ROI 最高</td>
+</tr>
+<tr>
+<td><strong>L2 · 2026–2027 工程试点区</strong></td>
+<td><strong>DLSS-NR 实时神经材质/重光照 + Warp 可微 Real2Sim 自动 SysID + WAM 关键节点 Reranking</strong></td>
+<td>在重点产线（如叠衣、精密操作）小规模试点，用真机 A/B 实测对比传统管线的真实提点</td>
+</tr>
+<tr>
+<td><strong>L3 · 2027–2029 前沿演进区</strong></td>
+<td><strong>端到端实时可微神经渲染反传 + 实时交互式 WAM（30 Hz 零幻觉替代传统渲染器）</strong></td>
+<td>保持跟踪、留好数据接口（统一 LeRobot / OpenUSD Schema），切忌现在就把全队业务押在未成熟的端到端替代方案上</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：今天先把 <strong>NuRec + Newton/Warp + 离线多风格世界模型 + OSMO</strong> 跑进生产线拿真机收益，同时用统一数据 Schema 为明天的全实时神经渲染与 WAM 平滑升级留好接口。</p>
+<h3 id="vs-1n">动画演示：传统光追仿真 vs 未来神经物理 1→N 多风格工作流</h3>
+<p><img alt="未来神经物理仿真工作流对比动画" src="../animations/32-neural-sim-pipeline.gif" /></p>
+<p>可交互版：<a href="../animations/32-neural-sim-pipeline.html">animations/32-neural-sim-pipeline.html</a>（切换「传统 PBR 路径追踪」vs「Newton + Warp + DLSS-NR + 世界模型 1→N 裂变」，调节裂变风格数 <span class="arithmatex">\(N\)</span> 实时对比总耗时、渲染帧率与视觉覆盖度）</p>
+<p><strong>怎么看</strong>：
+1. 拖动风格裂变倍数 <span class="arithmatex">\(N\)</span>（从 <code>1×</code> 拉到 <code>50×</code>），看传统管线总算力呈线性暴涨，而神经物理管线只跑 1 次物理 + 轻量多风格生成，单位有效数据成本骤降。
+2. 对比「实时交互帧率」指标：DLSS-NR 把高画质在线渲染从个位数 FPS 拉回 <code>60+ FPS</code> 实时区间。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第三步）：同样是给仿真加"神经视觉"，为什么在线 RL 闭环优先用 <strong>DLSS-NR + NuRec</strong>，而离线 VLA 大规模数据增广优先用 <strong>Cosmos-Transfer / 世界模型</strong>？两者各解决什么瓶颈？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第二步 / 第四步）：既然生成式世界模型已经能生成极其逼真的机器人操作视频，为什么未来的仿真工作流依然离不开 <strong>Warp + Newton</strong> 这样的物理算子库？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第五步）：假设你带一个 5 人机器人仿真团队，要在 2026 年用 60 天做出能真实提升真机抓取成功率的神经物理管线，你会选 L1、L2 还是 L3 的哪些组件先落地？为什么？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>神经重建抓现实，算子可微守定律；<br />
+在线实时靠超分，离线百变世界生；<br />
+物理给梦上紧箍，世界替仿补长尾；<br />
+今天先落一配多，留好接口迎未来。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片编号</h2>
+<p><code>SP96</code>（未来神经物理仿真四层架构与 Warp/Newton 定位）、<code>SP97</code>（在线 DLSS-NR vs 离线世界模型 1→N 多风格分工）、<code>SP98</code>（Physics-in-the-Loop 双向闭环与 L1/L2/L3 演进边界）→ 见 <a href="../review.html">review.md</a>。</p>
+<h3 id="_5">代码对照</h3>
+<ul>
+<li>本章可运行本机验证脚本：ch32_future_neural_sim.py（含 1→N 多风格数据工厂吞吐与成本账对比模型、可微物理残差梯度下降反演摩擦系数示例、轮廓 IoU 幻觉过滤门禁；Apple Silicon CPU 直接运行）</li>
+<li>单元测试：tests/test_ch32.py（<code>cd sim-platforms/solutions/chapter-code &amp;&amp; uv run pytest tests/test_ch32.py</code>）</li>
+</ul>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>这部分用于后续深入学习；正文里的每一步已经够回答本章开头的问题。</p>
+</blockquote>
+<ul>
+<li>★ <strong>NVIDIA Warp 与 Newton 官方架构</strong>：<code>materials/docs/warp/README.md</code>、<code>materials/docs/newton/README.md</code> 与本书 <a href="../lessons/11-differentiable-simulation.html">第 11 章</a></li>
+<li>★ <strong>Omniverse NuRec 与 Cosmos 世界模型数据路线</strong>：本书 <a href="../lessons/24-real2sim-scene.html">第 24 章</a>、<a href="../lessons/27-world-model-data.html">第 27 章</a> 与 <a href="https://wikieden.github.io/generative-world-models/lessons/index.html">《生成式世界模型》全书</a></li>
+<li><strong>核心公式清单</strong>：</li>
+<li>1→N 多风格单位轨迹总算力成本：<span class="arithmatex">\(C_{\text{hybrid}}(N) = \frac{C_{\text{phys}}}{N} + C_{\text{style}}\)</span>（对比传统重跑 <span class="arithmatex">\(C_{\text{trad}} = C_{\text{phys}} + C_{\text{pt}}\)</span>）</li>
+<li>可微物理参数反演更新：<span class="arithmatex">\(\theta_{k+1} = \theta_k - \eta \nabla_\theta \mathcal{L}\big(\text{Sim}(\theta_k),\ \tau_{\text{real}}\big)\)</span></li>
+</ul><nav class="pager"><a href="31-case-study-precision-assembly.html">← 第 31 章 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real</a><span></span></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片编号</a><a href="#_6">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:32-future-neural-sim-workflow">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

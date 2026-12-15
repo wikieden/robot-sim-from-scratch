@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第 32 章 · 传统光追仿真 vs 未来神经物理 1→N 多风格工作流</title>
+<style>
+  :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --card:#f8fafc; --border:#e2e8f0; --blue:#2563eb; --purple:#7c3aed; --green:#16a34a; --orange:#ea580c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:var(--fg); padding:16px; max-width:920px; margin:0 auto; }
+  h1 { font-size:18px; margin-bottom:4px; }
+  .sub { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:var(--card); padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13px; }
+  button { padding:5px 12px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:13px; }
+  button.active { background:var(--purple); color:#fff; border-color:var(--purple); }
+  input[type=range] { flex:1; min-width:160px; }
+  canvas { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .m { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .m .k { font-size:11px; color:var(--muted); }
+  .m .v { font-size:16px; font-weight:700; margin-top:2px; }
+</style>
+</head>
+<body>
+<h1>传统 PBR 光追 vs 神经物理（Newton + DLSS-NR + 世界模型 1→N 裂变）</h1>
+<div class="sub">拖动风格裂变倍数 N（1× → 50×），直观对比单位轨迹算力成本、在线实时帧率与视觉风格覆盖度</div>
+<div class="controls">
+  <button id="btnPlay">播放 / 暂停</button>
+  <span>风格裂变倍数 N：</span>
+  <input id="slider" type="range" min="1" max="50" value="20">
+  <strong id="nVal">N = 20 种风格</strong>
+</div>
+<canvas id="cv" width="880" height="360"></canvas>
+<div class="metrics">
+  <div class="m"><div class="k">传统光追单轨成本</div><div class="v" id="mTrad">10.0 单位</div></div>
+  <div class="m"><div class="k">神经物理单轨成本</div><div class="v" id="mNew" style="color:#16a34a">1.15 单位</div></div>
+  <div class="m"><div class="k">在线实时渲染帧率</div><div class="v" id="mFps" style="color:#2563eb">8 → 65 FPS</div></div>
+  <div class="m"><div class="k">1→N 降本倍数</div><div class="v" id="mSave" style="color:#7c3aed">8.7×</div></div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const slider = document.getElementById('slider'), nVal = document.getElementById('nVal');
+const btnPlay = document.getElementById('btnPlay');
+const mTrad = document.getElementById('mTrad'), mNew = document.getElementById('mNew'), mSave = document.getElementById('mSave');
+let N = 20, playing = true;
+btnPlay.onclick = () => { playing = !playing; };
+slider.oninput = () => { playing = false; N = Number(slider.value); draw(); };
+
+function draw() {
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // Left: 1 -> N fission diagram
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('左：1 条 Newton 物理骨架 → N 种世界模型真实风格', 24, 28);
+  ctx.fillText('右：单位有效数据算力成本对比（越低越好）', 480, 28);
+  ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(455, 16); ctx.lineTo(455, 344); ctx.stroke();
+
+  // Single physics node
+  ctx.fillStyle = '#dbeafe'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+  ctx.fillRect(36, 130, 140, 86); ctx.strokeRect(36, 130, 140, 86);
+  ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('Newton + Warp', 52, 160);
+  ctx.font = '12px sans-serif';
+  ctx.fillText('只算 1 遍物理', 60, 182);
+  ctx.fillText('Depth + Mask 锁', 52, 200);
+
+  // Fan out to styles
+  const styles = [
+    ['木纹工位·日光', '#fef3c7', '#d97706'],
+    ['工厂金属·冷白', '#e0f2fe', '#0284c7'],
+    ['居家暖光·逆光', '#ffedd5', '#ea580c'],
+    ['暗光台灯·阴影', '#ede9fe', '#7c3aed'],
+    [`+ 其余 ${Math.max(0, N - 4)} 种材质...`, '#dcfce7', '#16a34a'],
+  ];
+  const shown = Math.min(5, Math.max(1, N));
+  for (let i = 0; i < shown; i++) {
+    const sy = 56 + i * 56;
+    ctx.strokeStyle = styles[i][2]; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(176, 173); ctx.bezierCurveTo(215, 173, 215, sy + 20, 248, sy + 20); ctx.stroke();
+    ctx.fillStyle = styles[i][1]; ctx.fillRect(248, sy, 185, 40);
+    ctx.strokeRect(248, sy, 185, 40);
+    ctx.fillStyle = '#0f172a'; ctx.font = '12px sans-serif';
+    ctx.fillText(styles[i][0], 260, sy + 25);
+  }
+
+  // Right: Cost per trajectory curve for n=1..50
+  const px = 500, py = 58, pw = 345, ph = 240;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + ph); ctx.lineTo(px + pw, py + ph); ctx.stroke();
+
+  // Traditional constant cost = 10.0 (phys 3.0 + path tracing 7.0)
+  const cPhys = 3.0, cPt = 7.0, cStyle = 1.0;
+  const cTrad = cPhys + cPt;
+  const maxC = 11.0;
+  const yTrad = py + ph - (cTrad / maxC) * ph;
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(px, yTrad); ctx.lineTo(px + pw, yTrad); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#dc2626'; ctx.font = '12px sans-serif';
+  ctx.fillText('传统光追重跑：10.0 单位/条（不随 N 降本）', px + 14, yTrad - 8);
+
+  // Hybrid curve: cPhys/n + cStyle
+  ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let n = 1; n <= 50; n++) {
+    const c = cPhys / n + cStyle;
+    const x = px + ((n - 1) / 49) * pw;
+    const y = py + ph - (c / maxC) * ph;
+    if (n === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Current N dot
+  const cCur = cPhys / N + cStyle;
+  const cx = px + ((N - 1) / 49) * pw;
+  const cy = py + ph - (cCur / maxC) * ph;
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#7c3aed'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#166534'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`N=${N}: ${cCur.toFixed(2)} 单位/条`, Math.min(cx + 10, px + pw - 125), cy - 10);
+
+  ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+  ctx.fillText('N = 1', px, py + ph + 18);
+  ctx.fillText('风格裂变倍数 N →', px + pw/2 - 45, py + ph + 18);
+  ctx.fillText('N = 50', px + pw - 32, py + ph + 18);
+
+  nVal.textContent = `N = ${N} 种风格`;
+  slider.value = N;
+  mTrad.textContent = `${cTrad.toFixed(1)} 单位`;
+  mNew.textContent = `${cCur.toFixed(2)} 单位`;
+  mSave.textContent = `${(cTrad / cCur).toFixed(1)}×`;
+}
+
+const qs = new URLSearchParams(location.search);
+if (qs.has('capture')) {
+  playing = false;
+  const f = Number(qs.get('frame') || 0), total = Number(qs.get('total') || 24);
+  N = Math.max(1, Math.round(1 + (f / (total - 1)) * 49));
+  draw();
+} else {
+  let acc = 0;
+  function loop() {
+    if (playing) {
+      acc += 0.25;
+      if (acc >= 1) { acc = 0; N = (N % 50) + 1; draw(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  draw(); requestAnimationFrame(loop);
+}
+</script>
+<a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body>
+</html>

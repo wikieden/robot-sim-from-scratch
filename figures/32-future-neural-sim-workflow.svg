@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="500" viewBox="0 0 1220 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">面向未来的神经物理仿真工作流（Warp / Newton / NuRec / DLSS-NR / 世界模型）</text>
+<text x="16.0" y="490.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">神经重建抓现实 → GPU 可微多物理守定律 → 在线 DLSS-NR 实时闭环 + 离线世界模型 1→N 多风格裂变</text>
+<rect x="40.0" y="125.0" width="225.0" height="165.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" opacity="1"/>
+<text x="152.5" y="174.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">1. 神经场景重建</text>
+<text x="152.5" y="191.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Omniverse NuRec (3DGS)</text>
+<text x="152.5" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">真机视频 / LiDAR 输入</text>
+<text x="152.5" y="220.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">自动产出 OpenUSD 场景</text>
+<text x="152.5" y="234.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">+ 碰撞代理网格</text>
+<text x="152.5" y="249.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">省去 90% 手工建模</text>
+<rect x="315.0" y="125.0" width="265.0" height="165.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="447.5" y="174.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 可微多物理算子底座</text>
+<text x="447.5" y="191.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">NVIDIA Warp (wp.Tape 自动微分)</text>
+<text x="447.5" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">+ Newton 统一多求解器：</text>
+<text x="447.5" y="220.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">MuJoCo Warp / VBD / MPM / Style3D</text>
+<text x="447.5" y="234.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 梯度自动反演真机参数 (SysID)</text>
+<text x="447.5" y="249.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 产出 100% 守恒物理骨架</text>
+<rect x="640.0" y="80.0" width="295.0" height="118.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="787.5" y="120.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">支路 A · 在线实时神经渲染</text>
+<text x="787.5" y="137.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">DLSS-NR (神经光线重建/材质)</text>
+<text x="787.5" y="151.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">毫秒级延迟 · 60+ FPS 实时闭环</text>
+<text x="787.5" y="166.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">服务：在线 RL · 遥操 · 实时 SIL 评测</text>
+<rect x="640.0" y="218.0" width="295.0" height="122.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="787.5" y="253.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">支路 B · 离线世界模型多风格</text>
+<text x="787.5" y="269.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Cosmos-Transfer / WAM</text>
+<text x="787.5" y="284.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">Depth + Mask + Edge 锁死几何</text>
+<text x="787.5" y="299.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">1 条物理轨迹 → 100 种真实风格</text>
+<text x="787.5" y="313.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">轮廓 IoU ≥ 0.92 + VLM 过滤幻觉</text>
+<rect x="985.0" y="125.0" width="195.0" height="165.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="1082.5" y="174.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">4. 具身策略与真机</text>
+<text x="1082.5" y="191.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">VLA / WAM 联合训练</text>
+<text x="1082.5" y="205.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">System 2 想象规划</text>
+<text x="1082.5" y="220.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">System 1 30 Hz 执行</text>
+<text x="1082.5" y="234.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">真机误差回流</text>
+<text x="1082.5" y="249.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">触发梯度校准</text>
+<line x1="265.0" y1="207.5" x2="315.0" y2="207.5" stroke="#6b7280" stroke-width="2"/>
+<polygon points="315.0,207.5 307.1,211.7 307.1,203.3" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="262.7" y="191.0" width="54.7" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="290.0" y="203.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">OpenUSD</text>
+<polyline points="580.0,183.5 610.0,183.5 610.0,139.0 640.0,139.0" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="640.0,139.0 632.1,143.2 632.1,134.8" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline points="580.0,231.5 610.0,231.5 610.0,279.0 640.0,279.0" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="640.0,279.0 632.1,283.2 632.1,274.8" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline points="935.0,139.0 960.0,139.0 960.0,183.5 985.0,183.5" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="985.0,183.5 977.1,187.7 977.1,179.3" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline points="935.0,279.0 960.0,279.0 960.0,231.5 985.0,231.5" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="985.0,231.5 977.1,235.7 977.1,227.3" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline points="1082.5,290.0 1082.5,376.0 447.5,376.0 447.5,290.0" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="447.5,290.0 451.7,297.9 443.3,297.9" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="501.0" y="353.5" width="517.9" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="760.0" y="365.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="normal">Physics-in-the-Loop 双向闭环：真机轨迹反传更新物理参数 · 物理残差约束世界模型消除幻觉</text>
+<rect x="40.0" y="404.0" width="1140.0" height="60.0" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="60.0" y="428.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#0f172a" text-anchor="start" font-weight="bold">2026 演进边界：</text>
+<text x="175.0" y="428.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#16a34a" text-anchor="start" font-weight="normal">L1 立刻上产线（NuRec + Newton/Warp + Cosmos-Transfer 离线多风格 + OSMO）</text>
+<text x="175.0" y="452.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">L2 试点（DLSS-NR 神经材质 + Warp 梯度 SysID）  ·  L3 跟踪（端到端实时可微神经渲染 + 零幻觉实时 WAM）</text>
+</svg>
