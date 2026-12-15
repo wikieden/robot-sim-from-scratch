@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 · PGS 堆叠收敛</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 6 章 · 三层方块堆叠：PGS 迭代次数不够会怎样</h1>
+<p class="sub">配套讲义：<a href="../lessons/06-contact-solvers.html">第 6 章 · 接触求解器与接触失真：迭代不够为什么会穿模抖动</a>。调 PGS 迭代次数，看支撑力如何从底层逐轮传上去、迭代不够时塔如何下沉穿透。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 310"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">PGS 迭代次数</div><div class="v" id="si">1</div></div>
+<div class="stat"><div class="l">三层接触力 λ (N)</div><div class="v" id="sl">—</div></div>
+<div class="stat"><div class="l">互补残差</div><div class="v" id="sr">—</div></div>
+</div>
+<div class="row ctl"><label>迭代次数 <input type="range" id="it" min="1" max="50" step="1" value="1"></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">理论解 [29.43, 19.62, 9.81] N。仅 1 次迭代时底层力缺了 2/3，方块严重穿透；30 次后几乎完全收敛。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv'),A=[[1,-1,0],[-1,2,-1],[0,-1,2]],b=[-9.81,0,0];
+function solve(iters){
+  const x=[0,0,0];
+  for(let t=0;t<iters;t++)for(let i=0;i<3;i++){let s=0;for(let j=0;j<3;j++)if(j!==i)s+=A[i][j]*x[j];x[i]=Math.max(0,-(b[i]+s)/A[i][i])}
+  let res=0;for(let i=0;i<3;i++){const w=A[i][0]*x[0]+A[i][1]*x[1]+A[i][2]*x[2]+b[i];res=Math.max(res,Math.abs(Math.min(x[i],w)))}
+  return{x,res};
+}
+function draw(){
+  clear(sv);const it=+$('it').value,{x,res}=solve(it);
+  // 左：三层方块（穿透示意）
+  const sag=(1-x[0]/29.43)*34;
+  el('line',{x1:40,y1:265,x2:280,y2:265,stroke:'#334155','stroke-width':4},sv);
+  for(let i=0;i<3;i++){
+    const y=265-58*(i+1)+sag*(i+1)*0.45;
+    el('rect',{x:110,y,width:100,height:58,rx:6,fill:['#2563eb','#7c3aed','#16a34a'][i],opacity:.78,stroke:'#fff','stroke-width':2},sv);
+    txt('块 '+(i+1),{x:160,y:y+34,'text-anchor':'middle',fill:'#fff','font-weight':'bold'},sv);
+  }
+  // 右：接触力柱状图
+  const ideal=[29.43,19.62,9.81];
+  for(let i=0;i<3;i++){
+    const bx=350+i*100,h=x[i]/32*190,hi=ideal[i]/32*190;
+    el('rect',{x:bx,y:255-hi,width:56,height:hi,fill:'none',stroke:'#94a3b8','stroke-dasharray':'4 3'},sv);
+    el('rect',{x:bx,y:255-h,width:56,height:h,rx:5,fill:Math.abs(x[i]-ideal[i])<0.5?'#16a34a':'#f97316'},sv);
+    txt(x[i].toFixed(1)+' N',{x:bx+28,y:248-h,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+    txt('接触 '+(i+1),{x:bx+28,y:276,'text-anchor':'middle',class:'m'},sv);
+  }
+  $('si').textContent=it;$('sl').textContent=x.map(v=>v.toFixed(1)).join(' / ');$('sr').textContent=res.toExponential(2);
+}
+const SEQ=[1,2,3,5,8,12,18,28,45];let k=0;
+function reset(){k=0;$('it').value=SEQ[0];draw()}
+function next(){if(k>=SEQ.length-1)return false;k++;$('it').value=SEQ[k];draw();return true}
+$('it').oninput=()=>draw();
+setupPlayer({captureSeed:1,reset,next},700);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

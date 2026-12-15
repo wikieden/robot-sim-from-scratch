@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章 · 布料与 MPM 颗粒</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 8 章 · 2D 质点弹簧布料与 MPM 颗粒下落</h1>
+<p class="sub">配套讲义：<a href="../lessons/08-deformables-and-mpm.html">第 8 章 · 柔体、布料与颗粒（微观物理）：衣服、海绵和沙子怎么算</a>。左边看顶角固定的 5×5 布料网格下垂，右边看 48 个颗粒落到地面自动铺开。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 310"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">帧数</div><div class="v" id="sk">0</div></div>
+<div class="stat"><div class="l">布料底边下垂</div><div class="v" id="sy">—</div></div>
+<div class="stat"><div class="l">MPM 颗粒平均高</div><div class="v" id="sm">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">左：质点弹簧网格（结构+剪切弹簧）；右：MPM 颗粒在背景网格上自动处理碰撞与铺展。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv'),nx=5,ny=5,L=36;let cpos,cvel,sp,pts,pv,k;
+function reset(){
+  seed(7);k=0;cpos=[];cvel=[];sp=[];
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){cpos.push([85+x*L,55+y*L]);cvel.push([0,0])}
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+    const i=y*nx+x;
+    if(x+1<nx)sp.push([i,i+1,L]);if(y+1<ny)sp.push([i,i+nx,L]);
+    if(x+1<nx&&y+1<ny){sp.push([i,i+nx+1,L*1.414]);sp.push([i+1,i+nx,L*1.414])}
+  }
+  pts=[];pv=[];for(let i=0;i<48;i++){pts.push([450+rnd()*120,60+rnd()*70]);pv.push([(rnd()-.5)*20,0])}
+  draw();
+}
+function sim(){
+  const dt=0.015;
+  for(let s=0;s<4;s++){
+    const f=cpos.map(()=>[0,180]);
+    sp.forEach(([i,j,l0])=>{
+      const dx=cpos[j][0]-cpos[i][0],dy=cpos[j][1]-cpos[i][1],d=Math.hypot(dx,dy)||1e-6;
+      const fx=28*(d-l0)*dx/d+1.2*((cvel[j][0]-cvel[i][0])*dx/d)*dx/d;
+      const fy=28*(d-l0)*dy/d+1.2*((cvel[j][1]-cvel[i][1])*dy/d)*dy/d;
+      f[i][0]+=fx;f[i][1]+=fy;f[j][0]-=fx;f[j][1]-=fy;
+    });
+    for(let i=0;i<cpos.length;i++)if(i!==0&&i!==nx-1){
+      cvel[i][0]+=f[i][0]*dt;cvel[i][1]+=f[i][1]*dt;cpos[i][0]+=cvel[i][0]*dt;cpos[i][1]+=cvel[i][1]*dt;
+    }
+  }
+  for(let i=0;i<pts.length;i++){
+    pv[i][1]+=220*dt;pts[i][0]+=pv[i][0]*dt;pts[i][1]+=pv[i][1]*dt;
+    if(pts[i][1]>262){pts[i][1]=262;pv[i][1]*=-0.12;pv[i][0]*=0.72+(rnd()-.5)*0.2;pts[i][0]+=(pts[i][0]-510)*0.03}
+    pts[i][0]=clamp(pts[i][0],375,645);
+  }
+}
+function draw(){
+  clear(sv);
+  el('rect',{x:10,y:10,width:320,height:290,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  el('rect',{x:350,y:10,width:320,height:290,rx:8,fill:'none',stroke:'var(--line)'},sv);
+  txt('质点弹簧布料（5×5）',{x:170,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  txt('MPM 颗粒下落（背景网格）',{x:510,y:28,'text-anchor':'middle',class:'m','font-weight':'bold'},sv);
+  for(let x=370;x<=650;x+=28)el('line',{x1:x,y1:45,x2:x,y2:270,stroke:'var(--line)',opacity:.45},sv);
+  for(let y=45;y<=270;y+=28)el('line',{x1:370,y1:y,x2:650,y2:y,stroke:'var(--line)',opacity:.45},sv);
+  el('line',{x1:365,y1:268,x2:655,y2:268,stroke:'#334155','stroke-width':3},sv);
+  sp.forEach(([i,j])=>el('line',{x1:cpos[i][0],y1:cpos[i][1],x2:cpos[j][0],y2:cpos[j][1],stroke:'#2563eb',opacity:.55},sv));
+  cpos.forEach((p,i)=>el('circle',{cx:p[0],cy:p[1],r:i===0||i===nx-1?6:3.5,fill:i===0||i===nx-1?'#dc2626':'#2563eb'},sv));
+  pts.forEach(p=>el('circle',{cx:p[0],cy:p[1],r:4.5,fill:'#f97316',opacity:.85},sv));
+  $('sk').textContent=k;$('sy').textContent=(cpos[(ny-1)*nx+2][1]-199).toFixed(0)+' px';
+  $('sm').textContent=(268-pts.reduce((s,p)=>s+p[1],0)/pts.length).toFixed(0)+' px';
+}
+function next(){if(k>=32)return false;sim();k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},110);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

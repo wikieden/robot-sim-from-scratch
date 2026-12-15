@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章 · PD 执行器阶跃响应</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 9 章 · 执行器建模：延迟与饱和怎样毁掉 PD 控制</h1>
+<p class="sub">配套讲义：<a href="../lessons/09-actuators.html">第 9 章 · 执行器建模：仿真里的&quot;电机&quot;为什么和真机差一截</a>。拖动指令延迟步数和力矩上限，实时看阶跃响应超调如何飙升。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 300"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">指令延迟</div><div class="v" id="sd">0 ms</div></div>
+<div class="stat"><div class="l">力矩上限</div><div class="v" id="st">100 N·m</div></div>
+<div class="stat"><div class="l">超调量</div><div class="v" id="so">—</div></div>
+</div>
+<div class="row ctl">
+<label>延迟步数（×5ms）<input type="range" id="del" min="0" max="8" step="1" value="0"></label>
+<label>力矩上限 <input type="range" id="lim" min="3" max="50" step="1" value="50"></label>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">虚线是目标 q=1.0 rad；蓝线是理想无延迟基线，红线是当前延迟+饱和下的真实响应。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function run(delay,lim){
+  const dt=0.005,kp=60,kv=3,I=0.35,buf=Array(delay+1).fill(0);let q=0,v=0;const out=[0];
+  for(let i=0;i<200;i++){
+    const tau=clamp(kp*(1-q)-kv*v,-lim,lim);buf.push(tau);const u=buf.shift();
+    v+=dt*(u-0.05*v)/I;q+=dt*v;out.push(q);
+  }
+  return out;
+}
+function draw(){
+  clear(sv);const del=+$('del').value,lim=+$('lim').value;
+  const base=run(0,50),cur=run(del,lim);
+  const x0=55,y0=255,W=590,H=205;
+  el('line',{x1:x0,y1:y0,x2:x0+W,y2:y0,stroke:'#94a3b8'},sv);
+  el('line',{x1:x0,y1:y0,x2:x0,y2:y0-H,stroke:'#94a3b8'},sv);
+  const y1=y0-1.0/2.0*H;
+  el('line',{x1:x0,y1,x2:x0+W,y2:y1,stroke:'#16a34a','stroke-dasharray':'5 3'},sv);
+  txt('目标 q = 1.0',{x:x0+W-5,y:y1-6,'text-anchor':'end',class:'m',fill:'#16a34a'},sv);
+  const toPts=arr=>arr.map((v,i)=>`${(x0+i/200*W).toFixed(1)},${(y0-clamp(v,0,2.0)/2.0*H).toFixed(1)}`).join(' ');
+  el('polyline',{points:toPts(base),fill:'none',stroke:'#94a3b8','stroke-width':1.8,'stroke-dasharray':'4 3'},sv);
+  el('polyline',{points:toPts(cur),fill:'none',stroke:'#dc2626','stroke-width':2.6},sv);
+  const ov=Math.max(0,(Math.max(...cur)-1)*100);
+  $('sd').textContent=(del*5)+' ms';$('st').textContent=lim+' N·m';$('so').textContent=ov.toFixed(1)+'%';
+}
+const SEQ=[[0,50],[2,50],[4,50],[6,50],[8,50],[0,5],[4,5]];let k=0;
+function reset(){k=0;$('del').value=SEQ[0][0];$('lim').value=SEQ[0][1];draw()}
+function next(){if(k>=SEQ.length-1)return false;k++;$('del').value=SEQ[k][0];$('lim').value=SEQ[k][1];draw();return true}
+['del','lim'].forEach(id=>$(id).oninput=()=>draw());
+setupPlayer({captureSeed:1,reset,next},850);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

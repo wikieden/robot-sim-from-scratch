@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 · XPBD 链条约束</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 7 章 · XPBD 链条：直接修位置与物理柔度</h1>
+<p class="sub">配套讲义：<a href="../lessons/07-constraints-and-joints.html">第 7 章 · 约束与关节：拉格朗日乘子、Baumgarte 与 XPBD</a>。切换刚性（compliance=0）和弹性，观察位置约束投影如何避免杆长爆炸漂移。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 310"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l">柔度 compliance</div><div class="v" id="sc">0</div></div>
+<div class="stat"><div class="l">最大杆长误差</div><div class="v" id="se">—</div></div>
+<div class="stat"><div class="l">仿真步</div><div class="v" id="sk">0</div></div>
+</div>
+<div class="row ctl"><label>柔度 <select id="comp"><option value="0">0（刚性链条）</option><option value="0.0001">1e-4（弹性绳）</option><option value="0.0008">8e-4（软橡皮筋）</option></select></label></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">XPBD 在位置层直接把超长杆拉回，且柔度除以 h² 与步长解耦。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv'),N=9,L=0.22;let pos,vel,k;
+function reset(){
+  k=0;pos=[];vel=[];for(let i=0;i<=N;i++){pos.push([i*L,0]);vel.push([0,0])}draw();
+}
+function simStep(){
+  const comp=+$('comp').value,dt=0.016,sub=4,h=dt/sub,at=comp/(h*h);
+  for(let s=0;s<sub;s++){
+    const prev=pos.map(p=>[...p]);
+    for(let i=1;i<=N;i++){vel[i][1]-=9.81*h;pos[i][0]+=vel[i][0]*h;pos[i][1]+=vel[i][1]*h}
+    for(let i=0;i<N;i++){
+      const dx=pos[i+1][0]-pos[i][0],dy=pos[i+1][1]-pos[i][1],d=Math.hypot(dx,dy)||1e-9;
+      const w0=i===0?0:1,w1=1,dl=-(d-L)/(w0+w1+at);
+      pos[i][0]-=w0*dl*dx/d;pos[i][1]-=w0*dl*dy/d;pos[i+1][0]+=w1*dl*dx/d;pos[i+1][1]+=w1*dl*dy/d;
+    }
+    for(let i=1;i<=N;i++){vel[i][0]=(pos[i][0]-prev[i][0])/h;vel[i][1]=(pos[i][1]-prev[i][1])/h}
+  }
+}
+function draw(){
+  clear(sv);const ox=260,oy=55,sc=105;let maxe=0;
+  for(let i=0;i<N;i++){
+    const d=Math.hypot(pos[i+1][0]-pos[i][0],pos[i+1][1]-pos[i][1]);maxe=Math.max(maxe,Math.abs(d-L));
+    el('line',{x1:ox+pos[i][0]*sc,y1:oy-pos[i][1]*sc,x2:ox+pos[i+1][0]*sc,y2:oy-pos[i+1][1]*sc,stroke:'#2563eb','stroke-width':4},sv);
+  }
+  pos.forEach((p,i)=>el('circle',{cx:ox+p[0]*sc,cy:oy-p[1]*sc,r:i?6:8,fill:i?'#7c3aed':'#0f172a'},sv));
+  $('sc').textContent=$('comp').value;$('se').textContent=(maxe*1000).toFixed(1)+' mm';$('sk').textContent=k;
+}
+function next(){if(k>=36)return false;for(let s=0;s<2;s++)simStep();k++;draw();return true}
+$('comp').oninput=()=>reset();
+setupPlayer({captureSeed:1,reset,next},120);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
