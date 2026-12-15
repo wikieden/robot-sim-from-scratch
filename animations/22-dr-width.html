@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 22 章 · 域随机化倒 U 曲线</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 22 章 · 域随机化宽度：太窄崩、太宽僵、先辨识再窄 DR 最优</h1>
+<p class="sub">配套讲义：<a href="../lessons/22-sim2real.html">第 22 章 · sim2real：域随机化范围、ADR 与真机掉点诊断</a>。比较四种 DR 宽度对真实分布的覆盖度与策略敏捷度。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">蓝条=训练随机化区间，绿框=真实物理分布区间。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[[0,"太窄：不覆盖真机",0.65],[25,"偏窄：覆盖部分",0.88],[50,"适中：精准包住真机",0.99],[85,"过宽：被迫学成保守策略",0.91]];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const w=s[0],cx=340,hw=Math.max(8,w*2.6);
+    el('rect',{x:cx-100,y:85,width:220,height:54,rx:6,fill:'#16a34a',opacity:.22,stroke:'#16a34a','stroke-width':2},sv);
+    txt('真实物理分布区间',{x:cx+10,y:76,'text-anchor':'middle',class:'m',fill:'#16a34a'},sv);
+    el('rect',{x:cx-hw,y:150,width:hw*2,height:48,rx:6,fill:'#2563eb',opacity:.78},sv);
+    txt('训练 DR 区间 (±'+w+'%)',{x:cx,y:179,'text-anchor':'middle',fill:'#fff','font-weight':'bold'},sv);
+    $('v1').textContent='DR ±'+w+'%';$('v2').textContent='真实分 '+s[2].toFixed(2);$('v3').textContent=s[1];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

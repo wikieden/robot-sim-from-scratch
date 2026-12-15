@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 17 章 · NVIDIA OSMO 流水线</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 17 章 · NVIDIA OSMO 三阶段 DAG 自动调度</h1>
+<p class="sub">配套讲义：<a href="../lessons/17-nvidia-stack-workflows.html">第 17 章 · NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a>。观察 4 卡 SDG → 8 卡 DDP 训练 → 2 卡 SIL 评测依次激活与释放 GPU，峰值仅占 8 卡。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">OSMO 按依赖自动挂载数据集产物，避免所有阶段同时空占 GPU。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+      [0,"4 GPU 活跃","阶段 1 运行中（SDG 造 10k 轨迹）"],
+      [1,"0→8 GPU 切换","阶段 1 完成，自动传 dataset://pick_place_10k"],
+      [2,"8 GPU 活跃（峰值）","阶段 2 运行中（8 卡 DDP 训策略）"],
+      [3,"8→2 GPU 释放","阶段 2 完成，自动传 ckpt://policy_v1"],
+      [4,"2 GPU 活跃","阶段 3 运行中（离线 SIL 仿真评测）"],
+      [5,"0 GPU（全部释放）","✓ 流水线完成，输出 report://eval_v1.json"]
+    ];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const boxes=[["1. sdg_mimic_gen","4 GPU",45],["2. train_vla_ddp","8 GPU",255],["3. eval_sil_sim","2 GPU",465]];
+    boxes.forEach(([nm,gp,x],i)=>{
+      const st=s[0]===i*2?'run':s[0]>i*2?'done':'wait';
+      const col=st==='run'?'#2563eb':st==='done'?'#16a34a':'#94a3b8';
+      el('rect',{x,y:75,width:170,height:115,rx:10,fill:col,opacity:st==='wait'?.35:1},sv);
+      txt(nm,{x:x+85,y:120,'text-anchor':'middle',fill:'#fff','font-size':13,'font-weight':'bold'},sv);
+      txt(gp+' · '+(st==='run'?'运行中':st==='done'?'✓ 完成':'排队中'),{x:x+85,y:152,'text-anchor':'middle',fill:'#fff','font-size':12},sv);
+    });
+    el('line',{x1:215,y1:132,x2:255,y2:132,stroke:'#64748b','stroke-width':3},sv);
+    el('line',{x1:425,y1:132,x2:465,y2:132,stroke:'#64748b','stroke-width':3},sv);
+    $('v1').textContent='步骤 '+(s[0]+1)+'/6';$('v2').textContent=s[1];$('v3').textContent=s[2];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

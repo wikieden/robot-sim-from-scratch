@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 21 章 · sim2sim 跨引擎轨迹比对</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 21 章 · sim2sim 交叉验证：对齐前偏差 vs 对齐后重合</h1>
+<p class="sub">配套讲义：<a href="../lessons/21-sim2sim.html">第 21 章 · sim2sim：上真机前为什么要先换一个引擎跑一遍</a>。对比粗步长 PGS 软接触（橙）与细步长 Newton 精接触（蓝）的轨迹 RMSE。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">跨引擎 RMSE < 0.05 rad 且闭环掉点 < 10 pp 才放行上真机。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[[0.08,"未对齐（漏 armature）","✗ 超过 0.05 rad 拦下"],[0.025,"对齐惯量，步长未对齐","✓ 缩小到 0.025 rad"],[0.0083,"仅求解器/接触差异","✓ 通过 (0.0083 rad)"],[0.000,"完全对齐","✓ 完美重合"]];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const gap=s[0],pA=[],pB=[];
+    for(let i=0;i<=60;i++){const t=i/60,y1=Math.sin(t*4.5)*0.6,y2=y1+gap*5*Math.sin(t*7);
+      pA.push(`${(55+t*570).toFixed(1)},${(145-y1*110).toFixed(1)}`);
+      pB.push(`${(55+t*570).toFixed(1)},${(145-y2*110).toFixed(1)}`);}
+    el('polyline',{points:pA.join(' '),fill:'none',stroke:'#2563eb','stroke-width':2.5},sv);
+    el('polyline',{points:pB.join(' '),fill:'none',stroke:'#f97316','stroke-width':2.5,'stroke-dasharray':'5 3'},sv);
+    $('v1').textContent=s[1];$('v2').textContent='RMSE '+gap.toFixed(4)+' rad';$('v3').textContent=s[2];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 19 章 · 1 亿步算力账</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 19 章 · 跑满 1 亿环境步：并行提速 vs 光追拖垮</h1>
+<p class="sub">配套讲义：<a href="../lessons/19-large-scale-training.html">第 19 章 · 大规模仿真训练：几千环境把几天压到几分钟的算力账</a>。依次对比 CPU 32 环境、GPU 4096 纯本体、GPU 光栅化与 RTX 路径追踪的耗时与渲染占比。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">一旦打开路径追踪，95% 算力花在画图上，物理反而在等渲染。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+      ["CPU 32 环境（无渲染）",234.4,0,"7.1k FPS"],
+      ["GPU 4096（纯本体运控）",2.3,0,"731k FPS（快 100×）"],
+      ["GPU 4096（光栅化视觉）",9.9,74.1,"169k FPS（渲染占 74%）"],
+      ["GPU 512（RTX 光追）",222.7,95.0,"7.5k FPS（渲染占 95%）"]
+    ];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const wTotal=Math.max(18,s[1]/240*540),wRen=wTotal*(s[2]/100),wPhys=wTotal-wRen;
+    el('rect',{x:70,y:95,width:wPhys,height:54,rx:6,fill:'#2563eb'},sv);
+    if(wRen>2)el('rect',{x:70+wPhys,y:95,width:wRen,height:54,rx:6,fill:'#ef4444'},sv);
+    txt('总墙钟耗时：'+s[1].toFixed(1)+' 分钟',{x:70,y:78,'font-weight':'bold',fill:'#0f172a'},sv);
+    txt('■ 蓝 = 物理 + 策略     ■ 红 = 渲染耗时（'+s[2].toFixed(1)+'%）',{x:70,y:190,class:'m',fill:'#475569'},sv);
+    $('v1').textContent=s[0];$('v2').textContent=s[1]+' min';$('v3').textContent=s[3];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
