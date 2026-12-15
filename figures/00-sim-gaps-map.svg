@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="460" viewBox="0 0 1220 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">三类 Gap 全景闭环与「仿真 90% → 真机 30%」五步实战排查</text>
+<text x="16.0" y="450.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">real2sim 反向校准中心 → sim2sim 双引擎过筛 → 窄 DR 走完 sim2real；遇到掉点严格按底部五步顺序查</text>
+<rect x="50.0" y="95.0" width="340.0" height="155.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="220.0" y="145.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1. sim2sim Gap（第 18、21 章）</text>
+<text x="220.0" y="162.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">Isaac Lab (PhysX) ↔ MuJoCo / Newton</text>
+<text x="220.0" y="177.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• BFS/DFS 关节序 · 隐/显式执行器</text>
+<text x="220.0" y="193.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 接触刚度/摩擦锥 · 步长对齐</text>
+<text x="220.0" y="208.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">解法：悬空二分法 + RMSE &lt; 0.05 rad</text>
+<rect x="440.0" y="95.0" width="340.0" height="155.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="610.0" y="145.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">2. sim2real Gap（第 9、10、22 章）</text>
+<text x="610.0" y="162.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">仿真训练 → 真机部署掉点</text>
+<text x="610.0" y="177.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 延迟/armature · 深度空洞/IMU 漂移</text>
+<text x="610.0" y="193.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 接触失真 · DR 过宽变保守</text>
+<text x="610.0" y="208.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">解法：先辨识定中心 + 窄 DR / ADR</text>
+<rect x="830.0" y="95.0" width="340.0" height="155.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1000.0" y="145.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">3. real2sim Gap（第 23–25 章）</text>
+<text x="1000.0" y="162.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">真机轨迹/场景 → 校准仿真</text>
+<text x="1000.0" y="177.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 多频激励辨识阻尼与 armature</text>
+<text x="1000.0" y="193.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 3DGS/USD 重建 + 3D IoU ≥ 0.70</text>
+<text x="1000.0" y="208.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">• 锚点策略验 MMRV ≤ 0.08</text>
+<line x1="390.0" y1="172.5" x2="440.0" y2="172.5" stroke="#6b7280" stroke-width="2"/>
+<polygon points="440.0,172.5 432.1,176.7 432.1,168.3" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="382.2" y="156.0" width="65.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="415.0" y="168.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">双引擎放行</text>
+<line x1="780.0" y1="172.5" x2="830.0" y2="172.5" stroke="#6b7280" stroke-width="2"/>
+<polygon points="830.0,172.5 822.1,176.7 822.1,168.3" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="766.5" y="156.0" width="77.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="805.0" y="168.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">真机回流校准</text>
+<polyline points="1000.0,250.0 1000.0,275.0 220.0,275.0 220.0,250.0" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="220.0,250.0 224.2,257.9 215.8,257.9" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="487.3" y="252.5" width="245.4" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="610.0" y="264.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="normal">校准后的仿真中心反哺下一轮训练与 sim2sim</text>
+<rect x="50.0" y="315.0" width="200.0" height="100.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="150.0" y="361.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">① 接口与延迟</text>
+<text x="150.0" y="377.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">正负号 · RTT 延迟</text>
+<rect x="50.0" y="315.0" width="200.0" height="8.0" rx="4" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="1"/>
+<line x1="250.0" y1="365.0" x2="280.0" y2="365.0" stroke="#6b7280" stroke-width="1.8"/>
+<polygon points="280.0,365.0 272.1,369.2 272.1,360.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="280.0" y="315.0" width="200.0" height="100.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="380.0" y="361.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">② 观测与传感</text>
+<text x="380.0" y="377.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">外参 · 空洞 · 噪</text>
+<rect x="280.0" y="315.0" width="200.0" height="8.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<line x1="480.0" y1="365.0" x2="510.0" y2="365.0" stroke="#6b7280" stroke-width="1.8"/>
+<polygon points="510.0,365.0 502.1,369.2 502.1,360.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="510.0" y="315.0" width="200.0" height="100.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="610.0" y="361.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">③ 执行器惯量</text>
+<text x="610.0" y="377.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">armature · 饱和</text>
+<rect x="510.0" y="315.0" width="200.0" height="8.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<line x1="710.0" y1="365.0" x2="740.0" y2="365.0" stroke="#6b7280" stroke-width="1.8"/>
+<polygon points="740.0,365.0 732.1,369.2 732.1,360.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="740.0" y="315.0" width="200.0" height="100.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="840.0" y="361.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">④ 接触与资产</text>
+<text x="840.0" y="377.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">condim=4 · 凸分</text>
+<rect x="740.0" y="315.0" width="200.0" height="8.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<line x1="940.0" y1="365.0" x2="970.0" y2="365.0" stroke="#6b7280" stroke-width="1.8"/>
+<polygon points="970.0,365.0 962.1,369.2 962.1,360.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="970.0" y="315.0" width="200.0" height="100.0" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.4" opacity="1"/>
+<text x="1070.0" y="361.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">⑤ 随机化评测</text>
+<text x="1070.0" y="377.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">窄 DR · MMRV</text>
+<rect x="970.0" y="315.0" width="200.0" height="8.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="1"/>
+</svg>

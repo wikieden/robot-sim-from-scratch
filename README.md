@@ -30,6 +30,7 @@
 
 | 章 | 主题 | 本章回答的问题 | 链接已有章节（不重讲） | 主要材料 | 动手 | 状态 |
 |---|---|---|---|---|---|---|
+| 0 | [卷首专题：sim2sim、sim2real 与 real2sim 的 Gap 全景与排查手册](https://wikieden.github.io/robot-sim-from-scratch/lessons/00-sim-gap-troubleshooting.html) | 三类 Gap 各自卡在哪、在本书哪些章节拆解？拿到「仿真 90%、真机 30%」按哪 5 步顺序排查？跨引擎悬空二分法、黄金 5 参数辨识顺序与三道自动门禁 | 全书总索引（直达第 2–6、9–10、14、18、21–26 章） | 本书实测数据与三道自动检查 | 配图 `00-sim-gaps-map.png` | ✅ 2026-12-15 |
 | 1 | [业内仿真产品全景](https://wikieden.github.io/robot-sim-from-scratch/lessons/01-simulator-landscape.html) | 业内常见的仿真产品各是谁在维护、开不开源、用什么物理引擎、能不能 GPU 并行、渲染怎么样、擅长运控 / 操作 / 导航 / 柔体里的哪一块、怎么接 ROS 2、谁在用、有哪些代表工作？逐个介绍 MuJoCo（含 MJX、MuJoCo Playground）、NVIDIA Isaac Sim / Isaac Lab（Omniverse、PhysX、USD）、Newton、Genesis、PyBullet、Gazebo、Webots、Drake、SAPIEN / ManiSkill、robosuite / RoboCasa、RoboTwin 2.0 / RoboDojo（操作基准）、Habitat、CARLA（自动驾驶，作对照）、Brax。选型对比表和决策树放第 13 章 | 机器人架构的一页选型：[机器人架构 第 9 章](https://wikieden.github.io/robot-architecture/lessons/09-sim-data-deploy.html)；各仿真器接在 ROS 2 哪一层：[ROS 2 第 19 章](https://wikieden.github.io/ros2-from-scratch/lessons/19-sim-deploy.html) | `docs/` 下 19 个项目的 README / LICENSE / 入门文档；Isaac Lab、Isaac Gym、MuJoCo Playground、Brax、ManiSkill3、SAPIEN、robosuite、RoboCasa、Habitat 3.0、CARLA 论文 | 动画 [01-product-map](https://wikieden.github.io/robot-sim-from-scratch/animations/01-product-map.html)；代码 `ch01_product_landscape.py` | ✅ 2026-12-14 |
 
 ### 第一部分 · 基本算法（每章：可交互动画 + 本机 numpy / MuJoCo 小代码）
