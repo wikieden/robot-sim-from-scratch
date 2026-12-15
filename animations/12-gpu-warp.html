@@ -3,7 +3,7 @@
 <title>第 12 章 · GPU 32 线程分支发散</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 12 章 · GPU 锁步执行：一人触发接触，全组 32 线程等</h1>
-<p class="sub">配套讲义：<a href="../lessons/12-gpu-parallelism.html">第 12 章 · GPU 并行：几千个环境为什么能在一张卡上同时跑</a>。拖动单环境接触率 p，看 32 个线程格子里只要出现 1 个红格，其余蓝格被迫变成灰格空等。</p>
+<p class="sub">配套讲义：<a href="../lessons/12-gpu-parallelism.html">第 12 章 · GPU 并行（SoA / SIMD）：几千个环境为什么能在一张卡上同时跑</a>。拖动单环境接触率 p，看 32 个线程格子里只要出现 1 个红格，其余蓝格被迫变成灰格空等。</p>
 <div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
 <div class="stats">
 <div class="stat"><div class="l">单环境接触率 p</div><div class="v" id="sp">5%</div></div>
