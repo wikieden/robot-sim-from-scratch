@@ -138,7 +138,7 @@ jupyter lab ch29_cloth_folding_case.ipynb</code></pre><p>也可以下载后直�
 <p>本章回答：把全书第 0–28 章的算法与工程串成一条完整落地链路——以 <strong>Astribot S1 + 原配平行二指夹爪</strong> 为本体，面向<strong>叠毛巾 / 叠衣服</strong>这类长程柔性体任务，如何搭 Newton VBD 仿真环境、写特权专家状态机与错误恢复注入、配 VLA + WAM 联合训练数据与超参，以及跑通带防自嗨熔断的 RSI 闭环？<br />
 讲解日期：2026-12-15 · 上一章：<a href="../lessons/28-sim-data-decision.html">第 28 章 真机 / 仿真 / 世界模型数据各占多少</a> · 下一章：无（全书完）<br />
 用到前面哪几章的算法与工程：<a href="../lessons/00-sim-gap-troubleshooting.html">第 0 章 Gap 排查</a> · <a href="../lessons/08-deformables-and-mpm.html">第 8 章 柔体与 VBD</a> · <a href="../lessons/14-assets-urdf-mjcf-usd.html">第 14 章 资产体检</a> · <a href="../lessons/17-nvidia-stack-workflows.html">第 17 章 NVIDIA 栈与 OSMO</a> · <a href="../lessons/23-real2sim-sysid.html">第 23 章 SysID</a> · <a href="../lessons/25-eval-credibility.html">第 25 章 评测可信度</a> · <a href="../lessons/26-rsi-simulation.html">第 26 章 RSI</a> · <a href="../lessons/27-world-model-data.html">第 27 章 世界模型数据</a>。<br />
-本章缩写：DOF = Degrees of Freedom（自由度）；RGB-D = Red-Green-Blue + Depth（彩色加深度）；VBD = Vertex Block Descent（顶点 / 块 / 下降）；PBD = Position-Based Dynamics（基于位置的 / 动力学）；EEF = End-Effector（末端 / 执行器）；SDG = Synthetic Data Generation（合成 / 数据 / 生成）；DR = Domain Randomization（域 / 随机化）；SysID = System Identification（系统 / 辨识）；VLA = Vision-Language-Action（视觉 / 语言 / 动作）；WAM = World Action Model（世界 / 动作 / 模型）；IoU = Intersection over Union（交并比）；MMRV = Mean Maximum Rank Violation（平均 / 最大 / 排名违背度）；RSI = Recursive Self-Improvement（递归 / 自我 / 改进）；OSMO = NVIDIA OSMO（云原生机器人工作流编排平台）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+本章缩写：DOF = Degrees of Freedom（自由度）；RGB-D = Red-Green-Blue + Depth（彩色加深度）；VBD = Vertex Block Descent（顶点 / 块 / 下降）；PBD = Position-Based Dynamics（基于位置的 / 动力学）；DAT = Divide and Truncate（划分 / 与 / 截断）；ABD = Affine Body Dynamics（仿射 / 体 / 动力学）；EEF = End-Effector（末端 / 执行器）；SDG = Synthetic Data Generation（合成 / 数据 / 生成）；DR = Domain Randomization（域 / 随机化）；SysID = System Identification（系统 / 辨识）；VLA = Vision-Language-Action（视觉 / 语言 / 动作）；WAM = World Action Model（世界 / 动作 / 模型）；IoU = Intersection over Union（交并比）；MMRV = Mean Maximum Rank Violation（平均 / 最大 / 排名违背度）；RSI = Recursive Self-Improvement（递归 / 自我 / 改进）；OSMO = NVIDIA OSMO（云原生机器人工作流编排平台）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
 </blockquote>
 <p>本章分 5 小步讲：</p>
 <table>
@@ -207,7 +207,51 @@ cloth_towel:                   # M0 / M1 毛巾 DR 区间
   friction_self: [0.60, 1.00]
   friction_gripper_pad: [0.95, 1.40]    # 硅胶指尖对布料高摩擦
 </code></pre>
-<p><strong>一句话</strong>：毛巾和 T 恤的物理差别集中在<strong>弯曲刚度、自碰撞厚度和指尖硅胶摩擦</strong>三项；不把这三项和 480 Hz 子步设稳，仿真里叠得再好上真机也必打滑穿模。</p>
+<p><strong>选型追问：为什么优先用 Newton <code>SolverVBD</code> 而不是 <code>SolverStyle3D</code>？</strong>（基于归档文档 <code>materials/docs/newton/README.md</code> L33、<code>deformable_objects.rst</code> L362–L367）</p>
+<p>在 NVIDIA Newton 里，<code>SolverVBD</code> 和 <code>SolverStyle3D</code>（凌迪科技贡献）是共享同一套 OpenUSD / Warp 场景抽象的平级求解器插件，选型不是谁替代谁，而是按任务取舍：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><strong>Newton <code>SolverVBD</code></strong>（本方案默认）</th>
+<th><strong>Newton <code>SolverStyle3D</code></strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>底层算法</strong></td>
+<td>顶点块下降（统一隐式能量最小化）</td>
+<td>投影动力学（布料）+ 仿射体动力学 ABD（自由刚体）</td>
+</tr>
+<tr>
+<td><strong>接多关节机器人</strong></td>
+<td>统一框架直接处理布料/绳索/柔体与接触，链路短</td>
+<td>原生只管<strong>自由刚体</strong>，接 S1 双臂多关节需套 <code>SolverCoupled</code> 耦合 MuJoCo / Featherstone</td>
+</tr>
+<tr>
+<td><strong>运动学粒子 / 特权抓取</strong></td>
+<td><strong>原生支持</strong> <code>control.particle_target_q</code>（写专家与调试极方便）</td>
+<td><strong>不支持</strong>，构造时抛 <code>NotImplementedError</code></td>
+</tr>
+<tr>
+<td><strong>速度 vs 成衣保真度</strong></td>
+<td>面向 RL / SDG 高并发吞吐（60+ FPS），顺手覆盖线缆/软体</td>
+<td>出身服装工业 CAD，经纬向各向异性、精细褶皱与复杂成衣版型最逼真</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>最佳工程配合</strong>：<code>M0 / M1</code> 大批量合成 5 万–10 万条轨迹首选 <strong><code>SolverVBD</code></strong>；<code>M2+</code> 复杂成衣（衬衫、外套、强各向异性针织）可切 <strong><code>SolverStyle3D</code> + <code>SolverCoupled</code></strong>；高阶玩法是拿 <strong><code>VBD ↔ Style3D</code> 做布料级 sim2sim 过筛</strong>（VBD 训完 → 换 Style3D 复测，防止 VLA 过拟合单一求解器的褶皱特征）。</li>
+</ul>
+<p><strong>Newton VBD 优缺点与 5 个调参硬坑</strong>（源自 <code>materials/docs/newton/docs/concepts/simulation_tuning_vbd.rst</code> L30–L120）：
+- <strong>四大优点</strong>：① 刚体、布料、线缆、四面体柔体真正统一耦合，夹爪捏紧不易炸飞；② 每块只解 <code>3×3</code> 或 <code>6×6</code> 局部牛顿步，GPU 并行吞吐极高；③ 内置 <strong>DAT（划分与截断）</strong> 强约束自碰撞无穿透；④ 原生支持运动学粒子控制。
+- <strong>五大缺点与避坑</strong>：
+  1. <strong>每次迭代只传"一圈邻居"（one-ring）</strong>：细网格信息传播慢，迭代不够会像橡皮筋一样拉长发软、未收敛残差变虚假速度 → 毛巾网格控在 <code>28×28–36×36</code>，别盲目堆面数；
+  2. <strong>大刚度比锁死（Stiffness-Ratio Locking）</strong>：拉伸/接触刚度远高于弯曲刚度时，局部块求解会被硬项霸占导致布料僵硬卡死，且<strong>加迭代次数救不了</strong> → 别把刚度比拉得过于极端；
+  3. <strong>DAT 高速黏滞阻尼（DAT Damping）</strong>：DAT 通过截断单步最大位移（受查询半径 <code>query radius</code> 限制）防穿模，高速甩毛巾（Fling）时若查询半径过小，布料会像在蜂蜜里飘落 → 甩布任务留足查询半径；
+  4. <strong>单精度 <code>float32</code> 限制最小步长</strong>：<code>dt</code> 不能无限调小；
+  5. <strong>精密多关节刚体本体非强项</strong>：复杂灵巧手/高刚度机械臂动力学必要时仍通过 <code>SolverCoupled</code> 交给 MuJoCo / Featherstone。</p>
+<p><strong>一句话</strong>：毛巾和 T 恤的物理差别集中在<strong>弯曲刚度、自碰撞厚度和指尖硅胶摩擦</strong>三项；选 VBD 跑大并发 SDG 时要守住"网格别贪密、刚度比别拉爆、甩布留足 DAT 查询半径"三条线，必要时拿 Style3D 做第二求解器 sim2sim 过筛。</p>
 <h3 id="20-2026-12-15">第三步：特权专家状态机——微压滑铲捏角与 20% 刻意错恢注入（2026-12-15）</h3>
 <p><strong>不要用纯黑盒强化学习从零学叠衣服</strong>——长程柔性体探索极慢且容易学出反直觉抖动动作。正确做法是利用仿真里的<strong>特权顶点坐标</strong>（4 个角点；T 恤扩展为领口、双肩、双袖口、双下摆共 8 个关键点），写一套确定性<strong>双臂状态机 + 无碰撞 IK 专家</strong>，在 OSMO 上批量合成 5 万–10 万条示教轨迹。</p>
 <p><strong>针对原配二指夹爪的 3 个核心原语</strong>：
