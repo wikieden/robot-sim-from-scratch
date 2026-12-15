@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="460" viewBox="0 0 1220 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">real2sim 校准避坑与团队 CI 三道自动闸门</text>
+<text x="16.0" y="450.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">先用多频辨识和毫米级重建把仿真校真，再用三道自动门禁拦截假资产、假迁移和假裁判</text>
+<rect x="40.0" y="82.0" width="550.0" height="145.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="315.0" y="136.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1. 动力学系统辨识（SysID · 第 23 章）</text>
+<text x="315.0" y="153.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">• 辨识顺序：直接量延迟/质量 → 空载多频正弦辨识 damping / armature / frictionloss → 微调接触</text>
+<text x="315.0" y="167.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">• 避坑 ①：恒速运动（q̈ = 0）永远辨识不出惯量，必须多频傅里叶正弦持续激励</text>
+<text x="315.0" y="182.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">• 避坑 ②：连杆惯量与 armature 线性耦合，固定 CAD 惯量把残差全归 armature</text>
+<rect x="630.0" y="82.0" width="550.0" height="145.0" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4" opacity="1"/>
+<text x="905.0" y="136.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">2. 场景重建与裁判校准（3DGS / MMRV · 第 24–25 章）</text>
+<text x="905.0" y="153.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">• 几何红线：10 cm 物体偏 2 cm → 3D IoU 跌至 0.667，精细抓取需控到毫米级</text>
+<text x="905.0" y="167.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">• 边界分工：单工位 3DGS 做离线评测裁判；训练必叠数字表亲（Digital Cousins）扩多样性</text>
+<text x="905.0" y="182.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">• 防自嗨：6–10 个真机锚点策略验排序相关，排序对远胜过绝对成功率对</text>
+<text x="40.0" y="266.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#0f172a" text-anchor="start" font-weight="bold">团队 CI 流水线三道自动闸门（全过才放行真机或进 RSI 闭环）</text>
+<rect x="40.0" y="286.0" width="260.0" height="126.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="170.0" y="323.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">闸门 1 · 资产入库体检</text>
+<text x="170.0" y="339.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">audit_mjcf_asset(xml)</text>
+<text x="170.0" y="354.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">拦毫米当米 / 零质量</text>
+<text x="170.0" y="369.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">拦凹槽封死 / 无执行器</text>
+<text x="170.0" y="383.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（第 14 章）</text>
+<rect x="340.0" y="286.0" width="260.0" height="126.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="470.0" y="323.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">闸门 2 · sim2sim 复测</text>
+<text x="470.0" y="339.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">Isaac Lab → MuJoCo</text>
+<text x="470.0" y="354.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">50 Hz 轨迹 RMSE &lt; 0.05 rad</text>
+<text x="470.0" y="369.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">闭环掉点 &lt; 10 pp</text>
+<text x="470.0" y="383.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（第 21 章）</text>
+<rect x="640.0" y="286.0" width="260.0" height="126.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="770.0" y="323.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">闸门 3 · 仿真裁判校准</text>
+<text x="770.0" y="339.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">6–10 个真机锚点策略</text>
+<text x="770.0" y="354.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">Pearson r ≥ 0.85</text>
+<text x="770.0" y="369.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">MMRV ≤ 0.08</text>
+<text x="770.0" y="383.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（第 25 章）</text>
+<rect x="940.0" y="286.0" width="240.0" height="126.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<text x="1060.0" y="323.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">RSI 防自嗨熔断</text>
+<text x="1060.0" y="339.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">真机增益保持率</text>
+<text x="1060.0" y="354.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">&lt; 40% 立即熔断</text>
+<text x="1060.0" y="369.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">回退并重做 real2sim</text>
+<text x="1060.0" y="383.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">（第 26 章）</text>
+<line x1="300.0" y1="349.0" x2="340.0" y2="349.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="340.0,349.0 332.1,353.2 332.1,344.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="304.5" y="332.5" width="31.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="320.0" y="344.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">通过</text>
+<line x1="600.0" y1="349.0" x2="640.0" y2="349.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="640.0,349.0 632.1,353.2 632.1,344.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="604.5" y="332.5" width="31.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="620.0" y="344.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">通过</text>
+<line x1="900.0" y1="349.0" x2="940.0" y2="349.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="940.0,349.0 932.1,353.2 932.1,344.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="898.8" y="332.5" width="42.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="920.0" y="344.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">进闭环</text>
+<line x1="470.0" y1="227.0" x2="470.0" y2="286.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="470.0,286.0 465.8,278.1 474.2,278.1" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="905.0" y1="227.0" x2="770.0" y2="286.0" stroke="#0d9488" stroke-width="1.6"/>
+<polygon points="770.0,286.0 775.6,278.9 779.0,286.7" fill="#0d9488" stroke="#0d9488" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

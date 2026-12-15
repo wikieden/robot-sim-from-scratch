@@ -261,6 +261,8 @@ details{border-radius:4px}
 </tbody>
 </table>
 <p><strong>定位技巧（悬空二分法）</strong>：先把机器人<strong>悬空吊起（无接触）</strong>跑同一段开环指令——如果悬空都对不上，问题 100% 在 <strong>1、2、4、5</strong>（索引/执行器/步长/惯量）；悬空严丝合缝、一落地才分叉，再集中查 <strong>3</strong>（接触与摩擦）。</p>
+<p><img alt="sim2sim 悬空二分法与跨引擎 5 大差异定位图" src="../figures/00-sim2sim-bisect.png" /></p>
+<p><em>图 0-2 · 跨引擎翻车时先悬空隔离接触：悬空就分叉查索引/执行器/步长/资产，落地才分叉集中查接触求解器与摩擦锥。</em></p>
 <p><strong>sim2sim 上机放行三条硬门槛</strong>（<a href="../lessons/21-sim2sim.html">第 21 章</a>）：
 - 统一 50 Hz 时间网格下，开环/PD 轨迹跟踪 <strong>RMSE <code>&lt; 0.05 rad</code></strong>（约 <span class="arithmatex">\(3^\circ\)</span>）；
 - 闭环任务成功率掉点 <strong><code>&lt; 10 pp</code></strong>（例如 Isaac Lab 95% → MuJoCo <span class="arithmatex">\(\ge 85\%\)</span>）；
@@ -268,6 +270,8 @@ details{border-radius:4px}
 <p><strong>一句话</strong>：先悬空对动力学、再落地对接触，双引擎都稳过关再上真机。</p>
 <h3 id="sim2real-gap-90-302026-12-15">第三步：sim2real Gap——「仿真 90%、真机 30%」五步实战排查手册（2026-12-15）</h3>
 <p>不要一看到真机掉点就去瞎调奖励权重或把域随机化拉满！<strong>严格按从硬到软、从便宜到贵的 5 步顺序排查</strong>：</p>
+<p><img alt="sim2real 五步实战排查流程图" src="../figures/00-sim2real-5step.png" /></p>
+<p><em>图 0-3 · 80% 的真机掉点死在前三步（接口延迟、观测传感、执行器与 <code>armature</code>），排完前三步再动接触和域随机化。</em></p>
 <table>
 <thead>
 <tr>
@@ -329,6 +333,8 @@ details{border-radius:4px}
    - <strong>裁判校准（防自嗨）</strong>：任何仿真评测上线前（或进 <a href="../lessons/26-rsi-simulation.html">第 26 章 RSI 闭环</a> 前），必须拿 6–10 个真机锚点策略验 <strong>Pearson <span class="arithmatex">\(r \ge 0.85\)</span></strong> 且 <strong><span class="arithmatex">\(\text{MMRV} \le 0.08\)</span></strong>——<strong>排序对远胜过绝对值对</strong>；RSI 闭环真机增益保持率 <code>&lt; 40%</code> 立即熔断重校。</li>
 </ol>
 <p><strong>场景代码</strong>（团队 CI 里的三道自动闸门：资产体检 → sim2sim → 仿真裁判校准）：</p>
+<p><img alt="real2sim 校准避坑与团队 CI 三道自动闸门" src="../figures/00-real2sim-gates.png" /></p>
+<p><em>图 0-4 · 先用多频辨识和毫米级场景重建把仿真中心校真，再用三道 CI 自动闸门与 RSI 熔断线拦截假资产、假迁移和假裁判。</em></p>
 <pre><code class="language-python"># 1. 资产入库闸门（ch14）：拦截毫米当米、零质量、无执行器
 assert audit_mjcf_asset(xml)[&quot;passed&quot;]
 # 2. 上机前 sim2sim 闸门（ch21）：Isaac Lab 策略在 MuJoCo 复测 RMSE &lt; 0.05 rad

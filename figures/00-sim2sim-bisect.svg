@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="490" viewBox="0 0 1220 490">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">sim2sim 悬空二分法：跨引擎（Isaac Lab ↔ MuJoCo / Newton）定位 5 大差异</text>
+<text x="16.0" y="480.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">先悬空隔离接触再落地对摩擦；全部通过后满足底部 3 条放行硬门槛再上真机</text>
+<rect x="40.0" y="145.0" width="210.0" height="110.0" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4" opacity="1"/>
+<text x="145.0" y="181.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">跨引擎策略翻车</text>
+<text x="145.0" y="198.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">Isaac Lab (PhysX) 95%</text>
+<text x="145.0" y="213.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">→ MuJoCo / Newton 摔倒</text>
+<text x="145.0" y="228.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">或轨迹发散</text>
+<rect x="300.0" y="145.0" width="220.0" height="110.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="410.0" y="181.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">悬空二分法（无接触）</text>
+<text x="410.0" y="198.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">吊起机器人跑同一段</text>
+<text x="410.0" y="213.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">开环 / PD 阶跃指令</text>
+<text x="410.0" y="228.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">对比关节曲线是否重合</text>
+<line x1="250.0" y1="200.0" x2="300.0" y2="200.0" stroke="#6b7280" stroke-width="2"/>
+<polygon points="300.0,200.0 292.1,204.2 292.1,195.8" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="253.8" y="183.5" width="42.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="275.0" y="195.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第一步</text>
+<rect x="585.0" y="80.0" width="595.0" height="130.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="882.5" y="119.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">分支 A · 悬空就分叉 → 100% 是无接触动力学/接口问题</text>
+<text x="882.5" y="135.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 差异 1 关节索引序：PhysX (BFS) vs MuJoCo (DFS)，必按名称双向重排（第 18 章）</text>
+<text x="882.5" y="150.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 差异 2 执行器实现：PhysX 隐式 vs MuJoCo 显式 PD，对齐 kp/kd/forcerange/armature（第 9 章）</text>
+<text x="882.5" y="165.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 差异 4 步长降采样：两边统一 50 Hz 控制周期与延迟步数（第 2 章）</text>
+<text x="882.5" y="179.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 差异 5 资产丢项：URDF/USD 转 MJCF 后过五项体检（第 14 章）</text>
+<rect x="585.0" y="235.0" width="595.0" height="115.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="882.5" y="274.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">分支 B · 悬空严丝合缝、一落地才分叉 → 集中查接触与摩擦</text>
+<text x="882.5" y="290.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 差异 3 接触求解器：PhysX TGS 刚性投影 vs MuJoCo solref/solimp 软约束（第 6 章）</text>
+<text x="882.5" y="305.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 摩擦锥几何：金字塔近似（对角虚高 √2）vs 椭圆锥（cone=&quot;elliptic&quot;）（第 5 章）</text>
+<text x="882.5" y="319.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#4b5563" text-anchor="middle" font-weight="normal">• 扭转与滑动：夹持拧转开 condim=4，多点打滑加 noslip_iterations（第 5–6 章）</text>
+<polyline points="520.0,178.0 552.0,178.0 552.0,145.0 585.0,145.0" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="585.0,145.0 577.1,149.2 577.1,140.8" fill="#ea580c" stroke="#ea580c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="521.8" y="98.5" width="60.5" height="15.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="552.0" y="109.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#ea580c" text-anchor="middle" font-weight="normal">悬空不一致</text>
+<polyline points="520.0,222.0 552.0,222.0 552.0,292.5 585.0,292.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="585.0,292.5 577.1,296.7 577.1,288.3" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="521.8" y="305.5" width="60.5" height="15.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="552.0" y="316.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">落地才分叉</text>
+<rect x="40.0" y="380.0" width="1140.0" height="74.0" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="60.0" y="404.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#16a34a" text-anchor="start" font-weight="bold">sim2sim 上机放行三条硬门槛（第 21 章）</text>
+<text x="60.0" y="434.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1e293b" text-anchor="start" font-weight="normal">① 50 Hz 统一网格轨迹 RMSE &lt; 0.05 rad（约 3°）</text>
+<text x="435.0" y="434.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1e293b" text-anchor="start" font-weight="normal">② 闭环任务成功率掉点 &lt; 10 pp（如 95% → ≥ 85%）</text>
+<text x="810.0" y="434.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1e293b" text-anchor="start" font-weight="normal">③ 随机外力推搡不摔倒、无高频力矩尖峰</text>
+</svg>
