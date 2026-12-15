@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 26 章 · RSI 仿真增益保持率</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 26 章 · RSI 闭环：未校准自嗨 vs 校准后真机同步涨</h1>
+<p class="sub">配套讲义：<a href="../lessons/26-rsi-simulation.html">第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率</a>。对比未校准仿真（保持率 29.9%）与校准后仿真（保持率 85.7%）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">蓝柱=仿真涨幅，绿/红柱=搬到真机后的真实涨幅。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[["未校准仿真 (延迟差 0.35)",95.8,28.6,"保持率 29.9%（严重自嗨）",0],["校准后仿真 (延迟差 0.05)",67.0,57.4,"保持率 85.7%（✓ 有效闭环）",1]];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const hs=s[1]/105*175,hr=s[2]/105*175;
+    el('rect',{x:185,y:230-hs,width:110,height:hs,rx:6,fill:'#2563eb'},sv);
+    el('rect',{x:385,y:230-hr,width:110,height:hr,rx:6,fill:s[4]?'#16a34a':'#dc2626'},sv);
+    txt('仿真涨幅 +'+s[1].toFixed(1),{x:240,y:220-hs,'text-anchor':'middle','font-weight':'bold',fill:'#2563eb'},sv);
+    txt('真机涨幅 +'+s[2].toFixed(1),{x:440,y:220-hr,'text-anchor':'middle','font-weight':'bold',fill:s[4]?'#16a34a':'#dc2626'},sv);
+    $('v1').textContent=s[0];$('v2').textContent=`+${s[1]} → +${s[2]}`;$('v3').textContent=s[3];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

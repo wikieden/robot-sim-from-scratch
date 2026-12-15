@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 25 章 · 好裁判 vs 坏裁判</title><link rel="stylesheet" href="anim.css"></head>
+<body><main>
+<h1>第 25 章 · 仿真评测可信度：排序对胜过绝对值对</h1>
+<p class="sub">配套讲义：<a href="../lessons/25-eval-credibility.html">第 25 章 · 仿真评测可信度：什么样的仿真才&quot;会说真话&quot;</a>。对比零偏置理想裁判、+12% 偏高好裁判与排序颠倒坏裁判的 MMRV。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<div class="stats">
+<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+</div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
+<p class="note">横轴=真机成功率，纵轴=仿真成功率；严格单调上升即 MMRV=0。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const SCENES=[
+      ["理想裁判",[0.15,0.30,0.45,0.60,0.72,0.85],1.000,0.000,"✓ 完美裁判"],
+      ["偏高 +12% 好裁判",[0.27,0.42,0.57,0.72,0.84,0.97],1.000,0.000,"✓ 排序全对，可用！"],
+      ["均值准但乱序坏裁判",[0.40,0.55,0.50,0.62,0.48,0.58],0.572,0.268,"✗ 排反强弱，不可信"]
+    ];
+let k=0;
+function draw(){
+  clear(sv);const s=SCENES[k];
+  const real=[0.15,0.30,0.45,0.60,0.72,0.85],sim=s[1],bad=s[3]>0.1;
+    el('line',{x1:140,y1:240,x2:540,y2:40,stroke:'#cbd5e1','stroke-dasharray':'4 3'},sv);
+    el('line',{x1:140,y1:240,x2:540,y2:240,stroke:'#94a3b8'},sv);
+    el('line',{x1:140,y1:240,x2:140,y2:35,stroke:'#94a3b8'},sv);
+    real.forEach((r,i)=>{
+      el('circle',{cx:140+r*400,cy:240-sim[i]*200,r:7,fill:bad?'#dc2626':'#16a34a'},sv);
+    });
+    $('v1').textContent=s[0];$('v2').textContent=`r=${s[2].toFixed(3)}, MMRV=${s[3].toFixed(3)}`;$('v3').textContent=s[4];
+}
+function reset(){k=0;draw()}
+function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
+setupPlayer({captureSeed:1,reset,next},900);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
