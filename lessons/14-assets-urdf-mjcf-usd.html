@@ -141,7 +141,7 @@ jupyter lab ch14_assets_urdf_mjcf_usd.ipynb</code></pre><p>也可以下载后直
 用到前面哪几章的算法：第 3 章（惯量与运动树）、第 4 章（碰撞体与凸分解）、第 9 章（执行器参数）。<br />
 本章缩写：URDF = Unified Robot Description Format（统一 / 机器人 / 描述 / 格式）；MJCF = MuJoCo Format（MuJoCo XML 模型格式）；USD = Universal Scene Description（通用 / 场景 / 描述）；CAD = Computer-Aided Design（计算机辅助设计）；STL / OBJ = 常见三维三角网格格式。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
 </blockquote>
-<p>本章分 3 小步讲：</p>
+<p>本章分 4 小步讲：</p>
 <table>
 <thead>
 <tr>
@@ -161,6 +161,10 @@ jupyter lab ch14_assets_urdf_mjcf_usd.ipynb</code></pre><p>也可以下载后直
 <tr>
 <td>3</td>
 <td>MuJoCo 与 Isaac Sim / Isaac Lab 导入资产的场景代码</td>
+</tr>
+<tr>
+<td>4</td>
+<td>开放资产库去哪找、怎么选，哪些只有外观要补物理</td>
 </tr>
 </tbody>
 </table>
@@ -241,6 +245,202 @@ robot_cfg = ArticulationCfg(
 )
 </code></pre>
 <p><strong>一句话</strong>：URDF 转进 MuJoCo 或 Isaac Sim 后，永远先跑一遍质量、惯量、尺度、限位和执行器五项自动体检。</p>
+<h3 id="2026-12-15">第四步：开放资产库去哪找、怎么选（2026-12-15）</h3>
+<p><strong>类比：家具城、二手市场和建材店。</strong> 机器人本体像定制家电，最好去品牌专柜（厂商描述包、整理好的模型库）；物体像家具，家具城（扫描物体库）东西少但能直接用，二手市场（百万级网格库）便宜量大，可大多只有外壳、没装好零件；场景像整套样板间；材质像建材店的瓷砖地板，拿来就贴。</p>
+<p>下表只写各库官方页面写明的（<strong>核对日期 2026-12-15</strong>，规模会变；"—"是页面没写或没核到）。出处和提交号见 <code>materials/SOURCES.md</code> 第三点六节。</p>
+<p><strong>本体模型</strong></p>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>规模</th>
+<th>格式</th>
+<th>物理属性</th>
+<th>许可 / 获取</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MuJoCo Menagerie</td>
+<td>74 个整理好的模型（人形、四足、机械臂、灵巧手、移动底盘、无人机……）</td>
+<td>MJCF</td>
+<td>可直接仿真</td>
+<td>每个模型各自许可</td>
+<td>MuJoCo / MJWarp 里的运控和操作</td>
+</tr>
+<tr>
+<td>robot_descriptions（Python 包）</td>
+<td>246 条描述，一行代码下载加载</td>
+<td>URDF、MJCF</td>
+<td>随原描述</td>
+<td>包 Apache-2.0，描述按原许可</td>
+<td>快速试多种本体、写跨仿真器脚本</td>
+</tr>
+<tr>
+<td>Isaac Sim 资产 / SimReady</td>
+<td>机器人配置 240+、传感器 57 个</td>
+<td>OpenUSD</td>
+<td>SimReady 规范要求带 USD 物理属性和语义标签</td>
+<td>资产条款本次未核到</td>
+<td>Isaac Sim / Isaac Lab</td>
+</tr>
+<tr>
+<td>Gazebo Fuel</td>
+<td>数百个</td>
+<td>SDF 模型目录</td>
+<td>—</td>
+<td>页面没写统一许可</td>
+<td>Gazebo + ROS 2 联调</td>
+</tr>
+<tr>
+<td>厂商描述包（UR、Franka、Unitree、Kinova）</td>
+<td>各家自己的型号</td>
+<td>URDF / xacro（Unitree 部分型号另有 MuJoCo 版）</td>
+<td>随描述</td>
+<td>UR、Unitree BSD-3-Clause；Franka Apache-2.0；Kinova 未核</td>
+<td>要和真机一致时的"原厂图纸"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>物体</strong></p>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>规模</th>
+<th>格式</th>
+<th>物理属性</th>
+<th>许可 / 获取</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Scanned Objects</td>
+<td>1030 个扫描家居物体</td>
+<td>SDF + OBJ + 贴图</td>
+<td><strong>带质量、摩擦、惯量、碰撞</strong></td>
+<td>CC BY 4.0</td>
+<td>抓取、桌面操作，拿来就能仿真</td>
+</tr>
+<tr>
+<td>Amazon Berkeley Objects</td>
+<td>7,900+ 个商品模型</td>
+<td>glTF 2.0 + 4K PBR 贴图</td>
+<td>只有外观（元数据有重量、尺寸）</td>
+<td>CC BY 4.0</td>
+<td>视觉多样性、渲染</td>
+</tr>
+<tr>
+<td>Objaverse / Objaverse-XL</td>
+<td>80 万+ / 1000 万+</td>
+<td>GLB 等</td>
+<td>只有外观</td>
+<td>整体 ODC-By，单个物体许可各不相同（含非商业）</td>
+<td>生成式资产训练、视觉多样性；进仿真要补物理</td>
+</tr>
+<tr>
+<td>ShapeNet / PartNet</td>
+<td>PartNet：26,671 个模型、24 类、57 万部件</td>
+<td>—</td>
+<td>只有外观和部件标注</td>
+<td>申请访问、同意条款</td>
+<td>部件理解、生成模型训练</td>
+</tr>
+<tr>
+<td>PartNet-Mobility</td>
+<td>约 2K 个铰接物体</td>
+<td>URDF + 网格</td>
+<td>有关节和运动范围，质量摩擦要补</td>
+<td>审核后访问</td>
+<td>开门、开抽屉等铰接操作</td>
+</tr>
+<tr>
+<td>GAPartNet</td>
+<td>1,166 个物体、27 类、8,489 个部件</td>
+<td>—</td>
+<td>—</td>
+<td>表单获取</td>
+<td>跨类别的"可操作部件"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>场景</strong></p>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>规模</th>
+<th>物理属性</th>
+<th>许可 / 获取</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BEHAVIOR-1K（OmniGibson）</td>
+<td>1,000 个活动、50 个场景、10,000+ 物体</td>
+<td>带物理，支持流体、可变形等</td>
+<td>代码 MIT；资产加密随 OmniGibson 分发</td>
+<td>长程家务任务</td>
+</tr>
+<tr>
+<td>AI2-THOR / ProcTHOR</td>
+<td>iTHOR 120 个房间；ProcTHOR 程序化房屋（1,633 个物体、108 类，有 ProcTHOR-10K）</td>
+<td>Unity 物理</td>
+<td>代码 Apache-2.0</td>
+<td>导航、交互、程序化场景（第 15 章）</td>
+</tr>
+<tr>
+<td>ReplicaCAD</td>
+<td>6 个公寓重建 + 84 个公开变体，90+ 物体</td>
+<td><strong>带凸碰撞体、质量、摩擦、恢复系数</strong>，铰接家具有 URDF</td>
+<td>CC BY 4.0</td>
+<td>重排任务、移动操作</td>
+</tr>
+<tr>
+<td>HM3D</td>
+<td>1,000 个建筑级扫描</td>
+<td>只有网格和贴图</td>
+<td>仅学术非商业</td>
+<td>视觉导航</td>
+</tr>
+<tr>
+<td>HSSD</td>
+<td>211 个场景、18,000+ 物体</td>
+<td>—</td>
+<td>CC BY-NC 4.0</td>
+<td>室内导航与重排</td>
+</tr>
+<tr>
+<td>RoboCasa</td>
+<td>2,500+ 厨房场景、3,200+ 物体</td>
+<td>直接在 MuJoCo 里用</td>
+<td>代码 MIT</td>
+<td>厨房操作基准（第 1 章）</td>
+</tr>
+<tr>
+<td>Infinigen / Indoors / Articulated</td>
+<td>生成器，不是固定数据集</td>
+<td>Articulated 版面向仿真</td>
+<td>BSD-3-Clause</td>
+<td>要无限多样的场景或铰接物体（第 15 章）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>材质</strong>：Poly Haven（HDRI、贴图、模型）和 ambientCG（贴图）都是 CC0，可商用、不用署名——域随机化换地板、换桌面就从这里拿（第 15、22 章）。</p>
+<p>YCB 和 3D-FRONT 本次官方页面没核到规模和许可，先不列。</p>
+<p><strong>按需求怎么选</strong>：</p>
+<ol>
+<li><strong>要和真机一致</strong>（sim2real、辨识）：本体用厂商描述包或 MuJoCo Menagerie，再按第二步体检、第 23 章辨识。</li>
+<li><strong>要拿来就能仿真的物体</strong>：先找带物理的库（Google Scanned Objects、ReplicaCAD、RoboCasa）；不够再从大库补。</li>
+<li><strong>要视觉多样性或训练生成模型</strong>：Objaverse、ABO；进仿真前一律走"补物理"流程。</li>
+<li><strong>要商用</strong>：只认写明可商用的（CC0、CC BY、BSD、Apache、MIT）；Objaverse 要按单个物体的许可过滤，HM3D、HSSD 是非商业。</li>
+<li><strong>要铰接物体</strong>：PartNet-Mobility、GAPartNet，或用 Infinigen Articulated 生成。</li>
+</ol>
+<p><strong>最要紧的一条</strong>：大多数大规模库只有"外观"。拿 Objaverse、ABO、ShapeNet 这类网格进仿真，至少要补三样：碰撞体（凸分解，第 4 章）、质量和惯量（按材料密度乘体积估，<code>m = ρ·V</code> [m 等于 rho 乘以 V]）、摩擦系数（第 5 章）；尺度也常常不对。补完照样过本章第二步的五项体检，AI 生成的资产再加第 16 章的验收。</p>
+<p><strong>一句话</strong>：先选带物理的库，再用大库补数量；大库的网格只是外壳，碰撞、质量、摩擦和尺度都要补、都要验。</p>
 <h3 id="_2">动画演示：资产五项体检闸门逐项拦截坏资产</h3>
 <p><img alt="资产五项体检动画" src="../animations/14-asset-audit.gif" /></p>
 <p>可交互版：<a href="../animations/14-asset-audit.html">animations/14-asset-audit.html</a>（切换健康资产 / 毫米当米 / 零质量 / 缺执行器，看五道体检闸门亮红灯拦截）</p>
