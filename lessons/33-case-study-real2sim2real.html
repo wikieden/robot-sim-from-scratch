@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 33 章 · 综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI） · 机器人仿真：从基本算法到应用</title>
+<meta name="description" content="为什么单纯做&quot;Sim → Real&quot;容易撞墙，而 Real2Sim2Real 正在成为具身智能落地的主流范式？面对动力学残差、工位布局多样性、复杂真实光影、长尾失败难例四类不同痛点，业界最具代表性的四套 Real2Sim2Real 工作流（ASAP、RialTo / Digital Cousins、COMPASS +">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/33-case-study-real2sim2real.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 33 章 · 综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI） · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="为什么单纯做&quot;Sim → Real&quot;容易撞墙，而 Real2Sim2Real 正在成为具身智能落地的主流范式？面对动力学残差、工位布局多样性、复杂真实光影、长尾失败难例四类不同痛点，业界最具代表性的四套 Real2Sim2Real 工作流（ASAP、RialTo / Digital Cousins、COMPASS +">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/33-case-study-real2sim2real.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 33 章 · 综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI） · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 33 章 · 综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI） · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="为什么单纯做&quot;Sim → Real&quot;容易撞墙，而 Real2Sim2Real 正在成为具身智能落地的主流范式？面对动力学残差、工位布局多样性、复杂真实光影、长尾失败难例四类不同痛点，业界最具代表性的四套 Real2Sim2Real 工作流（ASAP、RialTo / Digital Cousins、COMPASS +">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+:root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}}
+:root[data-theme="light"]{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0}
+:root[data-theme="dark"]{--bg:#161513;--fg:#ebe6da;--mute:#a39d90;--line:#2f2c27;--card:#1c1b18;--acc:#e0896d;--acc2:#7fb0d8;--code:#23211d;--quote:#201e1a}
+:root[data-theme="sepia"]{--bg:#f4ecdc;--fg:#3b3127;--mute:#7a6a58;--line:#e0d3ba;--card:#faf4e8;--acc:#9c4a26;--acc2:#3d6a8a;--code:#ebe0c9;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#8a3f22;--acc2:#2e6b4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#f0a07a;--acc2:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+.layout.has-toc{grid-template-columns:250px minmax(0,1fr) 210px;max-width:1340px}
+aside.otoc{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:28px 14px 40px 16px;border-left:1px solid var(--line);font-size:13px;line-height:1.5}
+aside.otoc .h{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.08em;margin:0 0 8px}
+aside.otoc a{display:block;padding:3px 0 3px 10px;color:var(--mute);text-decoration:none;border-left:2px solid transparent;margin-left:-2px}
+aside.otoc a:hover{color:var(--acc)} aside.otoc a.on{color:var(--acc);border-left-color:var(--acc)}
+aside.otoc .sep{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:1240px){.layout.has-toc{grid-template-columns:250px minmax(0,1fr)} aside.otoc{display:none}}
+main>h1+blockquote,main>h1+.run+blockquote{border-left:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;font-size:.95em}
+nav.side a.cur{background:none;box-shadow:inset 2px 0 0 var(--acc);border-radius:0}
+
+body{font-family:var(--sans)}
+h1,h2,h3,header.top .brand{font-family:var(--serif)}
+h1{font-weight:700;letter-spacing:-.005em}
+h2{border-top:0;border-bottom:1px solid var(--line);padding:0 0 6px}
+.kick{font:600 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
+.btn{border-radius:3px}
+.btn.p{background:var(--acc);color:var(--bg)!important}
+blockquote{background:none;border-left:2px solid var(--acc);border-radius:0}
+details{border-radius:4px}
+.card{border-radius:4px}
+.tag{display:inline-block;font:500 11.5px/1.5 var(--sans);padding:0 8px;border-radius:2px;border:1px solid var(--line);color:var(--mute);margin-right:4px;vertical-align:1px}
+.tag.hot{border-color:var(--acc);color:var(--acc)} .tag.focus{border-color:var(--acc2);color:var(--acc2)}
+
+.wk-nav{background:var(--card);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+.wk-nav .wk-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.wk-nav a{color:var(--fg);text-decoration:none}
+.wk-nav a:hover{color:var(--acc)}
+.wk-nav .wk-home{font-weight:700;letter-spacing:.02em}
+.wk-nav .wk-home::before{content:"◆ ";color:var(--acc)}
+.wk-nav .wk-links{display:flex;flex-wrap:wrap;gap:2px 12px}
+.wk-nav .wk-links a.on{color:var(--acc);font-weight:600}
+.wk-nav .wk-crumbs{color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 160px}
+.wk-nav .wk-crumbs a{color:var(--mute)} .wk-nav .wk-crumbs a:hover{color:var(--acc)}
+.wk-nav .wk-crumbs .sep{margin:0 5px;opacity:.6}
+.wk-gh{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.wk-gh img{display:block;height:20px;border:0;border-radius:0;background:none}
+.wk-foot{max-width:860px;margin:32px auto 8px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.wk-foot .wk-q{font-weight:600;margin-right:4px}
+.wk-foot a{text-decoration:none}
+.wk-foot .wk-gh{margin-left:0}
+@media (max-width:640px){.wk-nav .wk-crumbs{flex-basis:100%;order:3}.wk-gh{margin-left:0}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<nav class="wk-nav" aria-label="全站导航"><div class="wk-in"><a class="wk-home" href="https://wikieden.github.io/" title="回到个人主页">wikieden</a><span class="wk-links"><a href="https://wikieden.github.io/ai-books/" class="on">知识</a><a href="https://wikieden.github.io/ai-books/routes/">路线</a><a href="https://wikieden.github.io/ai-books/graph/">图谱</a><a href="https://wikieden.github.io/ai-books/radar/">研究</a><a href="https://wikieden.github.io/projects/">工程</a><a href="https://wikieden.github.io/#about">关于</a></span><span class="wk-crumbs"><a href="https://wikieden.github.io/ai-books/">知识</a><span class="sep">/</span><a href="../index.html">机器人仿真：从基本算法到应用</a><span class="sep">/</span><span>第 33 章 · 综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI）</span></span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span></div></nav>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">机器人仿真：从基本算法到应用</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/routes/">学习路线</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout has-toc"><nav class="side" aria-label="章节"><div class="h">机器人仿真：从基本算法到应用</div><a href="index.html">讲义目录</a><a href="00-sim-gap-troubleshooting.html"><span class="n">0</span>卷首专题：sim2sim、sim2real 与 real2sim 的 Gap 全景与排查手册</a><a href="01-simulator-landscape.html"><span class="n">1</span>业内仿真产品全景：先认清谁建在谁上面</a><a href="02-equations-and-integration.html"><span class="n">2</span>运动方程与时间积分（EOM / RK4）：仿真器怎样把世界往前推一步</a><a href="03-rigid-multibody-dynamics.html"><span class="n">3</span>刚体与多体动力学（RNEA / ABA / CRBA）：机械臂的力和加速度怎么递推算出来</a><a href="04-collision-detection.html"><span class="n">4</span>碰撞检测（BVH / GJK / EPA / CCD）：几千个物体怎么快速找出谁碰了谁</a><a href="05-contact-and-friction.html"><span class="n">5</span>接触与摩擦模型（LCP / NCP）：互补问题、摩擦锥与软接触</a><a href="06-contact-solvers.html"><span class="n">6</span>接触求解器与接触失真（PGS / TGS）：迭代不够为什么会穿模抖动</a><a href="07-constraints-and-joints.html"><span class="n">7</span>约束与关节（PBD / XPBD）：拉格朗日乘子、Baumgarte 与 XPBD</a><a href="08-deformables-and-mpm.html"><span class="n">8</span>柔体、布料与颗粒（FEM / MPM / SPH / VBD）：衣服、海绵和沙子怎么算</a><a href="09-actuators.html"><span class="n">9</span>执行器建模（PD）：仿真里的&quot;电机&quot;为什么和真机差一截</a><a href="10-sensors-and-rendering.html"><span class="n">10</span>传感器与渲染（RGB-D / IMU）：画面为什么比物理还贵，传感器各假在哪</a><a href="11-differentiable-simulation.html"><span class="n">11</span>可微仿真（DiffSim / AD / SHAC）：让梯度穿过物理引擎和接触</a><a href="12-gpu-parallelism.html"><span class="n">12</span>GPU 并行（SoA / SIMD）：几千个环境为什么能在一张卡上同时跑</a><a href="13-simulator-selection.html"><span class="n">13</span>选型：对比表与按任务决策树</a><a href="14-assets-urdf-mjcf-usd.html"><span class="n">14</span>场景与资产：URDF / MJCF / USD 与资产入库体检</a><a href="15-procedural-generation.html"><span class="n">15</span>程序化生成（PCG）：批量造场景、地形、物体与任务</a><a href="16-ai-asset-generation.html"><span class="n">16</span>AI 资产构建（Gen3D / VLM）：用生成模型批量造仿真资产与防假</a><a href="17-nvidia-stack-workflows.html"><span class="n">17</span>NVIDIA 仿真栈怎么用（一）：分工、工作流与 OSMO 流水线</a><a href="18-nvidia-stack-pitfalls.html"><span class="n">18</span>NVIDIA 仿真栈怎么用（二）：高频坑、排障与 nsys 剖析</a><a href="19-large-scale-training.html"><span class="n">19</span>大规模仿真训练（RL / DDP）：几千环境把几天压到几分钟的算力账</a><a href="20-locomotion-simulation.html"><span class="n">20</span>运控仿真（Locomotion RL）：腿足与人形训练的环境怎么设才不作弊</a><a href="21-sim2sim.html"><span class="n">21</span>sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="22-sim2real.html"><span class="n">22</span>sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断</a><a href="23-real2sim-sysid.html"><span class="n">23</span>real2sim（一）：系统辨识（SysID）——把真机物理参数反推回来</a><a href="24-real2sim-scene.html"><span class="n">24</span>real2sim（二）：场景重建与数字孪生（3DGS / DT）</a><a href="25-eval-credibility.html"><span class="n">25</span>仿真评测可信度（MMRV）：什么样的仿真才&quot;会说真话&quot;</a><a href="26-rsi-simulation.html"><span class="n">26</span>RSI 里的仿真：自动出题、自练筛选与增益保持率</a><a href="27-world-model-data.html"><span class="n">27</span>生成式世界模型数据（WM / WAM）：仿真之外的第二条合成路线</a><a href="28-sim-data-decision.html"><span class="n">28</span>真机 / 仿真 / 世界模型数据各占多少（ROI / 总监视角）</a><a href="29-case-study-cloth-folding.html"><span class="n">29</span>综合案例（Astribot S1 / VLA / WAM / RSI）：双臂二指夹爪叠毛巾与叠衣服</a><a href="30-case-study-humanoid-locomotion.html"><span class="n">30</span>综合案例（Unitree G1 / Isaac Lab / MuJoCo）：人形全身运控的 Sim-to-Real 全流程</a><a href="31-case-study-precision-assembly.html"><span class="n">31</span>综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real</a><a href="32-future-neural-sim-workflow.html"><span class="n">32</span>终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型）</a><a href="33-case-study-real2sim2real.html" class="cur"><span class="n">33</span>综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI）</a><a href="appendix-cheatsheet.html">附录 · 全书一页速查表（Cheatsheet）</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="33-real2sim2realasap-rialto-nurec-rsi">第 33 章 · 综合案例（Real2Sim2Real）：四大闭环工作流实战（ASAP / RialTo / NuRec / RSI）</h1><div class="run"><a class="btn" href="../animations/33-r2s2r-loop.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/robot-sim-from-scratch/blob/main/code/notebooks/ch33_real2sim2real_workflows.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch33_real2sim2real_workflows.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/robot-sim-from-scratch
+cd robot-sim-from-scratch/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch33_real2sim2real_workflows.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：为什么单纯做"Sim → Real"容易撞墙，而 <strong>Real2Sim2Real</strong> 正在成为具身智能落地的主流范式？面对<strong>动力学残差、工位布局多样性、复杂真实光影、长尾失败难例</strong>四类不同痛点，业界最具代表性的四套 Real2Sim2Real 工作流（<strong>ASAP</strong>、<strong>RialTo / Digital Cousins</strong>、<strong>COMPASS + NuRec</strong>、<strong>失败回流 RSI 飞轮</strong>）各自怎么跑通，团队按什么依据选型？<br />
+讲解日期：2026-12-17 · 上一章：<a href="../lessons/32-future-neural-sim-workflow.html">第 32 章 终章：面向未来的神经物理仿真工作流</a> · 下一章：无（全书完）<br />
+用到前面哪几章的算法与工程：<a href="../lessons/00-sim-gap-troubleshooting.html">第 0 章 Gap 排查</a> · <a href="../lessons/21-sim2sim.html">第 21 章 sim2sim</a> · <a href="../lessons/22-sim2real.html">第 22 章 sim2real</a> · <a href="../lessons/23-real2sim-sysid.html">第 23 章 SysID</a> · <a href="../lessons/24-real2sim-scene.html">第 24 章 场景重建</a> · <a href="../lessons/25-eval-credibility.html">第 25 章 评测可信度</a> · <a href="../lessons/26-rsi-simulation.html">第 26 章 RSI</a> · <a href="../lessons/29-case-study-cloth-folding.html">第 29–30 章综合案例</a>。<br />
+本章缩写：Real2Sim2Real = Reality-to-Simulation-to-Reality（真机 / 到 / 仿真 / 再回 / 真机）；ASAP = Aligning Simulation and Real-World Physics（对齐 / 仿真与真机 / 物理）；SysID = System Identification（系统 / 辨识）；3DGS = 3D Gaussian Splatting（三维 / 高斯 / 泼溅）；NuRec = Neural Reconstruction（神经 / 重建）；RL = Reinforcement Learning（强化 / 学习）；VLA = Vision-Language-Action（视觉 / 语言 / 动作）；WAM = World Action Model（世界 / 动作 / 模型）；MMRV = Mean Maximum Rank Violation（平均 / 最大 / 排名违背度）；RSI = Recursive Self-Improvement（递归 / 自我 / 改进）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+</blockquote>
+<p>本章分 5 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>为什么单向 Sim2Real 撞墙：Real2Sim2Real 四大范式总图与选型矩阵</td>
+</tr>
+<tr>
+<td>2</td>
+<td>案例 1 · 动力学残差型：<strong>ASAP</strong>（Delta Action Model 把真机物理脾气装进仿真）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>案例 2 · 场景重建 + 数字表亲型：<strong>RialTo / Digital Cousins</strong>（手机扫厨房 → 裂变几十个表亲场景）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>案例 3 · 神经重建型：<strong>NVIDIA COMPASS + Omniverse NuRec</strong>（3DGS 照片级重建 + 千并发视觉导航）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>案例 4 · 失败回流 RSI 飞轮型（<strong>Astribot S1 叠衣难例定向放大</strong>）与落地避坑清单</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="sim2real-real2sim2real-2026-12-17">第一步：为什么单向 Sim2Real 撞墙——Real2Sim2Real 四大范式总览（2026-12-17）</h3>
+<p><strong>类比：考前刷题不能只盲刷模拟卷——先把真题错题带回来改校模拟题库（Real → Sim），再在改准后的题库里海量刷题（Sim），最后上考场拿高分（Sim → Real）。</strong></p>
+<p>单向 Sim2Real 最大的硬伤是<strong>盲目拉宽域随机化（DR）</strong>：为了盖住未知的真机差异，把质量、摩擦、光照全拉到 <code>±80%</code>，结果策略变得僵硬保守甚至学不出来。<strong>Real2Sim2Real</strong> 把“猜真机”变成了“先测真机、再校准仿真、最后大扩充”的闭环，按痛点分成 4 大范式：</p>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>代表工作</th>
+<th>Real → Sim 搬回什么</th>
+<th>Sim 阶段放大什么</th>
+<th>最适合的任务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 动力学残差型</strong></td>
+<td><strong>ASAP</strong>（CMU / NVIDIA）</td>
+<td>真机关节轨迹 → 训练残差动作模型</td>
+<td>校准后的高动态 RL 微调</td>
+<td>人形全身高动态运控、强非线性电机</td>
+</tr>
+<tr>
+<td><strong>2. 场景 + 表亲型</strong></td>
+<td><strong>RialTo / Digital Cousins</strong></td>
+<td>手机扫描真实工位 + 铰链关节</td>
+<td>裂变几十个“数字表亲”场景跑 RL/IL</td>
+<td>厨房/桌面多物体操作、抽屉/柜门</td>
+</tr>
+<tr>
+<td><strong>3. 神经重建型</strong></td>
+<td><strong>COMPASS + NuRec</strong></td>
+<td>相机 + LiDAR 录流 → 3DGS + 碰撞代理</td>
+<td>Isaac Lab 千并发真实光影视觉训练</td>
+<td>仓库/办公楼视觉导航、移动操作</td>
+</tr>
+<tr>
+<td><strong>4. 失败回流飞轮型</strong></td>
+<td><strong>S1 叠衣 RSI 闭环</strong></td>
+<td>真机高频失败初态（RGB-D 拓扑）</td>
+<td>放大 2000 个难例 + 外观迁移定向补课</td>
+<td>柔体叠衣、上线后持续吃掉长尾失败</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Real2Sim2Real 四大工作流全景对比图" src="../figures/33-real2sim2real-workflows.png" /></p>
+<p><em>图 33-1 · 四类 Real2Sim2Real 工作流的共同骨架：先从真机采集低成本锚点（轨迹 / 扫描 / 传感器流 / 失败帧）校真仿真，再借 GPU 并发或生成模型放大 100–1000×，最后经裁判与保持率门禁回流真机。</em></p>
+<p><strong>一句话</strong>：别拿一种 Real2Sim 套所有问题——差在动力学走残差模型，差在布局走数字表亲，差在光照走 3DGS，差在长尾失败走 RSI 回流飞轮。</p>
+<h3 id="1-asap-2026-12-17">第二步：案例 1 · 动力学残差型——ASAP 人形高动态全身控制（2026-12-17）</h3>
+<p><strong>痛点</strong>：在 Isaac Gym / Isaac Lab 里训好的人形扣篮、C 罗庆祝、后仰踢腿动作，直接零样本上 Unitree G1 必摔——因为真实电机的非线性延迟、减速器背隙、线束拉扯与机身柔性，无法用几个常数参数完全拟合。</p>
+<p><strong>ASAP 三步闭环</strong>：
+1. <strong>Sim 预训练</strong>：先在仿真里用运动模仿 RL 训出基础全身策略 <span class="arithmatex">\(\pi_0\)</span>；
+2. <strong>Real → Sim（学残差动作模型）</strong>：把 <span class="arithmatex">\(\pi_0\)</span> 放到真机上跑几条（哪怕跟踪不准），录下真机关节状态与动作轨迹；回到仿真里固定基础物理引擎，训练一个轻量神经网络 <strong>Delta Action Model</strong> <span class="arithmatex">\(\Delta a_\phi(s_t, a_t)\)</span>，使“仿真执行 <span class="arithmatex">\(a_t + \Delta a_\phi(s_t, a_t)\)</span> 后的下一帧状态”精确贴合真机实测状态；
+3. <strong>Sim → Real（残差在环微调）</strong>：把学好的 <span class="arithmatex">\(\Delta a_\phi\)</span> 挂进仿真器里，对全身策略 <span class="arithmatex">\(\pi\)</span> 做第二轮 RL 微调，再部署回 G1 真机——跟踪误差大幅下降，稳稳做出高动态全身动作。</p>
+<p><strong>场景代码 1 · 最小化 Delta Action Model 残差拟合逻辑</strong>（本机实跑见 <code>ch33_real2sim2real_workflows.py</code>）：</p>
+<pre><code class="language-python">import numpy as np
+
+def fit_delta_action_linear(obs_actions: np.ndarray, sim_next: np.ndarray, real_next: np.ndarray) -&gt; np.ndarray:
+    &quot;&quot;&quot;用最小二乘拟合线性残差动作模型：预测真机与仿真的单步动力学偏差 Δq。&quot;&quot;&quot;
+    residual = real_next - sim_next
+    weights, *_ = np.linalg.lstsq(obs_actions, residual, rcond=None)
+    return weights
+</code></pre>
+<p><strong>一句话</strong>：当手工调 <code>kp / kd / armature</code> 已经调到头仍对不上真机动态时，用残差动作模型把“说不清的非线性物理差距”直接学进仿真。</p>
+<h3 id="2-rialto-digital-cousins2026-12-17">第三步：案例 2 · 场景重建 + 数字表亲型——RialTo / Digital Cousins（2026-12-17）</h3>
+<p><strong>痛点</strong>：真实厨房里“拉抽屉、拿杯子放进洗碗机”采真机遥操极贵；如果只把这 1 个厨房原封不动建进仿真（静态数字孪生），策略一遇到物体挪动 5 cm 或换个桌面就会过拟合掉点。</p>
+<p><strong>RialTo / Digital Cousins 三步闭环</strong>：
+1. <strong>Real → Sim（2 分钟手机扫真实场景）</strong>：用手机绕真实工位拍 1–2 分钟视频 → 重建出 3D 网格与纹理 → 标出可动关节（抽屉平移轴、柜门旋转轴）导入 Isaac Sim / MuJoCo；
+2. <strong>Sim 裂变数字表亲（Digital Cousins）</strong>：不满足于 1 个一模一样的孪生副本，而是自动检索/替换出几十个<strong>语义和几何拓扑相似、但尺寸/材质/摆放略有不同的“表亲场景”</strong>，以少量真机演示为种子在仿真里跑大规模 RL / 模仿学习，覆盖真机没见过的各种干扰初态；
+3. <strong>Sim → Real</strong>：部署回真实厨房，抗物体偏移与跨台面泛化成功率大幅超过纯真机少样本训练。</p>
+<p><strong>一句话</strong>：单个真实场景的 3D 扫描最适合当<strong>离线评测裁判</strong>，但拿来训练必须靠 <strong>Digital Cousins（数字表亲）</strong> 裂变出多样性，才能防止过拟合单工位。</p>
+<h3 id="3-nvidia-compass-omniverse-nurec2026-12-17">第四步：案例 3 · 神经重建型——NVIDIA COMPASS + Omniverse NuRec（2026-12-17）</h3>
+<p><strong>痛点</strong>：真实仓库、办公楼里有玻璃反光、复杂顶灯阴影、地面反光标识和杂乱货架，传统美术手工建 PBR 场景既贵又难还原真实镜头成像特性。</p>
+<p><strong>COMPASS + NuRec 三步闭环</strong>（见归档文档 <code>materials/docs/isaaclab/docs/source/policy_deployment/03_compass_with_NuRec/</code>）：
+1. <strong>Real → Sim（传感器流直出 <code>.usdz</code>）</strong>：推着机器人沿真实楼宇走廊走一圈，录下多视角相机 + LiDAR 数据 → 送入开源 <strong>Omniverse NuRec</strong>（底层 <strong>3DGUT / 3DGRUT</strong>，Apache-2.0，原生支持鱼眼畸变与卷帘快门），直接生成带<strong>照片级 3DGS 外观 + 碰撞代理网格</strong>的 OpenUSD 场景资产；
+2. <strong>Sim 并发训练</strong>：把 <code>.usdz</code> 加载进 Isaac Lab，开启上千并发环境训练端到端视觉导航/避障策略（叠加动态行人、不同曝光与随机起点）；
+3. <strong>Sim → Real</strong>：策略直接回放部署回同一栋真实楼宇，视觉域差近乎归零。</p>
+<p><strong>一句话</strong>：NuRec 把“建真实楼宇视觉仿真环境”从数周美术工作压到几小时自动化重建，专门解决复杂真实光照与镜头畸变带来的视觉掉点。</p>
+<h3 id="4-rsi-real2sim2real-2026-12-17">第五步：案例 4 · 失败回流 RSI 飞轮与 Real2Sim2Real 落地避坑（2026-12-17）</h3>
+<p>在柔性体叠衣（<a href="../lessons/29-case-study-cloth-folding.html">第 29 章</a>）或高频产线操作里，策略上线后总会在少数<strong>长尾失败初态</strong>（例如毛巾三层叠角、袖子打结）反复栽跟头。人工在真机上刻意摆出同样死角采 500 条效率极低，此时就要切入 <strong>失败回流 RSI 飞轮</strong>：</p>
+<ol>
+<li><strong>Real 抓失败切片</strong>：真机连续跑 100 次，自动保存失败瞬间的头部 RGB-D 画面与关节状态；</li>
+<li><strong>Real → Sim 定向放大</strong>：在 Newton VBD 里重建失败揉团拓扑，程序化裂变成 2000 个不同刚度/尺寸/摩擦的难例初态 → 特权专家批量产出恢复轨迹 → <strong>Cosmos-Transfer</strong> 迁移成真机工位光影；</li>
+<li><strong>Sim → Real 增量微调与双闸门验收</strong>：按 <strong>真机新数据 35% + 仿真定向难例 45% + 旧数据 20%</strong> 增量微调 VLA/WAM；上机前先验仿真裁判（Pearson <span class="arithmatex">\(r \ge 0.85\)</span>、<span class="arithmatex">\(\text{MMRV} \le 0.08\)</span>），上机后验 <strong>真机增益保持率 <span class="arithmatex">\(\Delta\text{SR}_{\text{real}} / \Delta\text{SR}_{\text{sim}} \ge 40\%\)</span></strong>，低于 40% 立刻熔断回滚。</li>
+</ol>
+<p><strong>落地 Real2Sim2Real 最容易踩的 3 个坑</strong>：
+- <strong>坑 1 · 只做静态复刻、不做多样性扩展</strong>：把真实工位扫进仿真后直接硬训，结果真机桌子挪 3 cm 就挂 → 必叠数字表亲或窄 DR；
+- <strong>坑 2 · 残差模型过拟合单条轨迹</strong>：ASAP 采集真机轨迹太单一（只走了匀速直线），残差网络在高速转向时胡乱输出 → 采集必须覆盖多频激励与典型动作包络；
+- <strong>坑 3 · 缺少真机锚点校验，陷入仿真自嗨</strong>：每轮 Real2Sim2Real 迭代必须留 6–10 个真机锚点策略验 MMRV，防止仿真分越刷越高、真机反而倒退。</p>
+<p><strong>一句话</strong>：真正的 Real2Sim2Real 不是跑一次就结束的项目，而是一条“真机暴露差距 → 仿真低成本放大补课 → 真机保持率把关”的持续进化飞轮。</p>
+<h3 id="real2sim2real">动画演示：Real2Sim2Real 四大闭环与迭代成功率跃升</h3>
+<p><img alt="Real2Sim2Real 四大闭环工作流动画" src="../animations/33-r2s2r-loop.gif" /></p>
+<p>可交互版：<a href="../animations/33-r2s2r-loop.html">animations/33-r2s2r-loop.html</a>（切换 4 种 Real2Sim2Real 范式，对比「纯单向 Sim2Real」与「多轮 Real2Sim2Real 闭环」在真机成功率与数据成本上的差距）</p>
+<p><strong>怎么看</strong>：
+1. 切换顶部 4 个范式按钮（ASAP / RialTo / NuRec / 失败回流 RSI），观察左侧 Real → Sim → Real 闭环中每一跳传递的核心资产变化。
+2. 观察右侧曲线：单向 Sim2Real 在第 1 轮后很快撞上天花板，而 Real2Sim2Real 靠每轮回流校准把真机成功率稳步推过 85%–90%。</p>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步 / 第二步）：在人形高动态动作里，ASAP 为什么不直接手调 <code>kp / kd / armature</code>，而要在仿真里额外训一个 Delta Action Model（残差动作模型）？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 2</strong>（第三步）：RialTo / Digital Cousins 方案里，为什么把真实厨房扫描成 1 个一模一样的 3D 数字孪生拿去训练容易过拟合，而必须生成“数字表亲”？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<p><strong>题 3</strong>（第五步）：如果你的团队刚跑完一轮“失败回流 RSI 飞轮”，仿真难例成功率从 <code>50%</code> 涨到 <code>80%</code>（<code>+30 pp</code>），但真机实测只从 <code>62%</code> 涨到 <code>68%</code>（<code>+6 pp</code>），应该放行上线还是熔断？优先查什么？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>单向迁移易撞墙，真机校仿再回场；<br />
+动力残差学脾气，表亲裂变破单房；<br />
+神经重建抹光影，失败回流吃长尾；<br />
+每轮必验排序秤，保持四成才放行。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片编号</h2>
+<p><code>SP99</code>（Real2Sim2Real 四大范式及按痛点选型矩阵）、<code>SP100</code>（ASAP 残差动作模型与 Digital Cousins 数字表亲的核心区别）、<code>SP101</code>（Real2Sim2Real 落地三大避坑点与真机保持率熔断）→ 见 <a href="../review.html">review.md</a>。</p>
+<h3 id="_5">代码对照</h3>
+<ul>
+<li>本章可运行本机验证脚本：ch33_real2sim2real_workflows.py（含最小二乘 Delta Action Model 残差拟合降误差演示、四范式自动路由器与多轮 Real2Sim2Real 增益保持率验收；Apple Silicon CPU 直接运行）</li>
+<li>单元测试：tests/test_ch33.py（<code>cd sim-platforms/solutions/chapter-code &amp;&amp; uv run pytest tests/test_ch33.py</code>）</li>
+</ul>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>这部分用于后续深入学习；正文里的每一步已经够回答本章开头的问题。</p>
+</blockquote>
+<ul>
+<li>★ <strong>ASAP（CMU / NVIDIA）</strong>：<em>Aligning Simulation and Real-World Physics for Learning Agile Humanoid Whole-Body Skills</em>（结合本书 <a href="../lessons/23-real2sim-sysid.html">第 23 章</a>）</li>
+<li>★ <strong>RialTo &amp; Digital Cousins</strong>：结合本书 <a href="../lessons/24-real2sim-scene.html">第 24 章 场景重建与数字孪生</a></li>
+<li>★ <strong>COMPASS + Omniverse NuRec</strong>：<code>materials/docs/isaaclab/docs/source/policy_deployment/03_compass_with_NuRec/compass_navigation_policy_with_NuRec.rst</code></li>
+<li><strong>核心公式清单</strong>：</li>
+<li>残差动作校准：<span class="arithmatex">\(\hat s_{t+1} = f_{\text{sim}}\big(s_t,\ a_t + \Delta a_\phi(s_t, a_t)\big) \approx s_{t+1}^{\text{real}}\)</span></li>
+<li>Real2Sim2Real 迭代增益保持率：<span class="arithmatex">\(\text{Retention}_k = \frac{\Delta \text{SR}_{\text{real}}^{(k)}}{\Delta \text{SR}_{\text{sim}}^{(k)}} \ge 40\%\)</span></li>
+</ul><nav class="pager"><a href="32-future-neural-sim-workflow.html">← 第 32 章 · 终章：面向未来的神经物理仿真工作流（Warp / Newton / DLSS-NR / 世界模型）</a><span></span></nav>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片编号</a><a href="#_6">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:33-case-study-real2sim2real">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+<div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script><script>(function(){var t=document.querySelector("aside.otoc");if(!t||!("IntersectionObserver" in window))return;
+var as=[].slice.call(t.querySelectorAll('a[href^="#"]')),m={};as.forEach(function(a){m[decodeURIComponent(a.hash.slice(1))]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&m[e.target.id]){as.forEach(function(a){a.classList.remove("on")});m[e.target.id].classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});
+document.querySelectorAll("main h2[id]").forEach(function(h){io.observe(h)})})();</script>
+</body></html>

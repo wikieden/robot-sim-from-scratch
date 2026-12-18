@@ -32,7 +32,8 @@
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/30-humanoid-sim2sim.html</loc></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/31-screw-cap-torque.html</loc></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/32-neural-sim-pipeline.html</loc></url>
-<url><loc>https://wikieden.github.io/robot-sim-from-scratch/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/animations/33-r2s2r-loop.html</loc></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/</loc><lastmod>2026-12-17</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/00-sim-gap-troubleshooting.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/01-simulator-landscape.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/02-equations-and-integration.html</loc><lastmod>2026-12-15</lastmod></url>
@@ -66,6 +67,7 @@
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/30-case-study-humanoid-locomotion.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/31-case-study-precision-assembly.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/32-future-neural-sim-workflow.html</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/33-case-study-real2sim2real.html</loc><lastmod>2026-12-17</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-cheatsheet.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/appendix-glossary.html</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://wikieden.github.io/robot-sim-from-scratch/lessons/</loc></url>

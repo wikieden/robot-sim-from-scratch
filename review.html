@@ -1008,6 +1008,32 @@ details{border-radius:4px}
 </ul>
 <p>口诀：今天先落一配多，留好接口迎未来。</p>
 </details>
+<h3 id="sp99-real2sim2real">SP99 · Real2Sim2Real 四大主流范式各自解决什么痛点？怎么按项目瓶颈选型？</h3>
+<p>来源：<a href="lessons/33-case-study-real2sim2real.html">第 33 章 第一步</a> · 加入 2026-12-17 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li><strong>动力学残差型（ASAP）</strong> → 差在非线性电机延迟/背隙，用真机轨迹训 Delta Action Model；</li>
+<li><strong>场景重建 + 数字表亲型（RialTo / Digital Cousins）</strong> → 差在工位布局与操作多样性，手机扫描后裂变几十个表亲场景；</li>
+<li><strong>神经重建型（COMPASS + NuRec）</strong> → 差在真实楼宇复杂光照与镜头畸变，相机+LiDAR 录流直出 3DGS <code>.usdz</code>；</li>
+<li><strong>失败回流 RSI 飞轮型（S1 叠衣）</strong> → 差在上线后的长尾死角失败，重建失败拓扑放大 2000 难例定向补课。</li>
+</ul>
+<p>口诀：动力残差学脾气，表亲裂变破单房；神经重建抹光影，失败回流吃长尾。</p>
+</details>
+<h3 id="sp100-rialto-digital-cousins-3d">SP100 · RialTo / Digital Cousins 里，为什么单个真实场景的 3D 扫描适合做评测裁判，但训练必须生成“数字表亲”？</h3>
+<p>来源：<a href="lessons/33-case-study-real2sim2real.html">第 33 章 第三步</a> · 加入 2026-12-17 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>单个静态数字孪生只复刻了某一时刻的固定台面与摆放，直接拿来训练极易过拟合，真机桌子挪 3–5 cm 就掉点；用 Digital Cousins 裂变出几何/语义拓扑相似但尺寸、材质与摆放不同的几十个表亲场景，才能让策略同时保留真实结构先验又具备抗偏移泛化力。</p>
+<p>口诀：表亲裂变破单房。</p>
+</details>
+<h3 id="sp101-real2sim2real-3">SP101 · 落地 Real2Sim2Real 闭环最常踩哪 3 个坑？每轮迭代放行的硬门禁是什么？</h3>
+<p>来源：<a href="lessons/33-case-study-real2sim2real.html">第 33 章 第五步</a> · 加入 2026-12-17 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>三大坑：① 只做静态复刻不扩多样性（过拟合单工位）；② 残差模型采集真机轨迹过于单一（高速转向乱输出）；③ 缺少真机锚点校验陷入仿真自嗨。放行硬门禁：<strong>Pearson <span class="arithmatex">\(r \ge 0.85\)</span></strong>、<strong><span class="arithmatex">\(\text{MMRV} \le 0.08\)</span></strong>，且每轮<strong>真机增益保持率 <span class="arithmatex">\(\Delta\text{SR}_{\text{real}} / \Delta\text{SR}_{\text{sim}} \ge 40\%\)</span></strong>。</p>
+<p>口诀：每轮必验排序秤，保持四成才放行。</p>
+</details>
 <hr />
 <h2 id="_2">已掌握</h2>
 <p>（暂无）</p>

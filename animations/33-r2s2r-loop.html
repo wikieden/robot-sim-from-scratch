@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第 33 章 · Real2Sim2Real 四大闭环与迭代成功率跃升</title>
+<style>
+  :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --card:#f8fafc; --border:#e2e8f0; --blue:#2563eb; --purple:#7c3aed; --green:#16a34a; --orange:#ea580c; --teal:#0d9488; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:var(--fg); padding:16px; max-width:920px; margin:0 auto; }
+  h1 { font-size:18px; margin-bottom:4px; }
+  .sub { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:var(--card); padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13px; }
+  button { padding:5px 10px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:12.5px; }
+  button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  input[type=range] { flex:1; min-width:120px; }
+  canvas { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+  .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .m { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+  .m .k { font-size:11px; color:var(--muted); }
+  .m .v { font-size:15px; font-weight:700; margin-top:2px; }
+</style>
+</head>
+<body>
+<h1>Real2Sim2Real 四大闭环工作流对比（对比单向 Sim2Real 天花板）</h1>
+<div class="sub">切换 4 种主流范式，观察左侧 Real → Sim → Real 传递内容与右侧多轮迭代真机成功率曲线</div>
+<div class="controls">
+  <button id="btnPlay">播放 / 暂停</button>
+  <button class="mode active" data-m="0">1. ASAP 动力学残差</button>
+  <button class="mode" data-m="1">2. RialTo 数字表亲</button>
+  <button class="mode" data-m="2">3. NuRec 3DGS 重建</button>
+  <button class="mode" data-m="3">4. S1 失败回流 RSI</button>
+  <input id="slider" type="range" min="0" max="100" value="0">
+</div>
+<canvas id="cv" width="880" height="360"></canvas>
+<div class="metrics">
+  <div class="m"><div class="k">Real → Sim 搬回资产</div><div class="v" id="mR2S">真机关节轨迹残差</div></div>
+  <div class="m"><div class="k">单向 Sim2Real 瓶颈</div><div class="v" id="mOne" style="color:#dc2626">~58%（撞墙）</div></div>
+  <div class="m"><div class="k">3 轮 Real2Sim2Real 真机</div><div class="v" id="mLoop" style="color:#16a34a">89%（+31 pp）</div></div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const slider = document.getElementById('slider'), btnPlay = document.getElementById('btnPlay');
+const mR2S = document.getElementById('mR2S'), mOne = document.getElementById('mOne'), mLoop = document.getElementById('mLoop');
+const modeBtns = [...document.querySelectorAll('button.mode')];
+
+const MODES = [
+  { name:'ASAP 动力学残差', col:'#2563eb', r2s:'真机轨迹 → Delta Action', sim:'残差在环 RL 微调', s2r:'高动态全身稳定落地', oneWay:[48,54,57,58], loop:[48,72,84,90] },
+  { name:'RialTo 数字表亲', col:'#ea580c', r2s:'手机扫厨房 + 铰链标注', sim:'裂变几十个表亲场景', s2r:'跨台面/偏移鲁棒抓取', oneWay:[35,44,49,51], loop:[35,64,79,86] },
+  { name:'NuRec 3DGS 重建', col:'#0d9488', r2s:'相机+LiDAR → .usdz', sim:'Isaac Lab 千并发导航', s2r:'真实楼宇零域差避障', oneWay:[52,60,63,64], loop:[52,78,88,93] },
+  { name:'S1 失败回流 RSI', col:'#7c3aed', r2s:'失败揉团 RGB-D 拓扑', sim:'2000 难例 + Cosmos', s2r:'保持率 ≥40% 持续提点', oneWay:[55,63,66,68], loop:[55,75,85,92] },
+];
+
+let mIdx = 0, t = 0, playing = true;
+modeBtns.forEach(b => b.onclick = () => {
+  mIdx = Number(b.dataset.m);
+  modeBtns.forEach((x,i) => x.classList.toggle('active', i === mIdx));
+  draw();
+});
+btnPlay.onclick = () => { playing = !playing; };
+slider.oninput = () => { playing = false; t = Number(slider.value)/100; draw(); };
+
+function draw() {
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const M = MODES[mIdx];
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText(`左：${M.name} · Real → Sim → Real 闭环`, 24, 28);
+  ctx.fillText('右：多轮迭代真机成功率（Real2Sim2Real vs 单向）', 478, 28);
+  ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(455, 16); ctx.lineTo(455, 344); ctx.stroke();
+
+  // Left: Triangle / Loop of Real -> Sim -> Policy -> Real
+  const nodes = [
+    { x:230, y:92,  t:'Real 真机', sub:M.r2s, col:'#16a34a' },
+    { x:115, y:268, t:'Sim 校准仿真', sub:M.sim, col:M.col },
+    { x:345, y:268, t:'Deploy 回真机', sub:M.s2r, col:'#ea580c' },
+  ];
+  // Draw connecting circle/arrows
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(nodes[0].x - 30, nodes[0].y + 34); ctx.lineTo(nodes[1].x + 20, nodes[1].y - 34);
+  ctx.moveTo(nodes[1].x + 76, nodes[1].y); ctx.lineTo(nodes[2].x - 76, nodes[2].y);
+  ctx.moveTo(nodes[2].x - 20, nodes[2].y - 34); ctx.lineTo(nodes[0].x + 30, nodes[0].y + 34);
+  ctx.stroke();
+
+  // Moving token along the 3 edges based on t
+  const seg = Math.floor(t * 3) % 3, frac = (t * 3) % 1;
+  const a = nodes[seg], b = nodes[(seg + 1) % 3];
+  const px = a.x + (b.x - a.x) * frac, py = a.y + (b.y - a.y) * frac;
+  ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+  ctx.fillStyle = M.col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Draw node boxes
+  nodes.forEach((n, idx) => {
+    const active = (seg === idx);
+    ctx.fillStyle = active ? '#eff6ff' : '#ffffff';
+    ctx.strokeStyle = n.col; ctx.lineWidth = active ? 3 : 1.8;
+    ctx.fillRect(n.x - 84, n.y - 34, 168, 68); ctx.strokeRect(n.x - 84, n.y - 34, 168, 68);
+    ctx.fillStyle = n.col; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(n.t, n.x, n.y - 8);
+    ctx.fillStyle = '#334155'; ctx.font = '11.5px sans-serif';
+    ctx.fillText(n.sub, n.x, n.y + 15);
+  });
+  ctx.textAlign = 'left';
+
+  // Right: Multi-round SR chart
+  const gx = 505, gy = 58, gw = 340, gh = 240;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+  for (let pct = 20; pct <= 100; pct += 20) {
+    const y = gy + gh - (pct / 100) * gh;
+    ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.fillText(`${pct}%`, gx - 32, y + 4);
+  }
+  const rounds = ['R0 初版', 'R1 校准', 'R2 放大', 'R3 闭环'];
+  rounds.forEach((lb, i) => {
+    const x = gx + (i / 3) * gw;
+    ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(lb, x, gy + gh + 18);
+  });
+  ctx.textAlign = 'left';
+
+  function plotCurve(arr, col, dashed) {
+    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.setLineDash(dashed ? [6, 4] : []);
+    ctx.beginPath();
+    arr.forEach((v, i) => {
+      const x = gx + (i / 3) * gw, y = gy + gh - (v / 100) * gh;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+    arr.forEach((v, i) => {
+      const x = gx + (i / 3) * gw, y = gy + gh - (v / 100) * gh;
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    });
+  }
+  plotCurve(M.oneWay, '#dc2626', true);
+  plotCurve(M.loop, M.col, false);
+
+  ctx.fillStyle = M.col; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`Real2Sim2Real: ${M.loop[3]}%`, gx + gw - 145, gy + gh - (M.loop[3]/100)*gh - 10);
+  ctx.fillStyle = '#dc2626'; ctx.font = '12px sans-serif';
+  ctx.fillText(`单向 Sim2Real: ${M.oneWay[3]}%`, gx + gw - 145, gy + gh - (M.oneWay[3]/100)*gh + 18);
+
+  slider.value = Math.round(t * 100);
+  mR2S.textContent = M.r2s;
+  mOne.textContent = `${M.oneWay[3]}%（撞墙）`;
+  mLoop.textContent = `${M.loop[3]}%（+${M.loop[3] - M.oneWay[3]} pp）`;
+}
+
+const qs = new URLSearchParams(location.search);
+if (qs.has('capture')) {
+  playing = false;
+  const f = Number(qs.get('frame') || 0), total = Number(qs.get('total') || 24);
+  mIdx = Math.floor((f / total) * 4) % 4;
+  modeBtns.forEach((x,i) => x.classList.toggle('active', i === mIdx));
+  t = ((f % 6) / 5);
+  draw();
+} else {
+  function loop() { if (playing) { t = (t + 0.008) % 1; draw(); } requestAnimationFrame(loop); }
+  draw(); requestAnimationFrame(loop);
+}
+</script>
+<a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body>
+</html>

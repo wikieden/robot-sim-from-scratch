@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="490" viewBox="0 0 1220 490">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">Real2Sim2Real 四大闭环工作流：按痛点选范式（ASAP / RialTo / NuRec / 失败回流 RSI）</text>
+<text x="16.0" y="480.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">共同骨架：真机采集低成本锚点（Real → Sim）→ 仿真放大 100–1000×（Sim）→ 裁判与保持率门禁回流真机（Sim → Real）</text>
+<rect x="40.0" y="84.0" width="270.0" height="305.0" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" opacity="1"/>
+<rect x="40.0" y="84.0" width="270.0" height="38.0" rx="8" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="40.0" y="112.0" width="270.0" height="10.0" rx="8" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="175.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1. 动力学残差型（ASAP）</text>
+<text x="54.0" y="144.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#2563eb" text-anchor="start" font-weight="bold">Real → Sim 搬回</text>
+<text x="54.0" y="164.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">真机关节轨迹</text>
+<text x="54.0" y="182.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">训 Delta Action Model</text>
+<line x1="54.0" y1="206.0" x2="296.0" y2="206.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="54.0" y="226.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#0f172a" text-anchor="start" font-weight="bold">Sim 阶段放大</text>
+<text x="54.0" y="246.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">残差在环 RL 微调</text>
+<text x="54.0" y="264.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">高动态全身动作</text>
+<rect x="54.0" y="304.0" width="242.0" height="68.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="175.0" y="330.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">适用：人形高动态运控</text>
+<text x="175.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">非线性电机与背隙</text>
+<rect x="330.0" y="84.0" width="270.0" height="305.0" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="1.8" opacity="1"/>
+<rect x="330.0" y="84.0" width="270.0" height="38.0" rx="8" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="330.0" y="112.0" width="270.0" height="10.0" rx="8" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="465.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">2. 场景+表亲型（RialTo）</text>
+<text x="344.0" y="144.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#ea580c" text-anchor="start" font-weight="bold">Real → Sim 搬回</text>
+<text x="344.0" y="164.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">手机扫厨房 1–2 分钟</text>
+<text x="344.0" y="182.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">建网格 + 标铰链关节</text>
+<line x1="344.0" y1="206.0" x2="586.0" y2="206.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="344.0" y="226.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#0f172a" text-anchor="start" font-weight="bold">Sim 阶段放大</text>
+<text x="344.0" y="246.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">Digital Cousins 裂变</text>
+<text x="344.0" y="264.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">几十个表亲场景跑 RL</text>
+<rect x="344.0" y="304.0" width="242.0" height="68.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="465.0" y="330.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">适用：厨房/桌面操作</text>
+<text x="465.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">抽屉/柜门多物泛化</text>
+<rect x="620.0" y="84.0" width="270.0" height="305.0" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" opacity="1"/>
+<rect x="620.0" y="84.0" width="270.0" height="38.0" rx="8" fill="#0d9488" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="620.0" y="112.0" width="270.0" height="10.0" rx="8" fill="#0d9488" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="755.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">3. 神经重建型（NuRec）</text>
+<text x="634.0" y="144.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#0d9488" text-anchor="start" font-weight="bold">Real → Sim 搬回</text>
+<text x="634.0" y="164.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">相机 + LiDAR 录流</text>
+<text x="634.0" y="182.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">3DGUT 直出 .usdz</text>
+<line x1="634.0" y1="206.0" x2="876.0" y2="206.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="634.0" y="226.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#0f172a" text-anchor="start" font-weight="bold">Sim 阶段放大</text>
+<text x="634.0" y="246.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">Isaac Lab 千并发</text>
+<text x="634.0" y="264.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">照片级真实光影训练</text>
+<rect x="634.0" y="304.0" width="242.0" height="68.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="755.0" y="330.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">适用：仓库/楼宇导航</text>
+<text x="755.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">复杂反光与镜头畸变</text>
+<rect x="910.0" y="84.0" width="270.0" height="305.0" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" opacity="1"/>
+<rect x="910.0" y="84.0" width="270.0" height="38.0" rx="8" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="910.0" y="112.0" width="270.0" height="10.0" rx="8" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="1"/>
+<text x="1045.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">4. 失败回流型（S1 RSI）</text>
+<text x="924.0" y="144.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#7c3aed" text-anchor="start" font-weight="bold">Real → Sim 搬回</text>
+<text x="924.0" y="164.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">真机高频失败帧</text>
+<text x="924.0" y="182.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">重建揉团/死角拓扑</text>
+<line x1="924.0" y1="206.0" x2="1166.0" y2="206.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="924.0" y="226.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.8" fill="#0f172a" text-anchor="start" font-weight="bold">Sim 阶段放大</text>
+<text x="924.0" y="246.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">裂变 2000 难例初态</text>
+<text x="924.0" y="264.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.2" fill="#334155" text-anchor="start" font-weight="normal">+ Cosmos 外观迁移</text>
+<rect x="924.0" y="304.0" width="242.0" height="68.0" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" opacity="1"/>
+<text x="1045.0" y="330.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">适用：柔体叠衣上线后</text>
+<text x="1045.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#334155" text-anchor="middle" font-weight="normal">持续吃掉长尾失败</text>
+<rect x="40.0" y="412.0" width="1140.0" height="48.0" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="610.0" y="441.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="middle" font-weight="bold">所有 Real2Sim2Real 闭环共同放行门禁：真机锚点排序 Pearson r ≥ 0.85 · MMRV ≤ 0.08 · 每轮真机增益保持率 ≥ 40%</text>
+</svg>
