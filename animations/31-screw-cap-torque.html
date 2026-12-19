@@ -1,8 +1,24 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/animations/31-screw-cap-torque.html">
+<head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real：《机器人仿真：从基本算法到应用》第 31 章 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/animations/31-screw-cap-torque.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real：《机器人仿真：从基本算法到应用》第 31 章 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/animations/31-screw-cap-torque.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real：《机器人仿真：从基本算法到应用》第 31 章 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real","url":"https://wikieden.github.io/robot-sim-from-scratch/animations/31-screw-cap-torque.html","description":"第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real：《机器人仿真：从基本算法到应用》第 31 章 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/robot-sim-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real"}]}]}</script>
 <meta charset="UTF-8">
-<title>第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖</title>
+<title>第 31 章 · 精密装配阻抗柔顺入孔与 condim=4 拧瓶盖 · 综合案例（condim=4 / CoACD / 阻抗力控）：刚性精密装配与拧瓶盖的 Sim-to-Real · 机器人仿真：从基本算法到应用</title>
 <style>
   :root { --bg:#fff; --fg:#0f172a; --muted:#64748b; --card:#f8fafc; --border:#e2e8f0; --blue:#2563eb; --red:#dc2626; --green:#16a34a; --orange:#ea580c; }
   * { box-sizing:border-box; margin:0; padding:0; }

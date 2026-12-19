@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/animations/26-rsi-loop.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第 26 章 · RSI 仿真增益保持率</title><link rel="stylesheet" href="anim.css"></head>
+<html lang="zh"><head><meta name="description" content="第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率：《机器人仿真：从基本算法到应用》第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/animations/26-rsi-loop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率 · 机器人仿真：从基本算法到应用">
+<meta property="og:description" content="第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率：《机器人仿真：从基本算法到应用》第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/animations/26-rsi-loop.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
+<meta name="twitter:title" content="第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率 · 机器人仿真：从基本算法到应用">
+<meta name="twitter:description" content="第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率：《机器人仿真：从基本算法到应用》第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率","url":"https://wikieden.github.io/robot-sim-from-scratch/animations/26-rsi-loop.html","description":"第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率：《机器人仿真：从基本算法到应用》第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/robot-sim-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 26 章 · RSI 仿真增益保持率 · RSI 里的仿真：自动出题、自练筛选与增益保持率 · 机器人仿真：从基本算法到应用</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
 <h1>第 26 章 · RSI 闭环：未校准自嗨 vs 校准后真机同步涨</h1>
 <p class="sub">配套讲义：<a href="../lessons/26-rsi-simulation.html">第 26 章 · RSI 里的仿真：自动出题、自练筛选与增益保持率</a>。对比未校准仿真（保持率 29.9%）与校准后仿真（保持率 85.7%）。</p>
