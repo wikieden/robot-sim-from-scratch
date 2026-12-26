@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT） · 机器人仿真：从基本算法到应用</title>
-<meta name="description" content="把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？">
+<meta name="description" content="把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？手里只有 3DGS 扫描，怎么把里面的物体变成能抓的？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？">
 <link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="wikieden">
 <meta property="og:title" content="第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT） · 机器人仿真：从基本算法到应用">
-<meta property="og:description" content="把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？">
+<meta property="og:description" content="把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？手里只有 3DGS 扫描，怎么把里面的物体变成能抓的？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？">
 <meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
 <meta name="twitter:title" content="第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT） · 机器人仿真：从基本算法到应用">
-<meta name="twitter:description" content="把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html#article","headline":"第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT）","url":"https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html","description":"把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？","inLanguage":"zh-CN","image":"https://wikieden.github.io/robot-sim-from-scratch/og.png","dateModified":"2026-12-15","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"mainEntityOfPage":"https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT）"}]}]}</script>
+<meta name="twitter:description" content="把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？手里只有 3DGS 扫描，怎么把里面的物体变成能抓的？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html#article","headline":"第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT）","url":"https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html","description":"把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？手里只有 3DGS 扫描，怎么把里面的物体变成能抓的？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？","inLanguage":"zh-CN","image":"https://wikieden.github.io/robot-sim-from-scratch/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"mainEntityOfPage":"https://wikieden.github.io/robot-sim-from-scratch/lessons/24-real2sim-scene.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"第 24 章 · real2sim（二）：场景重建与数字孪生（3DGS / DT）"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -136,13 +136,13 @@ cd robot-sim-from-scratch/code/notebooks
 pip install jupyterlab torch numpy
 jupyter lab ch24_real2sim_scene.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
 <blockquote>
-<p>本章回答：把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？<br />
+<p>本章回答：把真实场景和物体搬进仿真有哪三条主流技术范式（3DGS 外观替换、视频→可编辑物理 USD、Agent 编排多物理）？静态孪生和动态孪生差在哪？手里只有 3DGS 扫描，怎么把里面的物体变成能抓的？重建出来的场景怎么验收（3D IoU、位姿对齐），它适合用来训练还是评测？<br />
 讲解日期：2026-12-15 · 上一章：<a href="../lessons/23-real2sim-sysid.html">第 23 章 real2sim（一）：系统辨识</a> · 下一章：<a href="../lessons/25-eval-credibility.html">第 25 章 仿真评测可信度</a><br />
-对应原文：<code>text/papers/rialto-real2sim2real-2403.03949.txt</code>、<code>real-is-sim-2504.03597.txt</code>、<code>polaris-real2sim-eval-2512.16881.txt</code>；<code>docs/isaaclab/docs/source/policy_deployment/03_compass_with_NuRec.rst</code>；9 个 real2sim 开源项目 README（SOURCES.md 第三点五节）。<br />
+对应原文：<code>text/papers/rialto-real2sim2real-2403.03949.txt</code>、<code>real-is-sim-2504.03597.txt</code>、<code>polaris-real2sim-eval-2512.16881.txt</code>；<code>docs/isaaclab/docs/source/policy_deployment/03_compass_with_NuRec.rst</code>；10 个 real2sim 开源项目 README（SOURCES.md 第三点五节）。<br />
 用到前面哪几章的算法：第 4 章（碰撞体）、第 5 章（接触）、第 10 章（渲染与视觉差距）、第 16 章（生成资产）。<br />
-本章缩写：3DGS = 3D Gaussian Splatting（三维 / 高斯 / 泼溅）；IoU = Intersection over Union（交集 / 比 / 并集）；NuRec = NVIDIA Neural Reconstruction（神经重建）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+本章缩写：3DGS = 3D Gaussian Splatting（三维 / 高斯 / 泼溅）；IoU = Intersection over Union（交集 / 比 / 并集）；NuRec = NVIDIA Neural Reconstruction（神经重建）；CoACD = Collision-Aware Convex Decomposition（顾及碰撞的 / 凸 / 分解）；PBR = Physically Based Rendering（基于物理的 / 渲染）；MJCF = MuJoCo 的模型格式；USD = Universal Scene Description（通用 / 场景 / 描述）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
 </blockquote>
-<p>本章分 3 小步讲：</p>
+<p>本章分 4 小步讲：</p>
 <table>
 <thead>
 <tr>
@@ -163,11 +163,15 @@ jupyter lab ch24_real2sim_scene.ipynb</code></pre><p>也可以下载后直接用
 <td>3</td>
 <td>重建精度量化验收（3D IoU）与 Isaac Lab NuRec 场景代码</td>
 </tr>
+<tr>
+<td>4</td>
+<td>从 3DGS 拆出能抓的物体和干净背景（Scene2Sim），以及"通过检查"到底说明什么</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_1">讲解</h2>
 <h3 id="real2sim-2026-12-15">第一步：real2sim 开源工作流的三类技术范式（2026-12-15）</h3>
-<p><strong>类比：装修复刻一间真客厅的三套办法。</strong> 把仓库归档的 9 个最新 real2sim 开源项目按底层范式归成三派，一眼看清差异：</p>
+<p><strong>类比：装修复刻一间真客厅的三套办法。</strong> 把仓库归档的 10 个最新 real2sim 开源项目按底层范式归成三派，一眼看清差异：</p>
 <table>
 <thead>
 <tr>
@@ -187,7 +191,7 @@ jupyter lab ch24_real2sim_scene.ipynb</code></pre><p>也可以下载后直接用
 <tr>
 <td><strong>② 视频 → 可编辑物理 USD 资产型</strong></td>
 <td>拍一段真实视频 → 分割物体 → 生成可碰撞网格与铰接关节 → 按录像调物理参数 → 导出 OpenUSD</td>
-<td><strong>NVIDIA SimFoundry</strong>（1 小时视频→USD + "数字表亲"增广）、<strong>Real2Sim-Anything</strong>（视频→OpenUSD + Newton 调物理）、<strong>Scalable Real2Sim</strong>（抓放辨识，Drake）</td>
+<td><strong>NVIDIA SimFoundry</strong>（1 小时视频→USD + "数字表亲"增广）、<strong>Real2Sim-Anything</strong>（视频→OpenUSD + Newton 调物理）、<strong>Scalable Real2Sim</strong>（抓放辨识，Drake）、<strong>Scene2Sim</strong>（3DGS / 照片 / 视频→USD + MJCF，第四步）</td>
 <td><strong>既能评测又能增广训练</strong>：几何和物理都可编辑</td>
 </tr>
 <tr>
@@ -227,6 +231,52 @@ scene_usd = sim_utils.UsdFileCfg(
 # 渲染走 3DGS 逼真画面，物理碰撞走底层简化网格——视觉与物理各司其职
 </code></pre>
 <p><strong>一句话</strong>：3DGS 负责把画面画得像真工位，底层简化网格负责稳稳算碰撞，这是目前 real2sim 落地最快的一条路。</p>
+<h3 id="3dgs-scene2sim2026-12-26">第四步：从 3DGS 拆出能抓的物体（Scene2Sim，2026-12-26）</h3>
+<p><strong>类比：把合影抠成人像和空背景。</strong> 3DGS 扫描像一张立体合影：杯子、桌子、墙混在一起，都是一团团彩色高斯球，没有"这是杯子"的边界，也没有表面可以碰。要让机器人去抓杯子，得先把它抠出来，补上外壳，再把背景里杯子的残影擦掉。</p>
+<p>范式 ① 只要画面，范式 ② 要能动的物体。Scene2Sim 走的是中间这一步：<strong>输入 3DGS，输出范式 ② 的资产</strong>。它也接受照片、深度图、视频和户型图。</p>
+<p><img alt="把 3DGS 拆成前景物体和干净背景，再导出和验收" src="../figures/24-gs-split.png" /></p>
+<p><em>图 24-2 · 拆分流水线：找到支撑面 → 前景变成带碰撞体的网格，背景剔掉前景 → 导出 USD 和 MJCF → 验收 → 再扩增数字表亲。</em></p>
+<p>关键三处，都用到前面的算法：</p>
+<ol>
+<li><strong>找支撑面</strong>：先拟合出桌面、把它摆平，桌面以上的点团才算物体；</li>
+<li><strong>碰撞体</strong>：近似凸的物体用一个凸包，碗、杯柄这类凹的用 CoACD 拆成多个凸包（第 4 章）。只用一个凸包，碗口会被"封死"，东西放不进去；</li>
+<li><strong>背景去重影</strong>：不剔掉前景的高斯，杯子被拿走后，画面上原地还留着一个杯子。</li>
+</ol>
+<p><strong>场景代码</strong>（README 里的命令，本书没有实跑）：</p>
+<pre><code class="language-bash">scene2sim from-3dgs --input capture.ply --out runs/twin --background-mode hybrid_gs   # 拆成物体 + 纯背景 3DGS
+scene2sim sim-verify runs/twin --out runs/verify.json      # 查穿模、悬空；装了 MuJoCo 就再做重力沉降
+scene2sim cousins --base runs/twin --out runs/cousins --count 10 --seed 20261201      # 验收过了再扩增
+</code></pre>
+<p><strong>沉降检查怎么看</strong>：场景导进 MuJoCo，什么都不碰，放一会儿，量物体挪了多远。项目自报的 5 个公开扫描里（没有复现），拆一个场景要 4.5–12.3 秒，物体最多挪 2.70 mm。挪得多，说明有穿模或悬空，一开始就被弹开或掉下去（第 6 章）。</p>
+<p><strong>通过检查说明什么、不说明什么</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>说明</th>
+<th>不说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静态检查、沉降检查</td>
+<td>几何摆得稳，不会一开局就乱飞</td>
+<td>质量、摩擦是对的</td>
+</tr>
+<tr>
+<td>渲染和原图接近</td>
+<td>外观像</td>
+<td>尺寸对、背面对</td>
+</tr>
+<tr>
+<td>5 个扫描全部通过</td>
+<td>流水线能跑完</td>
+<td>机器人在里面抓得起来</td>
+</tr>
+</tbody>
+</table>
+<p>项目自己写得很清楚：自动估的质量和摩擦标为"假设值"，静态检查通过不等于真机操作成功；那 5 个扫描也没有标定真实尺度，是手动给的缩放系数。所以拿来做抓取之前，还要补两件事：用一个已知尺寸的物体<strong>定尺度</strong>，再按第 23 章<strong>辨识质量和摩擦</strong>。</p>
+<p><strong>一句话</strong>：3DGS 给外观，拆分给几何，辨识给物理，三样齐了才是能训练的场景；"放得稳"只是第一关。</p>
 <h3 id="3d-iou">动画演示：重建偏移对 3D IoU 与抓取成功率的影响</h3>
 <p><img alt="real2sim 3D IoU 对齐动画" src="../animations/24-real2sim-iou.gif" /></p>
 <p>可交互版：<a href="../animations/24-real2sim-iou.html">animations/24-real2sim-iou.html</a>（拖动重建偏移厘米数，实时看蓝色重建框与绿色真实框交叠区缩小、3D IoU 跌破 <code>0.70</code> 红线）</p>
@@ -246,14 +296,19 @@ scene_usd = sim_utils.UsdFileCfg(
 <blockquote>
 <p>作答：（待作答）</p>
 </blockquote>
+<p><strong>题 4</strong>（第四步 · 验收）：一个 3DGS 拆出来的马克杯通过了穿模和沉降检查，策略在仿真里抓它的成功率是 95%，上真机却总是滑脱。你先怀疑哪一类参数？沉降检查为什么没发现？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
 <h2 id="_3">口诀</h2>
 <blockquote>
 <p>真实搬仿三范式：高斯换皮、视频出 USD、代理多物理；<br />
 单景建好当裁判，要进训练扩表亲；<br />
-视觉走高斯，碰撞走简网，中心误差控毫米。</p>
+视觉走高斯，碰撞走简网，中心误差控毫米；<br />
+高斯先拆物和景，放得稳不等于物理真。</p>
 </blockquote>
 <h2 id="_4">本章复习卡片</h2>
-<p>SP72、SP73、SP74（必须记住的 real2sim 三范式与数字表亲边界，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<p>SP72、SP73、SP74、SP104（必须记住的 real2sim 三范式、数字表亲边界与验收检查的边界，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
 <h2 id="_5">附录 · 延伸阅读</h2>
 <blockquote>
 <p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
@@ -270,7 +325,7 @@ scene_usd = sim_utils.UsdFileCfg(
 <tbody>
 <tr>
 <td>★ SOURCES.md 第三点五节</td>
-<td>9 个 real2sim 开源项目对比表</td>
+<td>10 个 real2sim 开源项目对比表</td>
 <td>随时按需挑具体开源仓</td>
 </tr>
 <tr>

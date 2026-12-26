@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">共享意图算子：训练和部署问的是同一个问题</text>
+<text x="16.0" y="420.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">z = 画面编码成的状态向量；两种意图走同一个预测器、同一套参数，所以部署时不用再搜索动作</text>
+<rect x="40.0" y="95.0" width="320.0" height="90.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="200.0" y="127.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">训练 · 局部意图</text>
+<text x="200.0" y="144.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">m = z(t+1) − z(t)</text>
+<text x="200.0" y="160.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">录像里下一刻真的变了多少</text>
+<rect x="40.0" y="255.0" width="320.0" height="90.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="200.0" y="287.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">训练 + 部署 · 目标意图</text>
+<text x="200.0" y="304.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">m = z(目标) − z(t)</text>
+<text x="200.0" y="320.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">离目标画面还差多少</text>
+<rect x="480.0" y="155.0" width="290.0" height="130.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="625.0" y="208.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">同一个预测器</text>
+<text x="625.0" y="226.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">输入：状态、意图、</text>
+<text x="625.0" y="242.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">状态 × 意图、上一步动作</text>
+<rect x="890.0" y="175.0" width="270.0" height="90.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="1025.0" y="215.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">直接读出动作</text>
+<text x="1025.0" y="232.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">一次前向，不搜索</text>
+<rect x="480.0" y="325.0" width="680.0" height="60.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="5 4" opacity="1"/>
+<text x="820.0" y="350.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">对照（另一种模型）：前向世界模型</text>
+<text x="820.0" y="367.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">采样很多候选动作 → 逐个想象后果 → 挑最好的，所以慢</text>
+<line x1="360.0" y1="170.1" x2="480.0" y2="192.7" stroke="#6b7280" stroke-width="2"/>
+<polygon points="480.0,192.7 471.4,195.4 473.0,187.1" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="360.0" y1="269.9" x2="480.0" y2="247.3" stroke="#6b7280" stroke-width="2"/>
+<polygon points="480.0,247.3 473.0,252.9 471.4,244.6" fill="#6b7280" stroke="#6b7280" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="770.0" y1="220.0" x2="890.0" y2="220.0" stroke="#16a34a" stroke-width="2.2"/>
+<polygon points="890.0,220.0 882.1,224.2 882.1,215.8" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

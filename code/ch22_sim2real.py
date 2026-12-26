@@ -5,6 +5,7 @@
 
 扫不同的域随机化宽度（0% / ±20% / ±50% / ±85% 质量与延迟），
 展示"不随机上真机崩、随机太宽策略变保守性能暴跌"的倒 U 型曲线。
+第四步：共享意图算子的玩具例子，以及"连续 n 次全成功"能保证多高的成功率。
 """
 
 import numpy as np
@@ -51,6 +52,18 @@ def sweep_dr_width() -> list[dict[str, float]]:
     return results
 
 
+def toy_action(z: np.ndarray, target: np.ndarray, max_step: float = 0.1) -> np.ndarray:
+    """玩具意图算子：输入"想要的变化"target − z，输出限幅后的动作。局部意图和目标意图共用它。"""
+    return np.clip(target - z, -max_step, max_step)
+
+
+def all_success_lower_bound(n: int, confidence: float = 0.95) -> float:
+    """连续 n 次全部成功时，成功率的单侧置信下界：解 p^n = 1 − confidence。"""
+    if n < 1:
+        raise ValueError("n 至少为 1")
+    return float((1.0 - confidence) ** (1.0 / n))
+
+
 def main() -> None:
     print("\n第一步：扫域随机化宽度（0% → ±85%），看标称性能 vs 真实分布成功率")
     for r in sweep_dr_width():
@@ -58,6 +71,15 @@ def main() -> None:
             f"  DR=±{r['dr_width']*100:2.0f}% → 选中 (kp={r['best_kp']:4.1f}, kd={r['best_kd']:4.1f})  "
             f"标称分={r['nominal_score']:.3f}  真实成功率={r['real_sr']*100:5.1f}%  真实分={r['real_score']:.3f}"
         )
+
+    print("\n第四步：同一个意图算子，两种意图给出同一个动作（数字是编的）")
+    z, z_next, z_goal = np.array([0.2, 0.1]), np.array([0.3, 0.1]), np.array([0.9, 0.1])
+    print(f"  局部意图 {np.round(z_next - z, 3)} → 动作 {np.round(toy_action(z, z_next), 3)}")
+    print(f"  目标意图 {np.round(z_goal - z, 3)} → 动作 {np.round(toy_action(z, z_goal), 3)}")
+
+    print("\n第四步：视频里连续 n 次全成功，成功率至少有多高（单侧 95%）")
+    for n in (5, 20, 100):
+        print(f"  {n:3d} / {n:3d} → ≥ {all_success_lower_bound(n) * 100:.1f}%")
 
 
 if __name__ == "__main__":

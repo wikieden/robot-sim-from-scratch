@@ -1035,6 +1035,33 @@ details{border-radius:4px}
 <p>三大坑：① 只做静态复刻不扩多样性（过拟合单工位）；② 残差模型采集真机轨迹过于单一（高速转向乱输出）；③ 缺少真机锚点校验陷入仿真自嗨。放行硬门禁：<strong>Pearson <span class="arithmatex">\(r \ge 0.85\)</span></strong>、<strong><span class="arithmatex">\(\text{MMRV} \le 0.08\)</span></strong>，且每轮<strong>真机增益保持率 <span class="arithmatex">\(\Delta\text{SR}_{\text{real}} / \Delta\text{SR}_{\text{sim}} \ge 40\%\)</span></strong>。</p>
 <p>口诀：每轮必验排序秤，保持四成才放行。</p>
 </details>
+<h3 id="sp102-20">SP102 · 看到"纯仿真训练、零样本上真机"的演示，先问哪五问？视频里连续 20 次全成功，成功率至少多高？</h3>
+<p>来源：<a href="lessons/22-sim2real.html">第 22 章 第四步</a> · 加入 2026-12-26 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>五问：<strong>分母</strong>（试几次成几次）、<strong>判据</strong>（什么叫成功）、<strong>变化</strong>（物体、光照、摆放换过没有）、<strong>来源</strong>（仿真轨迹和随机化怎么来的）、<strong>复现</strong>（代码权重公开没有）。</p>
+<p>连续 20 次全成功：单侧 95% 下界 <code>0.05^(1/20) = 86.1%</code>，不是 100%；而且要求试验独立、没有挑片段。</p>
+<p>口诀：演示好看先问五：分母、判据、变化、来源、复现。</p>
+</details>
+<h3 id="sp103-intact">SP103 · INTACT 的"局部意图"和"目标意图"各是什么？为什么部署时不用搜索动作？</h3>
+<p>来源：<a href="lessons/22-sim2real.html">第 22 章 第四步</a> · 加入 2026-12-26 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>局部意图 <code>m_local = z_{t+1} − z_t</code>：录像里下一刻真的变了多少；</li>
+<li>目标意图 <code>m_goal = z_g − z_t</code>：离目标画面还差多少。</li>
+</ul>
+<p>两种意图走<strong>同一个预测器、同一套参数</strong>，都用同一个示范动作监督。训练时练的就是部署时要答的题，所以一次前向直接读出动作；前向世界模型只会答"做这个动作会怎样"，部署时才要采样搜索。</p>
+<p>口诀：远近两种意图，共用一个算子。</p>
+</details>
+<h3 id="sp104-3dgs">SP104 · 从 3DGS 拆出来的场景通过了穿模和重力沉降检查，说明什么、不说明什么？还要补哪两件事？</h3>
+<p>来源：<a href="lessons/24-real2sim-scene.html">第 24 章 第四步</a> · 加入 2026-12-26 · 复习记录：</p>
+<details>
+<summary>答案</summary>
+<p>说明几何摆得稳，不会一开局就弹飞或掉落；<strong>不说明</strong>质量、摩擦和真实尺度是对的，也不说明机器人抓得起来。</p>
+<p>还要补：用已知尺寸的物体<strong>定尺度</strong>；按第 23 章<strong>辨识质量和摩擦</strong>。</p>
+<p>口诀：放得稳不等于物理真。</p>
+</details>
 <hr />
 <h2 id="_2">已掌握</h2>
 <p>（暂无）</p>

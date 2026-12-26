@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断</title>
-<meta name="description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？">
+<meta name="description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
 <link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="wikieden">
 <meta property="og:title" content="第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断 · 机器人仿真：从基本算法到应用">
-<meta property="og:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？">
+<meta property="og:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
 <meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
 <meta name="twitter:title" content="第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断 · 机器人仿真：从基本算法到应用">
-<meta name="twitter:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html#article","headline":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断","url":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html","description":"在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？","inLanguage":"zh-CN","image":"https://wikieden.github.io/robot-sim-from-scratch/og.png","dateModified":"2026-12-15","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"mainEntityOfPage":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断"}]}]}</script>
+<meta name="twitter:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html#article","headline":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断","url":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html","description":"在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到\"纯仿真训练、零样本上真机\"的演示，怎么判断它证明了多少？","inLanguage":"zh-CN","image":"https://wikieden.github.io/robot-sim-from-scratch/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"mainEntityOfPage":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -136,13 +136,13 @@ cd robot-sim-from-scratch/code/notebooks
 pip install jupyterlab torch numpy
 jupyter lab ch22_sim2real.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
 <blockquote>
-<p>本章回答：在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？<br />
+<p>本章回答：在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到"纯仿真训练、零样本上真机"的演示，怎么判断它证明了多少？<br />
 讲解日期：2026-12-15 · 上一章：<a href="../lessons/21-sim2sim.html">第 21 章 sim2sim</a> · 下一章：<a href="../lessons/23-real2sim-sysid.html">第 23 章 real2sim（一）：系统辨识</a><br />
-对应原文：<code>text/papers/domain-randomization-tobin-1703.06907.txt</code>、<code>dynamics-randomization-peng-1710.06537.txt</code>、<code>rubiks-cube-adr-1910.07113.txt</code> §5 ADR、<code>dreureka-2406.01967.txt</code>；<code>docs/isaaclab/docs/source/concepts/actuators.rst</code> 随机化钩子 L993。<br />
+对应原文：<code>text/papers/domain-randomization-tobin-1703.06907.txt</code>、<code>dynamics-randomization-peng-1710.06537.txt</code>、<code>rubiks-cube-adr-1910.07113.txt</code> §5 ADR、<code>dreureka-2406.01967.txt</code>；<code>docs/isaaclab/docs/source/concepts/actuators.rst</code> 随机化钩子 L993；第四步：<code>docs/intact/intact-zero/project-page.txt</code>、<code>text/papers/intact-2607.26056.txt</code> L100、<code>docs/intact/intact-jepa/README.md</code>、<code>docs/intact/sadl/README.md</code>。<br />
 用到前面哪几章的算法：第 5 章（摩擦）、第 9 章（延迟与力矩）、第 10 章（视觉与传感器噪声）。<br />
-本章缩写：DR = Domain Randomization（域 / 随机化）；ADR = Automatic Domain Randomization（自动 / 域 / 随机化）；LLM = Large Language Model（大 / 语言 / 模型）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
+本章缩写：DR = Domain Randomization（域 / 随机化）；ADR = Automatic Domain Randomization（自动 / 域 / 随机化）；LLM = Large Language Model（大 / 语言 / 模型）；JEPA = Joint-Embedding Predictive Architecture（联合 / 嵌入 / 预测 / 架构：在特征空间里预测，不画像素）；INTACT = INtent-To-ACTion（意图 / 到 / 动作）；SADL = Supply And Demand Loss（供给 / 与需求 / 损失）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a>。</p>
 </blockquote>
-<p>本章分 3 小步讲：</p>
+<p>本章分 4 小步讲：</p>
 <table>
 <thead>
 <tr>
@@ -162,6 +162,10 @@ jupyter lab ch22_sim2real.ipynb</code></pre><p>也可以下载后直接用 VS Co
 <tr>
 <td>3</td>
 <td>真机掉点五步排查顺序与 Isaac Lab 域随机化场景代码</td>
+</tr>
+<tr>
+<td>4</td>
+<td>案例：小模型、纯仿真、接触丰富的桌面操作，以及怎么读一个 sim2real 演示</td>
 </tr>
 </tbody>
 </table>
@@ -201,6 +205,86 @@ randomize_mass = EventTerm(
 )
 </code></pre>
 <p><strong>一句话</strong>：真机掉点先查接口延迟与观测，再查执行器与接触，最后才调随机化宽度。</p>
+<h3 id="intact-zero2026-12-26">第四步：案例——小模型、纯仿真、接触丰富的操作（INTACT-zero，2026-12-26）</h3>
+<p><strong>类比：看别人的满分卷子。</strong> 卷子满分是真的，但你还想知道：考了几次、题目多难、平时怎么练的。看 sim2real 演示也一样，先记下它做到了什么，再列出它没说什么。</p>
+<p><strong>它做到了什么</strong>（只写项目页写明的，<strong>核对日期 2026-12-26</strong>）：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>项目页的说法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>约 18M（1800 万）参数，从零训练，不用预训练权重</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>每个任务 500–1,000 条仿真轨迹，零真机数据、零真机微调</td>
+</tr>
+<tr>
+<td>任务</td>
+<td>双臂：排字母积木、拧魔方一面、白板笔插杯；另一台机器人：耳机入仓合盖</td>
+</tr>
+<tr>
+<td>多任务</td>
+<td>三个双臂任务联合训练成一个策略，有 6 分 42 秒一镜到底的视频</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>RTX 5060 上推理约 5 ms</td>
+</tr>
+</tbody>
+</table>
+<p>这几个任务难在<strong>接触</strong>：魔方要拧、笔要插、盖子要合，正是第 5、6 章说的最容易失真的部分。所以它是一个值得跟踪的信号：接触丰富的操作，不一定非要大模型加大量真机数据。</p>
+<p><strong>它没说什么</strong>：成功率和试验次数、用什么仿真器、随机化了哪些参数和多宽、示范轨迹怎么来、相机怎么标定。仓库里目前只有网页和视频，没有代码和权重。所以<strong>现在不能拿它证明某种 sim2real 做法有效</strong>，只能说"有人做到了"。</p>
+<p><strong>方法线索：共享意图算子。</strong> 同名的前作 INTACT-JEPA 公开了论文、代码和权重。项目页没有写明 INTACT-zero 用了它，下面是按名字和团队的<strong>推断</strong>。</p>
+<p>普通的世界模型回答"做这个动作，画面会怎么变"；部署时要反过来问"想要这个变化，该做什么动作"，只好采样很多动作逐个试。INTACT 直接学后一个问题：</p>
+<ul>
+<li>训练时有局部意图：<code>m_local = z_{t+1} − z_t</code> [m 局部等于 z 下标 t 加 1 减 z 下标 t]，意思是录像里下一刻真的变了多少；</li>
+<li>部署时有目标意图：<code>m_goal = z_g − z_t</code> [m 目标等于 z 下标 g 减 z 下标 t]，意思是离目标画面还差多少。z 是画面编码成的特征向量，g = goal（目标）。</li>
+</ul>
+<p>两种意图送进<strong>同一个预测器、同一套参数</strong>，都用同一个示范动作来监督（论文文本 L100）。训练时练的就是部署时要答的题，所以一次前向就读出动作，不用搜索。</p>
+<p><img alt="共享意图算子：局部意图和目标意图走同一个预测器" src="../figures/22-shared-intent.png" /></p>
+<p><em>图 22-2 · 训练和部署共用一个预测器。虚线框是对照：前向世界模型是另一种模型，要先采样候选动作，再逐个想象后果。</em></p>
+<p><strong>数字例子</strong>（编的，二维状态，动作每步最多走 0.1）：现在 <code>z = (0.2, 0.1)</code>，下一刻 <code>(0.3, 0.1)</code>，目标 <code>(0.9, 0.1)</code>。局部意图是 <code>(0.1, 0)</code>，目标意图是 <code>(0.7, 0)</code>，限幅后给出的动作都是 <code>(0.1, 0)</code>：远近不同，这一步该做的事一样。</p>
+<p>前作在四个仿真基准任务上报告：训练 1 轮，不搜索的平均成功率 95.61%。这是仿真成绩，<strong>不能当成 INTACT-zero 的真机成功率</strong>。配套的 SADL 解决另一个问题：这类模型的编码器容易坍缩，即不同画面编码成几乎一样的向量；它在编码器上加一个只罚"不够用"的正则项，代码和权重也已公开。</p>
+<p><strong>怎么读演示：全成功也有下限。</strong> 视频里连续成功 n 次，成功率并不等于 100%。单侧 95% 的下界是 <code>p_low = 0.05^(1/n)</code> [p 下界等于 0.05 的 n 分之一次方]：</p>
+<table>
+<thead>
+<tr>
+<th>连续全成功（假设的次数）</th>
+<th>成功率至少</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 次</td>
+<td>54.9%</td>
+</tr>
+<tr>
+<td>20 次</td>
+<td>86.1%</td>
+</tr>
+<tr>
+<td>100 次</td>
+<td>97.0%</td>
+</tr>
+</tbody>
+</table>
+<p>这还要求每次试验独立、没有挑视频。无剪辑长视频比剪辑片段可信，正是因为失败也会留在里面，你可以自己数分母。</p>
+<p><strong>读 sim2real 演示的五问</strong>：</p>
+<ol>
+<li><strong>分母</strong>：试了几次、成了几次、失败算不算进去？</li>
+<li><strong>判据</strong>：什么叫成功，事先定的还是事后定的？</li>
+<li><strong>变化</strong>：物体、光照、摆放换过没有，还是同一个工位？</li>
+<li><strong>来源</strong>：仿真轨迹怎么来的，随机化了什么、多宽？</li>
+<li><strong>复现</strong>：代码、权重、场景有没有公开，别人跑过没有？</li>
+</ol>
+<p><strong>补基础</strong>：成功率的置信区间见<a href="https://wikieden.github.io/math-and-eval-stats/lessons/01-success-rate-ci.html">《数学与实验统计》第 1 章</a>；JEPA 这一派世界模型见<a href="https://wikieden.github.io/world-models-wam/lessons/10-five-schools.html">《世界模型与 WAM》第 10 章</a>；在线搜索为什么慢见<a href="https://wikieden.github.io/world-models-wam/lessons/11-four-uses.html">第 11 章</a>。</p>
+<p><strong>一句话</strong>：INTACT-zero 说明小模型加纯仿真也能做接触丰富的操作；但没有成功率和方法细节之前，把它当线索，不当证据。</p>
 <h3 id="vs-vs">动画演示：域随机化宽度过窄 vs 适中 vs 过宽的策略表现</h3>
 <p><img alt="域随机化宽度对比动画" src="../animations/22-dr-width.gif" /></p>
 <p>可交互版：<a href="../animations/22-dr-width.html">animations/22-dr-width.html</a>（拖动 DR 宽度滑块，观察蓝色训练分布、绿色真实分布与策略性能的联动变化）</p>
@@ -220,14 +304,19 @@ randomize_mass = EventTerm(
 <blockquote>
 <p>作答：（待作答）</p>
 </blockquote>
+<p><strong>题 4</strong>（第四步 · 读演示）：一段演示视频剪出了 8 个成功片段，配文"零样本迁移，成功率 100%"。按"五问"，你最先追问哪两问？为什么？</p>
+<blockquote>
+<p>作答：（待作答）</p>
+</blockquote>
 <h2 id="_3">口诀</h2>
 <blockquote>
 <p>域随机化莫贪宽，太窄会崩太宽僵；<br />
 先辨中心再窄扩，ADR 随能自动长；<br />
-真机掉点五步查：接口观测驱触宽。</p>
+真机掉点五步查：接口观测驱触宽；<br />
+演示好看先问五：分母、判据、变化、来源、复现。</p>
 </blockquote>
 <h2 id="_4">本章复习卡片</h2>
-<p>SP66、SP67、SP68（必须记住的 DR 倒 U 规律、ADR 与五步诊断序，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
+<p>SP66、SP67、SP68、SP102、SP103（必须记住的 DR 倒 U 规律、ADR、五步诊断序、读演示五问与共享意图算子，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
 <h2 id="_5">附录 · 延伸阅读</h2>
 <blockquote>
 <p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
@@ -252,6 +341,16 @@ randomize_mass = EventTerm(
 <td>§3</td>
 <td>看 LLM 如何自动生成奖励与安全 DR 范围</td>
 </tr>
+<tr>
+<td><code>intact-2607.26056.txt</code></td>
+<td>L100 起的方法图与正文</td>
+<td>局部意图和目标意图怎么共用一个动作算子</td>
+</tr>
+<tr>
+<td><code>sadl-2611.21596.txt</code></td>
+<td>摘要</td>
+<td>编码器坍缩为什么从输出端看不出来</td>
+</tr>
 </tbody>
 </table>
 <h3 id="_7">数学原理</h3>
@@ -270,6 +369,14 @@ randomize_mass = EventTerm(
 <tr>
 <td><span class="arithmatex">\(\xi_{\text{DR}} = \hat{\xi}_{\text{sysid}} \pm \delta\)</span></td>
 <td>先系统辨识定中心 <span class="arithmatex">\(\hat{\xi}_{\text{sysid}}\)</span>，再加窄扰动 <span class="arithmatex">\(\delta\)</span></td>
+</tr>
+<tr>
+<td><code>m_goal = z_g − z_t</code></td>
+<td>目标意图：离目标还差多少</td>
+</tr>
+<tr>
+<td><code>p_low = 0.05^(1/n)</code></td>
+<td>连续 n 次全成功时，成功率的单侧 95% 下界</td>
 </tr>
 </tbody>
 </table>
@@ -297,6 +404,18 @@ uv run pytest tests/test_ch22.py</code></p>
 <td><code>0% / ±25% / ±50% / ±85%</code></td>
 <td><code>sweep_dr_width()</code></td>
 <td><code>±85%</code> 时真实分从 <code>0.990</code> 掉到 <code>0.985</code></td>
+</tr>
+<tr>
+<td>第四步 共享意图</td>
+<td>两种意图、同一个动作</td>
+<td><code>toy_action(z, target)</code></td>
+<td>都是 <code>(0.1, 0)</code></td>
+</tr>
+<tr>
+<td>第四步 全成功下界</td>
+<td><code>p_low = 0.05^(1/n)</code></td>
+<td><code>all_success_lower_bound(n)</code></td>
+<td>n = 5 / 20 / 100：54.9% / 86.1% / 97.0%</td>
 </tr>
 </tbody>
 </table>
