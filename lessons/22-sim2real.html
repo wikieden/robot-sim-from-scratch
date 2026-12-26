@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断</title>
-<meta name="description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
+<meta name="description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成又慢又保守的策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
 <link rel="canonical" href="https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="wikieden">
 <meta property="og:title" content="第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断 · 机器人仿真：从基本算法到应用">
-<meta property="og:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
+<meta property="og:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成又慢又保守的策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
 <meta property="og:url" content="https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://wikieden.github.io/robot-sim-from-scratch/og.png">
 <meta name="twitter:title" content="第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断 · 机器人仿真：从基本算法到应用">
-<meta name="twitter:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html#article","headline":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断","url":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html","description":"在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到\"纯仿真训练、零样本上真机\"的演示，怎么判断它证明了多少？","inLanguage":"zh-CN","image":"https://wikieden.github.io/robot-sim-from-scratch/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"mainEntityOfPage":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断"}]}]}</script>
+<meta name="twitter:description" content="在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成又慢又保守的策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到&quot;纯仿真训练、零样本上真机&quot;的演示，怎么判断它证明了多少？">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html#article","headline":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断","url":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html","description":"在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成又慢又保守的策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到\"纯仿真训练、零样本上真机\"的演示，怎么判断它证明了多少？","inLanguage":"zh-CN","image":"https://wikieden.github.io/robot-sim-from-scratch/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"mainEntityOfPage":"https://wikieden.github.io/robot-sim-from-scratch/lessons/22-sim2real.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -136,7 +136,7 @@ cd robot-sim-from-scratch/code/notebooks
 pip install jupyterlab torch numpy
 jupyter lab ch22_sim2real.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
 <blockquote>
-<p>本章回答：在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成保守策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到"纯仿真训练、零样本上真机"的演示，怎么判断它证明了多少？<br />
+<p>本章回答：在已经知道域随机化（DR）、特权信息 / Teacher-Student 之后，随机化范围怎么定、太宽为什么学成又慢又保守的策略、ADR（自动域随机化）怎么自动外推？语言模型（DrEureka）怎么帮着定随机化？真机掉点了按什么顺序诊断？看到"纯仿真训练、零样本上真机"的演示，怎么判断它证明了多少？<br />
 讲解日期：2026-12-15 · 上一章：<a href="../lessons/21-sim2sim.html">第 21 章 sim2sim</a> · 下一章：<a href="../lessons/23-real2sim-sysid.html">第 23 章 real2sim（一）：系统辨识</a><br />
 对应原文：<code>text/papers/domain-randomization-tobin-1703.06907.txt</code>、<code>dynamics-randomization-peng-1710.06537.txt</code>、<code>rubiks-cube-adr-1910.07113.txt</code> §5 ADR、<code>dreureka-2406.01967.txt</code>；<code>docs/isaaclab/docs/source/concepts/actuators.rst</code> 随机化钩子 L993；第四步：<code>docs/intact/intact-zero/project-page.txt</code>、<code>text/papers/intact-2607.26056.txt</code> L100、<code>docs/intact/intact-jepa/README.md</code>、<code>docs/intact/sadl/README.md</code>。<br />
 用到前面哪几章的算法：第 5 章（摩擦）、第 9 章（延迟与力矩）、第 10 章（视觉与传感器噪声）。<br />
@@ -153,7 +153,7 @@ jupyter lab ch22_sim2real.ipynb</code></pre><p>也可以下载后直接用 VS Co
 <tbody>
 <tr>
 <td>1</td>
-<td>域随机化范围的"倒 U 型陷阱"：太窄过拟合，太宽变保守</td>
+<td>域随机化范围的"倒 U 型陷阱"：太窄遇到没见过的就失败，太宽又慢又保守</td>
 </tr>
 <tr>
 <td>2</td>
@@ -172,15 +172,76 @@ jupyter lab ch22_sim2real.ipynb</code></pre><p>也可以下载后直接用 VS Co
 <h2 id="_1">讲解</h2>
 <h3 id="u-2026-12-15">第一步：随机化范围的"倒 U 型陷阱"（2026-12-15）</h3>
 <p><strong>类比：穿羽绒服短跑。</strong> 如果要求你从 <span class="arithmatex">\(-30^\circ\text{C}\)</span> 到 <span class="arithmatex">\(+45^\circ\text{C}\)</span> 只能穿同一套衣服跑百米，你为了不冻死只能裹上厚羽绒服，结果在常温 <span class="arithmatex">\(22^\circ\text{C}\)</span> 里跑得慢如蜗牛。</p>
-<p>策略也一样：<strong>不随机化（<code>±0%</code>）</strong> 时策略把单一仿真参数用到极致，上真机稍微偏一点就崩；<strong>随机化太宽（如质量 <code>±85%</code>、摩擦 <code>0.1–3.0</code>）</strong> 时，策略被迫学出一套极度保守、僵硬、牺牲敏捷度的"妥协动作"（代码对照 <code>ch22_sim2real.py</code> 实跑：<code>DR = ±85%</code> 时为保极端轻重物体不超调，被迫拉高增益导致标称分与真实分双双下降）。</p>
+<p>策略也一样。用一个能亲手跑的小任务看清楚（代码对照 <code>ch22_sim2real.py</code>）：</p>
+<ul>
+<li><strong>任务</strong>：把一个物体推到 1 m 处，前方 1.05 m 就是墙。冲过头碰到墙算失败，1.5 秒内停不稳也算失败。</li>
+<li><strong>麻烦</strong>：真机上物体重 0.7–1.4 kg，训练时不知道，只猜中心是 1.0 kg。</li>
+<li><strong>训练</strong>：在 <code>1.0 × (1 ± 宽度)</code> 的质量范围里挑策略，先比成功率，再比谁快。然后拿到真机范围里考。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>随机化宽度</th>
+<th>训练见过的质量</th>
+<th>真机成功率</th>
+<th>平均到位时间</th>
+<th>每秒成功次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>±0%</td>
+<td>只有 1.0 kg</td>
+<td><strong>44%</strong></td>
+<td>0.48 s</td>
+<td>0.92</td>
+</tr>
+<tr>
+<td>±20%</td>
+<td>0.80–1.20 kg</td>
+<td>72%</td>
+<td>0.43 s</td>
+<td>1.68</td>
+</tr>
+<tr>
+<td><strong>±40%</strong></td>
+<td>0.60–1.40 kg</td>
+<td><strong>100%</strong></td>
+<td><strong>0.41 s</strong></td>
+<td><strong>2.42</strong></td>
+</tr>
+<tr>
+<td>±60%</td>
+<td>0.40–1.60 kg</td>
+<td>100%</td>
+<td>0.45 s</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>±85%</td>
+<td>0.15–1.85 kg</td>
+<td>100%</td>
+<td><strong>1.06 s</strong></td>
+<td>0.94</td>
+</tr>
+</tbody>
+</table>
+<p>两头的毛病<strong>不一样</strong>：</p>
+<ul>
+<li><strong>太窄：遇到没见过的就失败。</strong> 策略贴着墙刹车，把 1.0 kg 的情况用到了极致。更重的物体惯性大、刹不住，直接撞墙。表里前三行，能搬动的最重物体正好就是训练时见过的最重物体。</li>
+<li><strong>太宽：不失败，但很慢。</strong> 为了照顾 0.15 kg 这种真机上根本不会出现的极轻物体，位置增益 <code>K_p</code> 从 100 降到 16，时间多花一倍半。只看成功率，你会以为它没问题。</li>
+</ul>
+<p>所以"倒 U"要把成功率和速度合起来看，这里用"每秒成功次数 = 成功率 ÷ 平均到位时间"。</p>
+<p><strong>中心定偏了，宽度救不回来</strong>：同样是 ±40%，中心猜成 0.6 kg（训练范围 0.36–0.84 kg），真机成功率只剩 28%。</p>
+<p>这是一个只有一个自由度的玩具任务，具体数字不能搬到你的机器人上；能搬的是两头各自的失败方式。</p>
 <p><strong>补基础</strong>：域随机化与 Teacher-Student 基础见<a href="https://wikieden.github.io/robot-motion-rl/lessons/04-sim2real.html">《机器人运控》第 4 章</a>；导航真机掉点诊断见<a href="https://wikieden.github.io/embodied-navigation-vln/lessons/11-sim2real.html">《具身导航 · VLN》第 11 章</a>。</p>
-<p><strong>一句话</strong>：域随机化不是越宽越好，真正的高手是<strong>先用系统辨识把真机参数中心定准（第 23 章），再围绕中心开窄而准的 DR</strong>。</p>
+<p><strong>一句话</strong>：太窄撞墙，太宽变慢；<strong>先用系统辨识把中心定准（第 23 章），再开刚好盖住真机范围的宽度</strong>。</p>
 <h3 id="adr-llm-dreureka2026-12-15">第二步：ADR 自动扩界与 LLM 辅助（DrEureka）（2026-12-15）</h3>
 <p>手工调十几个随机化上下界极其耗时。两条自动化路线：
 1. <strong>ADR（Automatic Domain Randomization，OpenAI 魔方手 §5）</strong>：从极窄范围开始训，每隔一段时间测边界性能；只要策略在当前边界上达标，就把该参数区间往外扩一小格，不达标就缩回——策略自然沿着自己"能消化"的节奏长出最大鲁棒性。
 2. <strong>DrEureka（LLM 写奖励 + DR）</strong>：先让 LLM 根据任务描述生成物理安全边界（RAPP），再在安全边界内自动提出 DR 范围并循环微调。</p>
 <p><img alt="域随机化倒 U 曲线与先辨识再窄 DR 闭环" src="../figures/22-sim2real-dr.png" /></p>
-<p><em>图 22-1 · 左：随机化太窄泛化差、太宽变保守；右：工程最佳闭环是"先最小系统辨识定准中心值 → 再围绕中心开窄 DR / ADR"。</em></p>
+<p><em>图 22-1 · 上：同一个任务的三种看法，合成"每秒成功次数"才看得到倒 U。下：推荐顺序是先辨识定中心，再开够用的宽度，不够再让 ADR 往外扩。</em></p>
 <p><strong>一句话</strong>：用 ADR 让范围随策略变强自动长出来，并用第 23 章的系统辨识把中心点钉死在真机附近。</p>
 <h3 id="2026-12-15">第三步：真机掉点五步排查顺序与场景代码（2026-12-15）</h3>
 <p>拿到"仿真 90%、真机 30%"的结果，<strong>严格按这个从硬到软的顺序查</strong>：
@@ -285,13 +346,14 @@ randomize_mass = EventTerm(
 </ol>
 <p><strong>补基础</strong>：成功率的置信区间见<a href="https://wikieden.github.io/math-and-eval-stats/lessons/01-success-rate-ci.html">《数学与实验统计》第 1 章</a>；JEPA 这一派世界模型见<a href="https://wikieden.github.io/world-models-wam/lessons/10-five-schools.html">《世界模型与 WAM》第 10 章</a>；在线搜索为什么慢见<a href="https://wikieden.github.io/world-models-wam/lessons/11-four-uses.html">第 11 章</a>。</p>
 <p><strong>一句话</strong>：INTACT-zero 说明小模型加纯仿真也能做接触丰富的操作；但没有成功率和方法细节之前，把它当线索，不当证据。</p>
-<h3 id="vs-vs">动画演示：域随机化宽度过窄 vs 适中 vs 过宽的策略表现</h3>
+<h3 id="_2">动画演示：太窄撞墙，太宽变慢</h3>
 <p><img alt="域随机化宽度对比动画" src="../animations/22-dr-width.gif" /></p>
-<p>可交互版：<a href="../animations/22-dr-width.html">animations/22-dr-width.html</a>（拖动 DR 宽度滑块，观察蓝色训练分布、绿色真实分布与策略性能的联动变化）</p>
+<p>可交互版：<a href="../animations/22-dr-width.html">animations/22-dr-width.html</a>（拖动随机化宽度，看轻、中、重三个物体的运动曲线怎么变）</p>
 <p><strong>怎么看</strong>：
-1. 宽度 <code>0%</code> 时绿色真机区间大片落在训练外，真机失败（对应第一步）。
-2. 宽度拉到 <code>±85%</code> 时虽然包住了真机，但策略为了兼容极端值而性能下滑；适中宽度配准确中心得分最高。</p>
-<h2 id="_2">练习与作答记录</h2>
+1. 上面两条是质量范围：蓝条是训练见过的，绿条是真机会遇到的，<strong>标红的一段是训练没盖住的重物</strong>（第一步）。
+2. ±0% 和 ±20% 时，落在红段里的物体冲进墙里，打 ✕。
+3. ±40% 时三条曲线都快速停稳；±85% 时一条都不撞，但全部慢了一倍多。</p>
+<h2 id="_3">练习与作答记录</h2>
 <p><strong>题 1</strong>（第一步 · 过宽 DR）：为什么把质量随机化设成 <code>[0.1×, 5.0×]</code> 反而会让四足机器人在真机上走得僵硬、费电且容易摔？</p>
 <blockquote>
 <p>作答：（待作答）</p>
@@ -308,20 +370,20 @@ randomize_mass = EventTerm(
 <blockquote>
 <p>作答：（待作答）</p>
 </blockquote>
-<h2 id="_3">口诀</h2>
+<h2 id="_4">口诀</h2>
 <blockquote>
-<p>域随机化莫贪宽，太窄会崩太宽僵；<br />
+<p>域随机化莫贪宽，太窄撞墙太宽慢；<br />
 先辨中心再窄扩，ADR 随能自动长；<br />
 真机掉点五步查：接口观测驱触宽；<br />
 演示好看先问五：分母、判据、变化、来源、复现。</p>
 </blockquote>
-<h2 id="_4">本章复习卡片</h2>
+<h2 id="_5">本章复习卡片</h2>
 <p>SP66、SP67、SP68、SP102、SP103（必须记住的 DR 倒 U 规律、ADR、五步诊断序、读演示五问与共享意图算子，见 <a href="../review.html">review.md</a>）。练习做完后，按答错、卡住的地方补上。</p>
-<h2 id="_5">附录 · 延伸阅读</h2>
+<h2 id="_6">附录 · 延伸阅读</h2>
 <blockquote>
 <p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
 </blockquote>
-<h3 id="_6">推荐阅读</h3>
+<h3 id="_7">推荐阅读</h3>
 <table>
 <thead>
 <tr>
@@ -353,11 +415,11 @@ randomize_mass = EventTerm(
 </tr>
 </tbody>
 </table>
-<h3 id="_7">数学原理</h3>
+<h3 id="_8">数学原理</h3>
 <ul>
-<li><strong>鲁棒优化与最坏情况保守性</strong>：宽范围 DR 近似优化 <span class="arithmatex">\(\max_\pi \mathbb{E}_{\xi \sim U[\xi_{\min},\xi_{\max}]}[J(\pi;\xi)]\)</span>，当区间方差远大于真实分布方差时，策略被迫向低增益保守解偏移。</li>
+<li><strong>鲁棒优化与最坏情况保守性</strong>：宽范围 DR 近似优化 <span class="arithmatex">\(\max_\pi \mathbb{E}_{\xi \sim U[\xi_{\min},\xi_{\max}]}[J(\pi;\xi)]\)</span>，当区间远宽于真实范围时，策略要为不会出现的情况让步，解就偏向低增益、低速度（第一步 ±85% 那一行）。</li>
 </ul>
-<h3 id="_8">公式清单</h3>
+<h3 id="_9">公式清单</h3>
 <table>
 <thead>
 <tr>
@@ -380,9 +442,9 @@ randomize_mass = EventTerm(
 </tr>
 </tbody>
 </table>
-<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
 <blockquote>
-<p>NumPy 域随机化宽度扫描。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch22_sim2real.py</code>，配套测试 <code>tests/test_ch22.py</code>，notebook <code>notebooks/ch22_sim2real.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p>NumPy 域随机化宽度扫描：每种宽度从 975 组 <code>(kp, kd)</code> 里选训练最好的一组。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch22_sim2real.py</code>，配套测试 <code>tests/test_ch22.py</code>，notebook <code>notebooks/ch22_sim2real.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
 <p><code>bash  
 cd sim-platforms/solutions/chapter-code  
 uv run python ch22_sim2real.py  
@@ -400,10 +462,16 @@ uv run pytest tests/test_ch22.py</code></p>
 </thead>
 <tbody>
 <tr>
-<td>第一步 DR 宽度扫描</td>
-<td><code>0% / ±25% / ±50% / ±85%</code></td>
+<td>第一步 宽度扫描</td>
+<td><code>±0 / 20 / 40 / 60 / 85%</code></td>
 <td><code>sweep_dr_width()</code></td>
-<td><code>±85%</code> 时真实分从 <code>0.990</code> 掉到 <code>0.985</code></td>
+<td>真机成功率 44 / 72 / 100 / 100 / 100%；到位 0.48 / 0.43 / 0.41 / 0.45 / 1.06 s</td>
+</tr>
+<tr>
+<td>第一步 中心定偏</td>
+<td>中心 1.0 与 0.6 kg，都是 ±40%</td>
+<td><code>deploy(train_policy(center, 0.4))</code></td>
+<td>100% 与 28%</td>
 </tr>
 <tr>
 <td>第四步 共享意图</td>
@@ -420,19 +488,20 @@ uv run pytest tests/test_ch22.py</code></p>
 </tbody>
 </table>
 <p><strong>关键几行</strong>：</p>
-<pre><code class="language-python">train_masses = np.linspace(1.0 - width, 1.0 + width, 9)
-best_pol = max(candidates, key=lambda c: evaluate_policy_across_masses(c[0], c[1], train_masses)[&quot;mean_score&quot;])
+<pre><code class="language-python">masses = center * np.linspace(1.0 - width, 1.0 + width, 35)     # 训练见过的质量
+ok, settle = rollout(CANDIDATES, masses)                        # 每个策略 × 每个质量各跑一次
+best = CANDIDATES[np.lexsort((cost, -ok.mean(axis=1)))[0]]      # 先比成功率，再比谁快
 </code></pre>
 <p><strong>代码里才看得到的 2 件事</strong>：</p>
 <ul>
-<li>即使在 1 自由度极简系统里，把训练质量拉到 <code>0.15 kg</code>（<code>±85%</code>）也会迫使控制器妥协增益、拉低标称性能。</li>
-<li>真实机器人的质量误差往往只在 <code>±10%–20%</code>，真正需要宽随机化的通常是摩擦系数与接触延迟。</li>
+<li>失败判据决定你看不看得到差距：如果只要求"最后停在 1 m 附近"、冲过头不算失败，±0% 也能拿 100%，因为带反馈的控制器会自己纠回来。先想清楚真机上什么算失败，再谈随机化够不够。</li>
+<li><code>rollout</code> 里的力要等 30 ms 才生效。有了延迟，极轻的物体在高增益下会振荡，这才逼得 ±85% 只能选低增益。</li>
 </ul>
 <p><strong>自己改一改</strong>（不影响练习答案）：</p>
 <ul>
-<li>把 <code>real_masses</code> 改成 <code>[1.3, 1.8]</code>（模拟中心值没校准、真机比仿真重 50%），观察 <code>DR=±25%</code> 和 <code>DR=±50%</code> 谁先失效。</li>
+<li>把 <code>REAL_MASSES</code> 改成 <code>np.linspace(1.3, 1.8, 36)</code>（真机比你猜的重得多），看哪些宽度还能用；再把训练中心改到 1.55，看 ±20% 够不够。</li>
 </ul><nav class="pager"><a href="21-sim2sim.html">← 第 21 章 · sim2sim：上真机前为什么要先换一个引擎跑一遍</a><a href="23-real2sim-sysid.html">第 23 章 · real2sim（一）：系统辨识（SysID）——把真机物理参数反推回来 →</a></nav>
-</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_2">练习与作答记录</a><a href="#_3">口诀</a><a href="#_4">本章复习卡片</a><a href="#_5">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:22-sim2real">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
+</main><aside class="otoc" aria-label="本页目录"><div class="h">本页</div><a href="#_1">讲解</a><a href="#_3">练习与作答记录</a><a href="#_4">口诀</a><a href="#_5">本章复习卡片</a><a href="#_6">附录 · 延伸阅读</a><div class="sep"><div class="h">在图谱里</div><a href="https://wikieden.github.io/ai-books/graph/#c:sim:22-sim2real">本章的概念和跨书链接 →</a><a href="https://wikieden.github.io/ai-books/routes/">它在哪条学习路线上 →</a></div></aside></div>
 <div class="wk-foot"><span class="wk-q">觉得有用？</span><span class="wk-gh"><a href="https://github.com/wikieden/robot-sim-from-scratch" title="在 GitHub 上给 robot-sim-from-scratch 点星"><img src="https://img.shields.io/github/stars/wikieden/robot-sim-from-scratch?style=social&amp;label=Star" alt="Star" loading="lazy"></a><a href="https://github.com/wikieden" title="在 GitHub 上关注 wikieden"><img src="https://img.shields.io/github/followers/wikieden?style=social&amp;label=Follow" alt="Follow" loading="lazy"></a></span><a href="https://wikieden.github.io/">← 回个人主页</a></div>
 <footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/robot-sim-from-scratch">github.com/wikieden/robot-sim-from-scratch</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
 <script>(function(){var d=document.documentElement,K=["s","m","l","xl"];

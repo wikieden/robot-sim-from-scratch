@@ -18,33 +18,56 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","name":"第 22 章 · 域随机化倒 U 曲线 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断","url":"https://wikieden.github.io/robot-sim-from-scratch/animations/22-dr-width.html","description":"第 22 章 · 域随机化倒 U 曲线 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断：《机器人仿真：从基本算法到应用》第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断的可交互动画，可以播放自动演示、单步推进、拖动参数看结果怎么变。","learningResourceType":"interactive simulation","inLanguage":"zh-CN","isPartOf":{"@id":"https://wikieden.github.io/robot-sim-from-scratch/#book"},"author":{"@id":"https://wikieden.github.io/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"机器人仿真：从基本算法到应用","item":"https://wikieden.github.io/robot-sim-from-scratch/"},{"@type":"ListItem","position":3,"name":"动画","item":"https://wikieden.github.io/robot-sim-from-scratch/animations/"},{"@type":"ListItem","position":4,"name":"第 22 章 · 域随机化倒 U 曲线 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断"}]}]}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>交互动画：第 22 章 · 域随机化倒 U 曲线</title><link rel="stylesheet" href="anim.css"></head>
 <body><main>
-<h1>第 22 章 · 域随机化宽度：太窄崩、太宽僵、先辨识再窄 DR 最优</h1>
-<p class="sub">配套讲义：<a href="../lessons/22-sim2real.html">第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断</a>。比较四种 DR 宽度对真实分布的覆盖度与策略敏捷度。</p>
-<div class="panel"><svg id="sv" viewBox="0 0 680 280"></svg></div>
+<h1>第 22 章 · 域随机化宽度：太窄撞墙，太宽变慢</h1>
+<p class="sub">配套讲义：<a href="../lessons/22-sim2real.html">第 22 章 · sim2real（DR / ADR）：域随机化范围、ADR 与真机掉点诊断</a>。把物体推到 1 m 处，前方 1.05 m 是墙。曲线是当场仿真出来的，参数和代码对照 <code>ch22_sim2real.py</code> 相同。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 400"></svg></div>
 <div class="stats">
-<div class="stat"><div class="l" id="l1">当前场景</div><div class="v" id="v1">—</div></div>
-<div class="stat"><div class="l" id="l2">核心指标</div><div class="v" id="v2">—</div></div>
-<div class="stat"><div class="l" id="l3">结论</div><div class="v" id="v3">—</div></div>
+<div class="stat"><div class="l">随机化宽度</div><div class="v" id="v1">—</div></div>
+<div class="stat"><div class="l">真机成功率</div><div class="v" id="v2">—</div></div>
+<div class="stat"><div class="l">平均到位时间</div><div class="v" id="v3">—</div></div>
+<div class="stat"><div class="l">每秒成功次数</div><div class="v" id="v4">—</div></div>
 </div>
+<div class="row ctl"><label>随机化宽度 <b id="wl">±0%</b></label><input id="w" type="range" min="0" max="4" step="1" value="0"></div>
 <div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 重来</button></div>
-<p class="note">蓝条=训练随机化区间，绿框=真实物理分布区间。</p>
+<p class="note">看点：蓝条是训练时见过的质量，绿条是真机会遇到的质量。绿条露在蓝条右边的部分，就是会撞墙的重物。宽到 ±85% 时三条曲线都不撞墙，但都很慢。</p>
 </main>
 <script src="anim.js"></script>
 <script>
-const sv=$('sv');
-const SCENES=[[0,"太窄：不覆盖真机",0.65],[25,"偏窄：覆盖部分",0.88],[50,"适中：精准包住真机",0.99],[85,"过宽：被迫学成保守策略",0.91]];
-let k=0;
-function draw(){
-  clear(sv);const s=SCENES[k];
-  const w=s[0],cx=340,hw=Math.max(8,w*2.6);
-    el('rect',{x:cx-100,y:85,width:220,height:54,rx:6,fill:'#16a34a',opacity:.22,stroke:'#16a34a','stroke-width':2},sv);
-    txt('真实物理分布区间',{x:cx+10,y:76,'text-anchor':'middle',class:'m',fill:'#16a34a'},sv);
-    el('rect',{x:cx-hw,y:150,width:hw*2,height:48,rx:6,fill:'#2563eb',opacity:.78},sv);
-    txt('训练 DR 区间 (±'+w+'%)',{x:cx,y:179,'text-anchor':'middle',fill:'#fff','font-weight':'bold'},sv);
-    $('v1').textContent='DR ±'+w+'%';$('v2').textContent='真实分 '+s[2].toFixed(2);$('v3').textContent=s[1];
-}
-function reset(){k=0;draw()}
-function next(){if(k>=SCENES.length-1)return false;k++;draw();return true}
-setupPlayer({captureSeed:1,reset,next},900);
+// [宽度 %, kp, kd]：由 ch22_sim2real.train_policy(1.0, width) 选出
+const POL=[[0,92,13.5],[20,100,15.5],[40,100,16.5],[60,100,17.5],[85,16,7.5]];
+const DT=.01,N=200,DELAY=3,FMAX=25,TOL=.05,WALL=1.05,DEAD=1.5;
+function roll(kp,kd,m){let q=0,v=0,pk=0,st=0;const b=Array(DELAY+1).fill(0),tr=[0];
+  for(let k=0;k<N;k++){const u=clamp(kp*(1-q)-kd*v,-FMAX,FMAX);b.shift();b.push(u);v+=DT*b[0]/m;q+=DT*v;pk=Math.max(pk,q);if(Math.abs(1-q)>TOL)st=(k+1)*DT;tr.push(q)}
+  return{tr,st,hit:pk>=WALL,ok:pk<WALL&&st<DEAD}}
+const REAL=[...Array(36)].map((_,i)=>.7+.7*i/35);
+const RES=POL.map(p=>{const r=REAL.map(m=>roll(p[1],p[2],m));const sr=r.filter(x=>x.ok).length/36,t=r.reduce((a,x)=>a+x.st,0)/36;return{sr,t}});
+const SHOW=[[.7,'#0d9488','轻 0.7 kg'],[1.05,'#7c3aed','中 1.05 kg'],[1.4,'#ea580c','重 1.4 kg']];
+const sv=$('sv'),X0=60,W=590,mx=m=>X0+m/2*W,tx=t=>X0+t/1.6*W,qy=q=>345-q*190,F=8;
+let s=0,f=0;
+function draw(){clear(sv);const p=POL[s],w=p[0]/100,lo=1-w,hi=1+w;
+  txt('物体质量（kg）',{x:X0,y:16,class:'m'},sv);
+  el('rect',{x:mx(lo)-3,y:26,width:mx(hi)-mx(lo)+6,height:20,rx:4,fill:'#2563eb',opacity:.8},sv);
+  txt('训练见过',{x:X0-8,y:41,class:'m','text-anchor':'end','font-size':11},sv);
+  el('rect',{x:mx(.7),y:52,width:mx(1.4)-mx(.7),height:20,rx:4,fill:'#16a34a',opacity:.75},sv);
+  txt('真机会遇',{x:X0-8,y:67,class:'m','text-anchor':'end','font-size':11},sv);
+  if(hi<1.4)el('rect',{x:mx(hi)+3,y:52,width:mx(1.4)-mx(hi)-3,height:20,rx:4,fill:'#dc2626'},sv);
+  [0,.5,1,1.5,2].forEach(m=>txt(m.toFixed(1),{x:mx(m),y:90,class:'m','text-anchor':'middle'},sv));
+  el('rect',{x:X0,y:qy(1.25),width:W,height:qy(WALL)-qy(1.25),fill:'#dc2626',opacity:.14},sv);
+  txt('墙（1.05 m）',{x:X0+W-6,y:qy(1.17),style:'fill:#dc2626','text-anchor':'end','font-size':12},sv);
+  el('line',{x1:X0,x2:X0+W,y1:qy(1),y2:qy(1),stroke:'#16a34a','stroke-dasharray':'5 4'},sv);
+  txt('目标 1 m',{x:X0-6,y:qy(1)+4,class:'m','text-anchor':'end','font-size':11},sv);
+  el('line',{x1:X0,x2:X0+W,y1:qy(0),y2:qy(0),stroke:'var(--line)'},sv);
+  [0,.4,.8,1.2,1.6].forEach(t=>txt(t.toFixed(1)+' s',{x:tx(t),y:364,class:'m','text-anchor':'middle'},sv));
+  const n=Math.round(160*f/F);
+  SHOW.forEach(([m,c,name],i)=>{const r=roll(p[1],p[2],m);let e=n,hit=false;for(let k=0;k<=n;k++)if(r.tr[k]>=WALL){e=k;hit=true;break}
+    el('polyline',{points:r.tr.slice(0,e+1).map((q,k)=>tx(k*DT)+','+qy(q)).join(' '),fill:'none',stroke:c,'stroke-width':2.6},sv);
+    if(hit)txt('✕',{x:tx(e*DT),y:qy(WALL)+2,style:'fill:#dc2626','text-anchor':'middle','font-size':20,'font-weight':'bold'},sv);
+    txt(name+(f===F?(r.hit?'：撞墙':'：'+r.st.toFixed(2)+' s 到位'):''),{x:X0+20+i*200,y:390,style:'fill:'+c,'font-weight':'bold','font-size':13},sv)});
+  const R=RES[s];$('w').value=s;$('wl').textContent='±'+p[0]+'%';$('v1').textContent='±'+p[0]+'%';
+  $('v2').textContent=Math.round(R.sr*100)+'%';$('v2').className='v '+(R.sr>.99?'good':'bad');$('v3').textContent=R.t.toFixed(2)+' s';$('v3').className='v '+(R.t<.6?'':'bad');$('v4').textContent=(R.sr/R.t).toFixed(2)}
+function reset(){s=0;f=1;draw()}
+function next(){if(f<F+3){f=Math.min(f+1,F+3)}else{if(s>=POL.length-1)return false;s++;f=1}const g=f;f=Math.min(f,F);draw();f=g;return true}
+$('w').oninput=()=>{s=+$('w').value;f=F;draw()};
+setupPlayer({captureSeed:1,reset,next},180);
 </script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
 </body></html>
