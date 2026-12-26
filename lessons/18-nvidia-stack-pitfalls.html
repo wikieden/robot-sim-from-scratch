@@ -300,10 +300,10 @@ nsys profile --trace=cuda,nvtx --capture-range=cudaProfilerApi -o isaac_profile 
 <h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
 <blockquote>
 <p>NumPy 缓冲区估算与关节重排。代码在仓库本地 <code>sim-platforms/solutions/chapter-code/ch18_nvidia_stack_pitfalls.py</code>，配套测试 <code>tests/test_ch18.py</code>，notebook <code>notebooks/ch18_nvidia_stack_pitfalls.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
-<p><code>bash  
-cd sim-platforms/solutions/chapter-code  
-uv run python ch18_nvidia_stack_pitfalls.py  
-uv run pytest tests/test_ch18.py</code></p>
+<pre><code class="language-bash">cd sim-platforms/solutions/chapter-code
+uv run python ch18_nvidia_stack_pitfalls.py
+uv run pytest tests/test_ch18.py
+</code></pre>
 </blockquote>
 <p><strong>讲义 ↔ 代码</strong>：</p>
 <table>
